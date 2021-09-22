@@ -61,6 +61,8 @@ val digits(val n, val base);
 val poly(val x, val seq);
 val rpoly(val x, val seq);
 
+val quantile(val pv, val chsize_in, val rate_in);
+
 NORETURN void do_mp_error(val self, mp_err code);
 void arith_init(void);
 void arith_compat_fixup(int compat_ver);
