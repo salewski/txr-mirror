@@ -710,8 +710,6 @@
   (let ((dfl-cnt 0))
     (if (and [all clauses
                   [chain car [orf [chain non-triv-pat-p not]
-                                  [iff (op equal '@nil)
-                                    (do inc dfl-cnt)]
                                   (do if-match (@(eq 'sys:var) @nil) @1
                                     (inc dfl-cnt))]]]
              (< dfl-cnt 2)
