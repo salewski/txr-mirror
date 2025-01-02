@@ -1,6 +1,6 @@
 %{
 
-/* Copyright 2009-2024
+/* Copyright 2009-2025
  * Kaz Kylheku <kaz@kylheku.com>
  * Vancouver, Canada
  * All rights reserved.
