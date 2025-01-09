@@ -60417,7 +60417,9 @@ in which they are passed to
 .desc
 The
 .code lop
-macro is variant of
+macro, (\(dqleft-inserting
+.codn op \(dq),
+is variant of
 .code op
 with special semantics.
 
@@ -60434,13 +60436,32 @@ is given then
 is equivalent to
 .codn op .
 
-If two or more
-.meta form
-arguments are present, then
+Likewise, if any meta-number arguments or
+.code @rest
+are represent,
 .code lop
-generates a variadic function which inserts all of its trailing
-arguments between the first and second
-.metn form s.
+is equivalent to
+.codn op .
+
+The difference between
+.code op
+and
+.code lop
+lies in the implicit insertion of the 
+.code @rest
+arguments.
+
+In cases when
+.code op
+implicitly adds the resulting function's arguments to the right of the bound
+arguments given by the
+.metn form -s,
+the
+.code lop
+macro instead inserts the function's arguments into the left position,
+between the first and second
+.meta form
+arguments.
 
 That is to say, trailing arguments coming into the anonymous function
 become the left arguments of the function or function-like object
@@ -60448,22 +60469,16 @@ denoted by the first
 .meta form
 and the remaining
 .metn form s
-give additional arguments. Hence the name
-.codn lop ,
-which stands for \(dqleft-inserting
-.codn op \(dq.
+give additional arguments.
 
-This left insertion of the trailing arguments takes place regardless of whether
-.code @rest
-occurs in any
-.metn form .
-
-The
-.meta form
-syntax determines the number of required arguments of the
-generated function, according to the highest-valued meta-number. The trailing
-arguments which are inserted into the left position are any arguments in excess
-of the required arguments.
+Thus, whereas
+.code "(op - 1 2 3)"
+denotes a function similar to
+.codn "(lambda (. args) [- 1 2 3 . args])" ,
+the expression
+.code "(lop - 1 2 3)"
+denotes
+.codn "(lambda (. args) [apply - (append args [list 1 2 3])])" .
 
 The
 .code lop
@@ -60482,6 +60497,25 @@ are replaced with hygienic, unique symbols.
   (lop f x y)  <-->  (lambda (. rest)
                        [apply f (append rest [list x y])])
 
+  ;; same as (op f x @3 y)
+  (lop f x @3 y)  <-->  (lambda (arg1 arg2 arg3 . rest)
+                          [f x arg3 y])
+.brev
+
+Compatibility Note: until \*(TX 298, the implicit left insertion of the
+trailing arguments takes place regardless of whether
+.code @rest
+or any meta-number arguments occur in the form, meaning that
+.code lop
+forms which have those arguments are not equivalent to
+.codn op .
+This is affected by the compatibility option, and hence mentioned in the
+COMPATIBILITY section.  Under the old behavior, the previously given
+equivalence above is instead:
+
+.verb
+  ;; the trailing arguments after the fixed ones
+  ;; are inserted in the function's left position
   (lop f x @3 y)  <-->  (lambda (arg1 arg2 arg3 . rest)
                           [apply f
                                  (append rest
@@ -95122,6 +95156,12 @@ of these version values, the described behaviors are provided if
 is given an argument which is equal or lower. For instance
 .code "-C 103"
 selects the behaviors described below for version 105, but not those for 102.
+.IP 298
+Until \*(TX 298, the
+.code lop
+macro has a certain behavior which has changed. That behavior is restored
+with compatibility values of 298 or lower. More details are given in
+the description of that macro.
 .IP 294
 Until \*(TX 294, the
 .code pprint
