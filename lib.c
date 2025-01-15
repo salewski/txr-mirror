@@ -15857,10 +15857,11 @@ val tostringp(val obj)
   return get_string_from_stream(ss);
 }
 
-val put_json(val obj, val stream_in, val flat)
+val put_json(val obj, val stream_in, val flat_in)
 {
+  val flat = default_null_arg(flat_in);
   val stream = default_arg_strict(stream_in, std_output);
-  val imode = if3(default_null_arg(flat),
+  val imode = if3(flat,
                   set_indent_mode(stream, num_fast(indent_foff)),
                   test_set_indent_mode(stream, num_fast(indent_off),
                                        num_fast(indent_data)));
