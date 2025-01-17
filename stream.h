@@ -141,7 +141,6 @@ enum json_fmt {
 
 struct json_opts {
   enum json_fmt fmt : 4;
-  unsigned flat : 1;
   unsigned type : 1;
 };
 

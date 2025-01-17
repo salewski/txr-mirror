@@ -14897,7 +14897,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
         int force_br = 0;
         val iter, next;
 
-        if (!jo.flat && jo.fmt == json_fmt_standard) {
+        if (jo.fmt == json_fmt_standard) {
           put_string(lit("{\n"), out);
           save_indent = inc_indent_abs(out, two);
         } else {
@@ -14919,7 +14919,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
           }
           out_json_rec(v, out, jo, ctx);
 
-          if (!jo.flat && jo.fmt == json_fmt_standard) {
+          if (jo.fmt == json_fmt_standard) {
             if ((next = cdr(iter)) != 0)
               put_string(lit(",\n"), out);
             else
@@ -14941,7 +14941,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
         int force_br = 0;
         val iter, next;
 
-        if (!jo.flat && jo.fmt == json_fmt_standard) {
+        if (jo.fmt == json_fmt_standard) {
           put_string(lit("[\n"), out);
           save_indent = inc_indent_abs(out, two);
         } else {
@@ -14953,7 +14953,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
           val elem = car(iter);
           next = cdr(iter);
           out_json_rec(elem, out, jo, ctx);
-          if (!jo.flat && jo.fmt == json_fmt_standard) {
+          if (jo.fmt == json_fmt_standard) {
             if (next)
               put_string(lit(",\n"), out);
             else
@@ -14990,7 +14990,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
       val elem;
       seq_iter_init(self, &si, obj);
 
-      if (!jo.flat && jo.fmt == json_fmt_standard) {
+      if (jo.fmt == json_fmt_standard) {
         put_string(lit("[\n"), out);
         save_indent = inc_indent_abs(out, two);
       } else {
@@ -15002,7 +15002,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
         val nxelem;
         int more = seq_get(&si, &nxelem);
         out_json_rec(elem, out, jo, ctx);
-        if (!jo.flat && jo.fmt == json_fmt_standard) {
+        if (jo.fmt == json_fmt_standard) {
           if (more)
             put_string(lit(",\n"), out);
           else
@@ -15032,7 +15032,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
 
       us_hash_iter_init(&hi, obj);
 
-      if (!jo.flat && jo.fmt == json_fmt_standard) {
+      if (jo.fmt == json_fmt_standard) {
         put_string(lit("{\n"), out);
         save_indent = inc_indent_abs(out, two);
       } else {
@@ -15053,14 +15053,14 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
           put_char(chr(':'), out);
         }
         out_json_rec(v, out, jo, ctx);
-        if (!jo.flat && jo.fmt == json_fmt_standard) {
+        if (jo.fmt == json_fmt_standard) {
           if ((next = hash_iter_next(&hi)) != 0)
             put_string(lit(",\n"), out);
           else
             put_char(chr('\n'), out);
         } else if ((next = hash_iter_next(&hi)) != 0) {
           put_char(chr(','), out);
-          if (!jo.flat && jo.fmt == json_fmt_standard)
+          if (jo.fmt == json_fmt_standard)
             put_char(chr('\n'), out);
           else if (width_check(out, nil))
             force_br = 1;
@@ -15080,7 +15080,7 @@ static void out_json_rec(val obj, val out, struct json_opts jo,
       int force_br = 0;
       int first = 1;
 
-      if (!jo.flat && jo.fmt == json_fmt_standard) {
+      if (jo.fmt == json_fmt_standard) {
         put_string(lit("{\n"), out);
         save_indent = inc_indent_abs(out, two);
 
@@ -15164,7 +15164,6 @@ static void out_json(val op, val obj, val out, struct strm_ctx *ctx)
   val type = cdr(lookup_var(nil, print_json_type_s));
   struct json_opts jo = {
     if3(jfsym == standard_k, json_fmt_standard, json_fmt_default),
-    0,
     type != nil
   };
   if (op == sys_qquote_s)
@@ -15869,8 +15868,7 @@ val put_json(val obj, val stream_in, val flat_in)
   val jfsym = cdr(lookup_var(nil, print_json_format_s));
   val type = cdr(lookup_var(nil, print_json_type_s));
   struct json_opts jo = {
-    if3(jfsym == standard_k, json_fmt_standard, json_fmt_default),
-    flat != nil,
+    if3(jfsym == standard_k && !flat, json_fmt_standard, json_fmt_default),
     type != nil
   };
   uw_simple_catch_begin;
