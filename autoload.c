@@ -713,7 +713,7 @@ static val op_set_entries(val fun)
 {
   val name[] = {
     lit("op"), lit("do"), lit("lop"), lit("ldo"), lit("ap"), lit("ip"),
-    lit("ado"), lit("ido"), lit("ret"), lit("aret"),
+    lit("lop1"), lit("ado"), lit("ido"), lit("ret"), lit("aret"),
     lit("opip"), lit("oand"), lit("lopip"), lit("loand"),
     lit("opf"), lit("lopf"), lit("flow"), lit("lflow"), lit("tap"),
     nil

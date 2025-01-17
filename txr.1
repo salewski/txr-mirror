@@ -60438,7 +60438,7 @@ is equivalent to
 
 Likewise, if any meta-number arguments or
 .code @rest
-are represent,
+are present,
 .code lop
 is equivalent to
 .codn op .
@@ -60533,6 +60533,45 @@ equivalence above is instead:
   --> ((d a) (e b) (f c))
 
 .brev
+
+.coNP Macro @ lop1
+.synb
+.mets (lop1 << form +)
+.syne
+.desc
+The
+.code lop1
+macro is variant of
+.codn lop .
+
+The
+.code lop1
+macro is equivalent to
+.code op
+under all the same conditions as
+.codn lop .
+
+If two or more
+.metn form s
+are specified, and none of the forms mention any
+meta-number arguments or
+.codn @rest ,
+then
+.code lop1
+produces a function of one parameter, which
+inserts the argument value into the leftmost position
+of the function being applied.
+
+In contrast, under the same conditions, the
+.code lop
+macro produces a variadic function which inserts
+all of its arguments into that position.
+
+Note:
+.code lop1
+provides a useful optimization in situations when it is known that the
+resulting function will be called with exactly one argument.  It eliminates
+argument list splicing logic.
 
 .coNP Macro @ ldo
 .synb
@@ -60721,6 +60760,7 @@ notation denotes the following transformation applied to each argument:
   (op ...)       -> (op ...)
   (do ...)       -> (do ...)
   (lop ...)      -> (lop ...)
+  (lop1 ...)     -> (lop1 ...)
   (ldo ...)      -> (ldo ...)
   (ap ...)       -> (ap ...)
   (ip ...)       -> (ip ...)
