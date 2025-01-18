@@ -358,13 +358,20 @@ clean-c:
 	rm -f y.tab.h.old
 	rm -f $(PROG)-win$(EXE) $(PROG)-win-dbg$(EXE) .build_id
 	rm -rf opt dbg tst
-	rm -f $(EXTRA_OBJS-y) run.sh
+	rm -f $(EXTRA_OBJS-y)
 
 clean-tlo:
 	rm -f $(STDLIB_TLOS)
 
-distclean: clean
-	rm -f config.h config.make reconfigure txr-manpage.html txr-manpage.pdf
+clean-doc:
+	rm -f txr-manpage.html txr-manpage.pdf
+
+clean-tests:
+	rm -rf tst
+
+distclean: clean clean-tests clean-doc
+	rm -f config.h config.make reconfigure run.sh
+
 endif
 
 TESTS_OK := $(addprefix tst/,\
@@ -546,6 +553,7 @@ zip: install
 #
 # Install the tests as well as the script to run them
 #
+.PHONY: install-tests
 install-tests:
 	$(call ABBREV3,INSTALL,$(DESTDIR)$(datadir),tests)
 	$(call SH,rm -rf tst)
@@ -559,6 +567,7 @@ install-tests:
 	   make -s -n tests VERBOSE=y TXR=$(bindir)/txr)               \
 	  > run.sh)
 	$(call INSTALL,0755,run.sh,$(DESTDIR)$(datadir)/tests)
+	$(call SH,rm -rf run.sh)
 
 #
 # Generate web page from man page
