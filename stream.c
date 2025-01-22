@@ -5422,6 +5422,83 @@ val make_byte_input_stream(val obj)
   }
 }
 
+val get_csv(val source_opt)
+{
+  val source = if3(missingp(source_opt),
+                   std_input,
+                   if3(stringp(source_opt),
+                       make_string_input_stream(source_opt),
+                       source_opt));
+  val record = vector(zero, nil);
+  val field = mkstring(zero, chr(' '));
+  enum { rfield, qfield, quot } state = rfield;
+  int done = 0;
+
+  while (!done) {
+    val ch = get_char(source);
+
+    if (ch == chr('\r')) {
+      val ch2 = get_char(source);
+      if (ch2 == chr('\n'))
+        ch = ch2;
+      else if (ch2)
+        unget_char(ch2, source);
+    }
+
+    switch (state) {
+    case rfield:
+      if (ch == chr('\n')) {
+        vec_push(record, field);
+        done = 1;
+      } else if (ch == chr(',')) {
+        vec_push(record, field);
+        field = mkstring(zero, chr(' '));
+      } else if (ch == chr('"')) {
+        if (empty(field))
+          state = qfield;
+        else
+          string_extend(field, ch, nil);
+      } else if (ch == nil) {
+        vec_push(record, field);
+        done = 1;
+      } else {
+        string_extend(field, ch, nil);
+      }
+      break;
+    case qfield:
+      if (ch == chr('"')) {
+        state = quot;
+      } else if (ch == nil) {
+        vec_push(record, field);
+        done = 1;
+      } else {
+        string_extend(field, ch, nil);
+      }
+      break;
+    case quot:
+      if (ch == chr(',')) {
+        vec_push(record, field);
+        field = mkstring(zero, chr(' '));
+        state = rfield;
+      } else if (ch == chr('"')) {
+        string_extend(field, ch, nil);
+        state = qfield;
+      } else if (ch == chr('\n')) {
+        vec_push(record, field);
+        done = 1;
+      } else if (ch == nil) {
+        vec_push(record, field);
+        done = 1;
+      } else {
+        string_extend(field, ch, nil);
+        state = rfield;
+      }
+    }
+  }
+
+  return record;
+}
+
 val tmpfile_wrap(void)
 {
   val self = lit("tmpfile");
@@ -5697,6 +5774,7 @@ void stream_init(void)
   reg_varl(intern(lit("indent-data"), user_package), num_fast(indent_data));
   reg_varl(intern(lit("indent-code"), user_package), num_fast(indent_code));
   reg_varl(intern(lit("indent-foff"), user_package), num_fast(indent_foff));
+  reg_fun(intern(lit("get-csv"), user_package), func_n1o(get_csv, 0));
   reg_fun(intern(lit("tmpfile"), user_package), func_n0(tmpfile_wrap));
 #if HAVE_MKDTEMP
   reg_fun(intern(lit("mkdtemp"), user_package), func_n1(mkdtemp_wrap));
