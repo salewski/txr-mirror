@@ -5429,9 +5429,8 @@ val get_csv(val source_opt)
                    if3(stringp(source_opt),
                        make_string_input_stream(source_opt),
                        source_opt));
-  val record = vector(zero, nil);
-  val field = mkstring(zero, chr(' '));
-  enum { rfield, qfield, quot } state = rfield;
+  val record = nil, field = nil;
+  enum { init, rfield, qfield, quot } state = init;
   int done = 0;
 
   while (!done) {
@@ -5444,11 +5443,18 @@ val get_csv(val source_opt)
       else if (ch2)
         unget_char(ch2, source);
     } else if (ch == nil) {
+      if (state == init)
+        return nil;
       vec_push(record, field);
       break;
     }
 
     switch (state) {
+    case init:
+      record = vector(zero, nil);
+      field = mkstring(zero, chr(' '));
+      state = rfield;
+      /* fallthrough */
     case rfield:
       switch (c_chr(ch)) {
       case '\n':
