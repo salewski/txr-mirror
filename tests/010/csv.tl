@@ -6,6 +6,12 @@
                               ,(mapcar (op regsub "#" "\"") @2)))
                        data expected))))
 
+(defmacro mtest-pcsv (. pairs)
+  (tree-bind (data expected) (flow pairs (tuples 2) transpose)
+    ^(mtest ,*(mappend (ret ^((tocsv ,(mapcar [iffi stringp (op regsub "#" "\"")] @1))
+                              ,(regsub "#" "\"" @2)))
+                       data expected))))
+
 (mtest-csv
   "" #("")
   "," #("" "")
@@ -164,3 +170,16 @@
   "#Hello, ##Bob##!#\r\n" #("Hello, #Bob#!")
   "#Hello, ##Bob##!#\n" #("Hello, #Bob#!")
   "#Hello, ##Bob##!#\r" #("Hello, #Bob#!\r"))
+
+(mtest-pcsv
+  #() "\n"
+  #("") "\n"
+  #(hello) "hello\n"
+  #(3.14) "3.14\n"
+  #(1.0 2 #\c) "1,2,c\n"
+  #(hello world) "hello,world\n"
+  #("foo" "bar") "foo,bar\n"
+  #(",") "#,#\n"
+  #("a\nb" "c#d" "e,f") "#a\nb#,#c##d#,#e,f#\n"
+  #("a\n#,b") "#a\n##,b#\n"
+  #("a#\n,b\n") "#a##\n,b\n#\n")

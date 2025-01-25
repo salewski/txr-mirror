@@ -85151,6 +85151,54 @@ for the same input stream given as
 .meta source
 extract consecutive CSV records.
 
+.coNP Functions @ put-csv and @ tocsv
+.synb
+.mets (put-csv < sequence <> [ stream ])
+.mets (tocsv << sequence )
+.syne
+.desc
+The
+.code put-csv
+and
+.code tocsv
+functions convert a sequence of values into a CSV ("comma-separated values")
+record, terminated by a line break. The CSV format mostly adheres to RFC 4180,
+with the following differences:
+
+Line breaks are represented as single NL characters, not CR-NL pairs.
+
+The character set is not restricted to ASCII; if the values contain characters
+beyond U+007E, or if control characters appear, they shall appear in the CSV
+output.
+
+Each value of
+.meta sequence
+is converted to a string as if by the
+.code tostringp
+function.
+
+If the resulting string contains ASCII double quote characters, each of those
+characters is replaced by a pair of double quote characters.
+
+If the resulting string contains ASCII double quotes, ASCII commas or newlines,
+then a leading and trailing double quote is added to it.
+
+The thus transformed strings are then combined into a CSV record
+by interposing ASCII commas between them, and appending a newline
+character.
+
+The
+.code put-csv
+function writes the resulting string to the destination stream which
+defaults to
+.codn *stdout* ,
+and returns
+.codn nil .
+
+The
+.code tocsv
+function returns the string.
+
 .SH* FOREIGN FUNCTION INTERFACE
 
 On platforms where it is supported, \*(TX provides a feature called the
