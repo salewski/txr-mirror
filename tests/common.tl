@@ -95,3 +95,9 @@
        (progn ,*body)
        (close-stream ,stream-var)
        (remove-path ,name-var))))
+
+(defmacro otest (expr expected-output)
+  ^(vtest (with-out-string-stream (*stdout*) ,expr) ',expected-output))
+
+(defmacro motest (. pairs)
+  ^(progn ,*(mapcar (op cons 'otest) (tuples 2 pairs))))
