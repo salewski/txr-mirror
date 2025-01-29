@@ -160,9 +160,7 @@ struct string {
   obj_common;
   wchar_t *str;
   val len;
-#if !HAVE_MALLOC_USABLE_SIZE
   cnum alloc;
-#endif
 };
 
 typedef struct {
