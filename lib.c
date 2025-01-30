@@ -5416,10 +5416,10 @@ val string_extend(val str, val tail, val finish_in)
     if (needed > alloc || finish) {
       if (finish)
         alloc = needed;
-      else if (alloc >= (NUM_MAX - NUM_MAX / 5))
+      else if (alloc >= (NUM_MAX - NUM_MAX / 3))
         alloc = NUM_MAX;
       else
-        alloc = max(alloc + alloc / 4, needed);
+        alloc = max(alloc + alloc / 2, needed);
 
       if (alloc != oalloc) {
         str->st.str = chk_wrealloc(str->st.str, alloc);
