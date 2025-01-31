@@ -5423,7 +5423,7 @@ val string_extend(val str, val tail, val finish_in)
       }
     }
 
-    set(mkloc(str->st.len, str), num(len + delta));
+    str->st.len = num_fast(len + delta);
 
     if (stringp(tail)) {
       wmemcpy(str->st.str + len, c_str(tail, self), delta + 1);
