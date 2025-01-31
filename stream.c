@@ -5482,10 +5482,10 @@ val get_csv(val source_opt)
         if (empty(field))
           state = qfield;
         else
-          string_extend(field, ch, nil);
+          us_string_extend_STR_CHR(field, ch, nil, self);
         break;
       default:
-        string_extend(field, ch, nil);
+        us_string_extend_STR_CHR(field, ch, nil, self);
         break;
       }
       break;
@@ -5495,7 +5495,7 @@ val get_csv(val source_opt)
         state = quot;
         break;
       default:
-        string_extend(field, ch, nil);
+        us_string_extend_STR_CHR(field, ch, nil, self);
         break;
       }
       break;
@@ -5507,7 +5507,7 @@ val get_csv(val source_opt)
         state = rfield;
         break;
       case '"':
-        string_extend(field, ch, nil);
+        us_string_extend_STR_CHR(field, ch, nil, self);
         state = qfield;
         break;
       case '\n':
@@ -5515,7 +5515,7 @@ val get_csv(val source_opt)
         done = 1;
         break;
       default:
-        string_extend(field, ch, nil);
+        us_string_extend_STR_CHR(field, ch, nil, self);
         state = rfield;
         break;
       }
