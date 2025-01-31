@@ -95,6 +95,14 @@
                       (if (< end l)
                         (add [self.rec end..:])))
                     self.nf i))))
+         ((eq self.fs :csv)
+          (when self.ft
+             (awk-error "both fs and ft set"))
+          (when self.kfs
+             (awk-error "fs set to :csv and ft set"))
+          (lambda (self)
+            (set self.fields (get-csv self.rec)
+                 self.nf (length self.fields))))
          (self.fs
            (when self.ft
              (awk-error "both fs and ft set"))

@@ -39,3 +39,21 @@
        (t (set f f)
           (prn)))
   "one,two,three\nfour,five,six\nseven,eight,nine,ten\n")
+
+(defvarl *d1* "a,b,c\r\n\r\nd,e,f\r\ng,h,i")
+
+(motest
+  (awk (:inputs (make-string-input-stream *d1*))
+       (:set fs :csv)
+       (t (prn nf)))
+  "3\n1\n3\n3\n"
+  (awk (:inputs (make-string-input-stream *d1*))
+       (:set fs :csv ofs "|")
+       (t (set f f)
+          (prn)))
+  "a|b|c\r\n\r\nd|e|f\r\ng|h|i\n"
+  (awk (:inputs (make-string-input-stream *d1*))
+       (:set fs :csv rs "\r\n" ofs "|")
+       (t (set f f)
+          (prn)))
+  "a|b|c\n\nd|e|f\ng|h|i\n")
