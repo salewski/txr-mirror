@@ -2131,7 +2131,7 @@ static val ffi_wchar_rget(struct txr_ffi_type *tft, mem_t *src, val self)
 static void ffi_be_i16_rput(struct txr_ffi_type *tft, val n, mem_t *dst,
                             val self)
 {
-  (void) tft;
+  memset(dst, 0, 6);
   ffi_be_i16_put(tft, n, dst + 6, self);
 }
 
