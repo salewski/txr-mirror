@@ -1106,22 +1106,37 @@ if ! [ $diag_flags_given ] ; then
   done
 fi
 
-printf "Checking compiler version for various workarounds ... "
+printf "Checking gcc version for various workarounds ... "
 
 output=$($make conftest.ccver)
 set -- $output
 if [ "$1" = "gcc" ] ; then
-  gcc_version=$3
-  save_ifs=$IFS ; IFS=. ; set -- $gcc_version ; IFS=$save_ifs
-  if [ $1 -lt 4 ] || [ $1 -eq 4 -a $2 -le 3 ] ; then
-    broken128=y
-  fi
-  [ $1 -lt 5 ] && do_nopie=
-elif [ "$1" = "clang" -o "$2" = "clang" ] ; then
-  do_nopie=
-fi
+  shift;
 
-printf "done\n"
+  while [ $# -gt 0 ] ; do
+    case $1 in
+    [0-9].[0-9].[0-9] | [0-9].[0-9].[1-9][0-9] | \
+    [0-9].[1-9][0-9].[0-9] | [0-9].[1-9][0-9].[1-9][0-9] | \
+    [1-9][0-9].[0-9].[0-9] | [1-9][0-9].[0-9].[1-9][0-9] | \
+    [1-9][0-9].[1-9][0-9].[0-9] | [1-9][0-9].[1-9][0-9].[1-9][0-9] )
+      gcc_version=$1
+      save_ifs=$IFS ; IFS=. ; set -- $gcc_version ; IFS=$save_ifs
+      printf "(%s)\n" "$*"
+      if [ $1 -lt 4 ] || [ $1 -eq 4 -a $2 -le 3 ] ; then
+        broken128=y
+      fi
+      [ $1 -lt 5 ] && do_nopie=
+      break
+      ;;
+    esac
+    shift
+  done
+elif [ "$1" = "clang" -o "$2" = "clang" ] ; then
+  printf "(clang)\n"
+  do_nopie=
+else
+  printf "(unrecognized)\n"
+fi
 
 printf "Checking whether executables require an .exe suffix ... "
 
