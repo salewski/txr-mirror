@@ -130,3 +130,27 @@
      (equal l0 l1) t
      (equal l1 l2) nil
      (equal (cdr l1) l2) t)))
+
+(mtest
+  (iter-more "") :error
+  (iter-more "a") :error
+  (iter-more "abc") :error
+  (iter-more #()) :error
+  (iter-more #(1)) :error
+  (iter-more #(1 2 3)) :error)
+
+(mtest
+  (iter-step "") :error
+  (iter-step "a") :error
+  (iter-step "abc") :error
+  (iter-step #()) :error
+  (iter-step #(1)) :error
+  (iter-step #(1 2 3)) :error)
+
+(mtest
+  (iter-item "") :error
+  (iter-item "a") :error
+  (iter-item "abc") :error
+  (iter-item #()) :error
+  (iter-item #(1)) :error
+  (iter-item #(1 2 3)) :error)
