@@ -454,6 +454,7 @@ typedef struct seq_iter {
     cnum len;
     val vbound;
     cnum cbound;
+    cnum skip;
     val next;
     val dargs;
   } ul;
