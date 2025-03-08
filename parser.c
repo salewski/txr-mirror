@@ -1234,7 +1234,7 @@ static void provide_completions(const wchar_t *data,
       val package_name = string(pkg_copy);
       package = find_package(package_name);
       if (!package)
-        return;
+        goto out;
     }
 
     end = pkg;
