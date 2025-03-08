@@ -10,13 +10,88 @@
     ~/Pictures/*.jpg ~/Pictures/*.gif ~/Pictures/*.png"
   (sys:brace-expand "It{{em,alic}iz,erat}e{d,}, please.")
   ("Itemized, please." "Itemize, please." "Italicized, please."
-  "Italicize, please." "Iterated, please." "Iterate, please.")
+   "Italicize, please." "Iterated, please." "Iterate, please.")
   (sys:brace-expand "{,{,gotta have{ ,\\, again\\, }}more }cowbell!")
   ("cowbell!" "more cowbell!" "gotta have more cowbell!"
    "gotta have\\, again\\, more cowbell!")
   (sys:brace-expand "{}} some }{,{\\\\{ edge, edge} \\,}{ cases, {here} \\\\\\\\\\}")
   ("{}} some }{,{\\\\ edge \\,}{ cases, {here} \\\\\\\\\\}"
    "{}} some }{,{\\\\ edge \\,}{ cases, {here} \\\\\\\\\\}"))
+
+(mtest
+  (sys:brace-expand "{..}")
+  ("")
+  (sys:brace-expand "{..a}")
+  ("{..a}")
+  (sys:brace-expand "{a..}")
+  ("{a..}")
+  (sys:brace-expand "{a..b}")
+  #"a b"
+  (sys:brace-expand "{aa..cc}")
+  #"aa ab ac ba bb bc ca cb cc"
+  (sys:brace-expand "x{aa..cc}")
+  #"xaa xab xac xba xbb xbc xca xcb xcc"
+  (sys:brace-expand "{aa..cc}y")
+  #"aay aby acy bay bby bcy cay cby ccy"
+  (sys:brace-expand "x{aa..cc}y")
+  #"xaay xaby xacy xbay xbby xbcy xcay xcby xccy"
+  (sys:brace-expand "x{aa..ccc}y")
+  #"x{aa..ccc}y"
+  (sys:brace-expand "x{a..b..c}y")
+  #"x{a..b..c}y"
+  (sys:brace-expand "x{a..b..0}y")
+  #"x{a..b..0}y"
+  (sys:brace-expand "x{a..b..1}y")
+  #"xay xby"
+  (sys:brace-expand "x{aa..cc..2}y")
+  #"xaay xacy xbby xcay xccy"
+  (sys:brace-expand "x{aa..cc..2..}y")
+  #"x{aa..cc..2..}y"
+  (sys:brace-expand "x{aa..cc..{2,3}..}y")
+  #"x{aa..cc..2..}y x{aa..cc..3..}y")
+
+(mtest
+  (sys:brace-expand "{0..0}")
+  #"0"
+  (sys:brace-expand "{0..1}")
+  #"0 1"
+  (sys:brace-expand "{9..11}")
+  #"9 10 11"
+  (sys:brace-expand "{9..11..2}")
+  #"9 11"
+  (sys:brace-expand "{9..11..3}")
+  #"9"
+  (sys:brace-expand "{09..11}")
+  #"09 10 11"
+  (sys:brace-expand "{997..1001}")
+  #"997 998 999 1000 1001"
+  (sys:brace-expand "{0997..1001}")
+  #"0997 0998 0999 1000 1001"
+  (sys:brace-expand "{1..0}")
+  #"1 0"
+  (sys:brace-expand "{11..9}")
+  #"11 10 9"
+  (sys:brace-expand "{11..9..2}")
+  #"11 9"
+  (sys:brace-expand "{11..9..3}")
+  #"11"
+  (sys:brace-expand "{11..09}")
+  #"11 10 09"
+  (sys:brace-expand "{1001..997}")
+  #"1001 1000 999 998 997"
+  (sys:brace-expand "{1001..0997}")
+  #"1001 1000 0999 0998 0997")
+
+(mtest
+  (sys:brace-expand "{a..c}{-,+}{1..2}")
+  #"a-1 a-2 a+1 a+2 b-1 b-2 b+1 b+2 c-1 c-2 c+1 c+2"
+  (sys:brace-expand "x{a..c}y{-,+}z{1..2}w")
+  #"xay-z1w xay-z2w xay+z1w xay+z2w xby-z1w xby-z2w \
+    xby+z1w xby+z2w xcy-z1w xcy-z2w xcy+z1w xcy+z2w")
+
+(test
+  (sys:brace-expand "x{a,b,{1..3}}y")
+  #"xay xby x1y x2y x3y")
 
 (mtest
   (glob* "tests/**/002") ("tests/002")

@@ -35,7 +35,7 @@
 (defun bexp-parse (str)
   (let ((ctx (new bexp-parse-ctx
                    str str
-                   toks (remqual "" (tok #/([{},]|{}|\\\\|\\.)/ t str)))))
+                   toks (remqual "" (tok #/([{},]|{}|\.\.|\\\\|\\.)/ t str)))))
     (build
       (whilet ((next (pop ctx.toks)))
         (add
@@ -51,15 +51,21 @@
                ("}" (return :ok))
                (t (add next))))
       (:ok
-        (cond
-          ((memqual "," (get))
-           (flow (get)
-             (split* @1 (op where (op equal ",")))
-             (cons '/)))
-          (t
-            (add* "{")
-            (add "}")
-            (get))))
+        (let ((toks (get)))
+          (cond
+            ((memqual "," toks)
+             (flow toks
+               (split* @1 (op where (op equal ",")))
+               (cons '/)))
+            ((and (memqual ".." toks)
+                  [all toks stringp])
+             (flow toks
+               (split* @1 (op where (op equal "..")))
+               (cons '-)))
+            (t
+              (add* "{")
+              (add "}")
+              (get)))))
       (nil
         (add* "{")
         (get)))))
@@ -73,12 +79,40 @@
          (each ((elem alt))
            path.(oust saved-path)
            (pend (bexp-expand (cons elem rest) path)))))
+      (@(or ((- @from @to) . @rest)
+            ((- @from @to (`@{skip #/\d*[1-9]\d*/}`)) . @rest))
+       (let ((saved-path path.(get))
+             (fj (join from))
+             (tj (join to))
+             (sk (if skip (toint skip) 1)))
+         (cond
+           ((and (plusp (len fj))
+                 (plusp (len tj))
+                 [all fj chr-isdigit]
+                 [all tj chr-isdigit])
+            (let ((fn (toint fj))
+                  (tn (toint tj))
+                  (wid (min (len fj) (len tj))))
+              (if (<= fn tn)
+                (inc tn)
+                (inc fn))
+              (each ((elem fn..tn..sk))
+                path.(oust saved-path)
+                (pend (bexp-expand (cons (fmt "~,0*d" wid elem) rest) path)))))
+           ((eql (len fj) (len tj))
+            (each ((elem fj..tj..sk))
+              path.(oust saved-path)
+              (pend (bexp-expand (cons elem rest) path))))
+           (t path.(add `{@fj..@tj@(if skip `..@skip`)}`)
+              (pend (bexp-expand rest path))))))
+      (((- . @elem) . @rest)
+       path.(add `{@(join-with ".." [mapcar join elem])}`)
+       (pend (bexp-expand rest path)))
       ((@(consp @succ) . @rest)
        (pend (bexp-expand (append succ rest) path)))
       ((@head . @rest)
        path.(add head)
        (pend (bexp-expand rest path))))))
-
 
 (defun glob* (pattern-or-patterns : (flags 0))
   (let ((xflags (logior flags sys:glob-xstar))
