@@ -985,15 +985,10 @@ static val csort_instantiate(void)
 
 static val glob_set_entries(val fun)
 {
-  val sys_name[] = {
-    lit("brace-expand"),
-    nil
-  };
   val name[] = {
-    lit("glob*"),
+    lit("bexp"), lit("glob*"),
     nil
   };
-  autoload_sys_set(al_fun, sys_name, fun);
   autoload_set(al_fun, name, fun);
   return nil;
 }

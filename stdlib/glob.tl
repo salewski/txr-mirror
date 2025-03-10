@@ -25,7 +25,7 @@
 ;; ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 ;; POSSIBILITY OF SUCH DAMAGE.
 
-(defun brace-expand (str)
+(defun usr:bexp (str)
   (bexp-expand (bexp-parse str)))
 
 (defstruct bexp-parse-ctx ()
@@ -122,6 +122,6 @@
     (if (or (logtest flags glob-xnobrace)
             (null (find-if (op find #\{) patterns)))
       (glob patterns xflags)
-      (let ((xpatterns [mappend brace-expand patterns]))
+      (let ((xpatterns [mappend bexp patterns]))
         (append-each ((p xpatterns))
           (glob p xflags))))))
