@@ -994,10 +994,10 @@
                    ^(macrolet ((,tmp-getter () ^(,',pl-getter))
                                (,tmp-setter (val) ^(,',pl-setter ,val)))
                       ,tmp-body)))
-        (call-update-expander pl-getter pl-setter place env
-          ^(macrolet ((,tmp-place () ^(,',pl-getter)))
-             ,(expand ^(symacrolet ((,sym (,tmp-place)))
-                         ,*body) env))))
+       (call-update-expander pl-getter pl-setter place env
+                             ^(macrolet ((,tmp-place () ^(,',pl-getter)))
+                                ,(expand ^(symacrolet ((,sym (,tmp-place)))
+                                            ,*body) env))))
       (remhash *place-update-expander* tmp-place))))
 
 (defmacro placelet* (:form f sym-place-pairs . body)
