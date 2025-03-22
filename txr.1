@@ -95902,6 +95902,22 @@ of these version values, the described behaviors are provided if
 is given an argument which is equal or lower. For instance
 .code "-C 103"
 selects the behaviors described below for version 105, but not those for 102.
+.IP 299
+Starting with \*(TX 300, the
+.code rand
+function produces different values in some cases, due to being better
+optimized for small moduli. Internally, the function obtains pseudo-random bits
+from the PRNG in blocks of 32; i.e. 32 bit words. The previous
+.code rand
+implementation always obtained at least one new 32 bit word from the PRNG for
+each call, even for small moduli. The new implementation of the function,
+for moduli less than or equal to 65536, can satisfy multiple calls by taking
+bits from a 32-bit shift register, maintained in the random state object.
+The register only has to be refilled by a new 32 bit word from the PRNG
+when its bits are exhausted.
+A compatibility value of 299 or lower will disable this optimization, causing
+.code rand
+to return the original sequence of values, for a given random state.
 .IP 298
 Until \*(TX 298, the
 .code lop

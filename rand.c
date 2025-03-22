@@ -63,11 +63,14 @@ typedef unsigned long rand32_t;
 struct rand_state {
   rand32_t state[16];
   unsigned cur;
+  rand32_t shift;
 };
 
 val random_state_s, random_state_var_s, random_warmup_s;
 
 struct cobj_class *random_state_cls;
+
+static int opt_noshift;
 
 static val random_state_clone(val rand_state)
 {
@@ -195,6 +198,7 @@ val make_random_state(val seed, val warmup)
       r->state[i] = c_unum(seed->v.vec[i], self);
 
     r->cur = c_num(seed->v.vec[i], self);
+    r->shift = 0;
     return rs;
   } else if (bufp(seed)) {
     ucnum len = c_unum(seed->b.len, self);
@@ -246,6 +250,7 @@ val make_random_state(val seed, val warmup)
     r->state[i] = rand_tab[i];
 
   r->cur = 0;
+  r->shift = 0;
 
   {
     uses_or2;
@@ -411,7 +416,7 @@ val random(val state, val modulus)
     cnum m = c_num(modulus, self);
     if (m == 1) {
       return zero;
-    } else if (m > 1) {
+    } else if (m > 65536 || (opt_noshift && m > 1)) {
       unsigned bits = highest_bit(m - 1);
 #if CHAR_BIT * SIZEOF_PTR >= 64
       ucnum rands_needed = (bits + 32 - 1) / 32;
@@ -437,6 +442,146 @@ val random(val state, val modulus)
           continue;
         return num(out);
       }
+    } else if (m == 65536) {
+      rand32_t s = r->shift;
+
+      if (s <= 65535) {
+        s = rand32(r);
+        r->shift = s >> 16 | 0x00010000U;
+      } else {
+        r->shift = s >> 16;
+      }
+
+      return num_fast(s & 65535);
+    } else if (m > 256) {
+      rand32_t u = r->shift;
+      rand32_t mask = 65535;
+
+      while (mask >> 1 > convert(rand32_t, m))
+        mask >>= 1;
+
+      for (;;) {
+        rand32_t s = u;
+        if (s <= mask) {
+          s = rand32(r);
+          u = s >> 16 | 0x00010000U;
+        } else {
+          u = s >> 16;
+        }
+        if ((s & mask) < convert(rand32_t, m)) {
+          r->shift = u;
+          return num_fast(s & mask);
+        }
+      }
+    } else if (m == 256) {
+      rand32_t s = r->shift;
+
+      if (s <= 255) {
+        s = rand32(r);
+        r->shift = s >> 8 | 0x01000000U;
+      } else {
+        r->shift = s >> 8;
+      }
+
+      return num_fast(s & 255);
+    } else if (m > 16) {
+      rand32_t u = r->shift;
+      rand32_t mask = 255;
+
+      while (mask >> 1 > convert(rand32_t, m))
+        mask >>= 1;
+
+      for (;;) {
+        rand32_t s = u;
+        if (s <= mask) {
+          s = rand32(r);
+          u = s >> 8 | 0x01000000U;
+        } else {
+          u = s >> 8;
+        }
+        if ((s & mask) < convert(rand32_t, m)) {
+          r->shift = u;
+          return num_fast(s & mask);
+        }
+      }
+    } else if (m == 16) {
+      rand32_t s = r->shift;
+
+      if (s <= 15) {
+        s = rand32(r);
+        r->shift = s >> 4 | 0x10000000U;
+      } else {
+        r->shift = s >> 4;
+      }
+
+      return num_fast(s & 15);
+    } else if (m > 4) {
+      rand32_t u = r->shift;
+      rand32_t mask = 15;
+
+      while (mask >> 1 > convert(rand32_t, m))
+        mask >>= 1;
+
+      for (;;) {
+        rand32_t s = u;
+        if (s <= 15) {
+          s = rand32(r);
+          u = s >> 4 | 0x10000000U;
+        } else {
+          u = s >> 4;
+        }
+        if ((s & mask) < convert(rand32_t, m)) {
+          r->shift = u;
+          return num_fast(s & mask);
+        }
+      }
+    } else switch (m) {
+    case 4:
+      {
+        rand32_t s = r->shift;
+
+        if (s <= 3) {
+          s = rand32(r);
+          r->shift = s >> 2 | 0x40000000U;
+        } else {
+          r->shift = s >> 2;
+        }
+
+        return num_fast(s & 3);
+      }
+    case 3:
+      {
+        rand32_t u = r->shift;
+
+        for (;;) {
+          rand32_t s = u;
+          if (s <= 3) {
+            s = rand32(r);
+            u = s >> 2 | 0x40000000U;
+          } else {
+            u = s >> 2;
+          }
+          if ((s & 3) < 3) {
+            r->shift = u;
+            return num_fast(s & 3);
+          }
+        }
+      }
+    case 2:
+      {
+        rand32_t s = r->shift;
+
+        if (s <= 1) {
+          s = rand32(r);
+          r->shift = s >> 1 | 0x80000000U;
+        } else {
+          r->shift = s >> 1;
+        }
+
+        return s & 1 ? one : zero;
+      }
+    default:
+      break;
     }
   }
 
@@ -490,6 +635,9 @@ val random_buf(val size, val state)
 
 void rand_compat_fixup(int compat_ver)
 {
+  if (compat_ver <= 299)
+    opt_noshift = 1;
+
   if (compat_ver <= 243) {
     loc l = lookup_var_l(nil, random_state_var_s);
     if (compat_ver <= 139) {
