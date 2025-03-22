@@ -4701,6 +4701,49 @@ static val me_mlet(val form, val menv)
                                    nao)), nao);
 }
 
+static val me_letrec(val form, val menv)
+{
+  val op = car(form);
+  val body = (syn_check(form, op, cdr, 0), cdr(form));
+  val bindings = pop(&body);
+  val iter;
+  list_collect_decl (vars, ptail_vars);
+  list_collect_decl (inits, ptail_inits);
+
+  (void) menv;
+
+  for (iter = bindings; iter; iter = cdr(iter)) {
+    val item = car(iter);
+    if (atom(item)) {
+      val var = item;
+      if (!bindable(var))
+        not_bindable_error(form, var);
+      ptail_vars = list_collect(ptail_vars, var);
+    } else if (consp(item)) {
+      val binding = item;
+      val var = pop(&item);
+      if (item && atom(item)) {
+        uw_throwf(error_s, lit("~s: invalid dotted binding syntax ~s"),
+                  op, binding, nao);
+      } else if (consp(item)) {
+        val init = car(item);
+        if (cdr(item))
+          uw_throwf(error_s, lit("~s: extra material in binding syntax ~s"),
+                    op, binding, nao);
+        ptail_vars = list_collect(ptail_vars, var);
+        ptail_inits = list_collect(ptail_inits,
+                                   list(set_s, var, init, nao));
+      } else {
+        ptail_vars = list_collect(ptail_vars, var);
+      }
+    }
+  }
+
+  list_collect_nconc(ptail_inits, body);
+
+  return cons(let_s, cons(vars, inits));
+}
+
 static val me_load_time(val form, val menv)
 {
   val expr = (syn_check(form, car(form), cdr, cddr), cadr(form));
@@ -7296,6 +7339,7 @@ void eval_init(void)
   reg_mac(intern(lit("dotimes"), user_package), func_n2(me_dotimes));
   reg_mac(intern(lit("lcons"), user_package), func_n2(me_lcons));
   reg_mac(intern(lit("mlet"), user_package), func_n2(me_mlet));
+  reg_mac(intern(lit("letrec"), user_package), func_n2(me_letrec));
   reg_mac(load_time_s, func_n2(me_load_time));
   reg_mac(intern(lit("load-for"), user_package), func_n2(me_load_for));
   reg_mac(intern(lit("push-after-load"), user_package),
