@@ -16963,8 +16963,9 @@ This holds in the case that the syntax is empty:
 yields
 .codn nil .
 
-.coNP Macros @, caseq @ caseql and @ casequal
+.coNP Macros @, case @, caseq @ caseql and @ casequal
 .synb
+.mets (case < test-form << normal-clause * <> [ else-clause ])
 .mets (caseq < test-form << normal-clause * <> [ else-clause ])
 .mets (caseql < test-form << normal-clause * <> [ else-clause ])
 .mets (casequal < test-form << normal-clause * <> [ else-clause ])
@@ -16978,6 +16979,12 @@ When the value matches a key, then the remaining forms of
 .meta normal-clause
 are evaluated, and the value of the last form is returned; subsequent
 clauses are not evaluated.
+
+The
+.code case
+and
+.code casequal
+macros are synonyms.
 
 If no
 .meta normal-clause
@@ -17038,13 +17045,15 @@ The
 macro generates code which uses the
 .code eq
 function's
-equality. The
+equality; the
 .code caseql
 macro uses
-.codn eql ,
+.codn eql ;
+and
+.code case
 and
 .code casequal
-uses
+use
 .codn equal .
 
 .TP* Example
@@ -17057,19 +17066,22 @@ uses
     ...)
 .brev
 
-.coNP Macros @, caseq* @ caseql* and @ casequal*
+.coNP Macros @, case* @, caseq* @ caseql* and @ casequal*
 .synb
+.mets (case* < test-form << normal-clause * <> [ else-clause ])
 .mets (caseq* < test-form << normal-clause * <> [ else-clause ])
 .mets (caseql* < test-form << normal-clause * <> [ else-clause ])
 .mets (casequal* < test-form << normal-clause * <> [ else-clause ])
 .syne
 .desc
 The
+.codn caseq ,
 .codn caseq* ,
 .codn caseql* ,
 and
 .code casequal*
 macros are similar to the macros
+.codn case ,
 .codn caseq ,
 .codn caseql ,
 and
@@ -17115,6 +17127,16 @@ or
 .code casequal*
 macro is expanded.
 
+The
+.code case*
+and
+.code casequal*
+macros are synonyms, similarly to
+.code case
+and
+.code casequal
+being synonyms.
+
 Note: these macros allow the use of variables and global symbol
 macros as case keys.
 
@@ -17132,20 +17154,24 @@ macros as case keys.
   --> "cool"
 .brev
 
-.coNP Macros @, ecaseq @, ecaseql @, ecasequal @, ecaseq* @ ecaseql* and @ ecasequal*
+.coNP Macros @, ecase @, ecaseq @, ecaseql @, ecasequal @, ecase* @, ecaseq* @ ecaseql* and @ ecasequal*
 .synb
+.mets (ecase < test-form << normal-clause * <> [ else-clause ])
 .mets (ecaseq < test-form << normal-clause * <> [ else-clause ])
 .mets (ecaseql < test-form << normal-clause * <> [ else-clause ])
 .mets (ecasequal < test-form << normal-clause * <> [ else-clause ])
+.mets (ecase* < test-form << normal-clause * <> [ else-clause ])
 .mets (ecaseq* < test-form << normal-clause * <> [ else-clause ])
 .mets (ecaseql* < test-form << normal-clause * <> [ else-clause ])
 .mets (ecasequal* < test-form << normal-clause * <> [ else-clause ])
 .syne
 .desc
 These macros are error-catching variants of, respectively,
+.codn case ,
 .codn caseq ,
 .codn caseql ,
 .codn casequal ,
+.codn case* ,
 .codn caseq* ,
 .code caseql*
 and
