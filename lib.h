@@ -886,6 +886,7 @@ val member(val item, val list, val testfun, val keyfun);
 val rmember(val item, val list, val testfun, val keyfun);
 val member_if(val pred, val list, val key);
 val rmember_if(val pred, val list, val key);
+val remov(val item, val seq, val testfun_in, val keyfun_in, val mapfun_in);
 val remq(val obj, val seq, val keyfun);
 val remql(val obj, val seq, val keyfun);
 val remqual(val obj, val seq, val keyfun);

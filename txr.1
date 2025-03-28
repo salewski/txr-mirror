@@ -36576,6 +36576,7 @@ is compared to
 
 .coNP Functions @, remove-if @, keep-if @, separate @ remove-if* and @ keep-if*
 .synb
+.mets (remove < key < sequence >> [testfun >> [ keyfun <> [ mapfun ]]])
 .mets (remove-if < predfun < sequence >> [ keyfun <> [ mapfun ]])
 .mets (keep-if < predfun < sequence >> [ keyfun <> [ mapfun ]])
 .mets (separate < predfun < sequence >> [ keyfun <> [ mapfun ]])
@@ -36583,15 +36584,26 @@ is compared to
 .mets (keep-if* < predfun < sequence >> [ keyfun <> [ mapfun ]])
 .syne
 .desc
+Functions in this group perform filtering of sequences,
+either retaining or rejecting items which satisfy a condition,
+or separating the two into two sequences.
+
 The
 .code remove-if
-function produces a sequence whose contents are those of
+function produces a sequence whose elements are taken from
 .meta sequence
-but with those elements removed which satisfy
-.metn predfun .
-Those elements which are not removed appear in the same order.
+and which are are projected through
+.metn mapfun ,
+if that argument is specified, or else taken as-is.
+Elements which satisfy
+.meta predfun
+do not appear in the output sequence.
+
+Those elements which are retained appear in the same order.
 The result sequence may share substructure with the input sequence,
-and may even be the same sequence object if no items are removed.
+and may even be the same sequence object if no items are removed,
+and no mapping is specified by
+.metn mapfun .
 
 The optional
 .meta keyfun
@@ -36623,6 +36635,32 @@ are the same object, it is unspecified whether
 is called, or whether the result of
 .meta keyfun
 is used.
+
+The
+.code remove
+function is similar to
+.codn remove-if .
+The condition identifying elements to be removed is specified not as a
+.meta predfun
+predicate, but as a
+.meta key
+element: elements are removed if they are the same as
+.metn key .
+Each element is projected to a key value through
+.metn keyfun ,
+if that is specified, and then compared to the input
+.meta key
+using
+.metn testfun .
+If
+.meta testfun
+is omitted, the
+.code equal
+function is used.
+The retained items are projected through
+.meta mapfun
+just like under
+.codn remove-if .
 
 The
 .code keep-if

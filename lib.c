@@ -3506,6 +3506,42 @@ static val rem_impl(val (*eqfun)(val, val), val self,
   return seq_finish(&bu);
 }
 
+val remov(val obj, val seq, val testfun_in, val keyfun_in, val mapfun_in)
+{
+  val self = lit("remove");
+  val testfun = default_null_arg(testfun_in);
+  val keyfun = default_null_arg(keyfun_in);
+  val mapfun = default_null_arg(mapfun_in);
+  seq_iter_t it;
+  seq_build_t bu;
+  val elem;
+
+  seq_iter_init(self, &it, seq);
+  seq_build_init(self, &bu, seq);
+
+  if (!testfun && !keyfun && !mapfun) {
+    while (seq_get(&it, &elem)) {
+      if (!equal(obj, elem))
+        seq_add(&bu, elem);
+    }
+  } else {
+    while (seq_get(&it, &elem)) {
+      val key = keyfun ? funcall1(keyfun, elem) : elem;
+      if ((testfun && !funcall2(testfun, obj, key)) ||
+          (!testfun && !equal(obj, key)))
+      {
+        if (mapfun == keyfun)
+          elem = key;
+        else if (mapfun)
+          elem = funcall1(mapfun, elem);
+        seq_add(&bu, elem);
+      }
+    }
+  }
+
+  return seq_finish(&bu);
+}
+
 static val rem_if_impl(val pred, val seq, val keyfun_in, val mapfun_in,
                        val self)
 {

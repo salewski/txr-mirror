@@ -587,6 +587,30 @@
                                                         #(1 9 25 49 81 121 169 225 289 361)))
 
 (mtest
+  (remove 3 #(3)) #()
+  (remove 2 #(3)) #(3)
+  (remove 2 #(3 2 3)) #(3 3)
+  (remove 2 #(2 2 2)) #())
+
+(mtest
+  (remove "b" '#"a b c") #"a c"
+  (remove "B" '#"a b c") #"a b c"
+  [remove "B" '#"a b c" tf] nil
+  [remove "B" '#"a b c" : upcase-str] #"a c"
+  [remove "B" '#"a b c" tf upcase-str] nil
+  [remove "B" '#"a b c" equal upcase-str upcase-str] #"A C"
+  [remove "b" '#"a b c" equal : upcase-str] #"A C")
+
+(mtest
+  (remove #\b "abc") "ac"
+  (remove #\B "abc") "abc"
+  [remove #\B "abc" tf] ""
+  [remove #\B "abc" : chr-toupper] "ac"
+  [remove #\B "abc" tf chr-toupper] ""
+  [remove #\B "abc" equal chr-toupper chr-toupper] "AC"
+  [remove #\b "abc" equal : chr-toupper] "AC")
+
+(mtest
   (flatten '()) ()
   (flatten '(nil)) ()
   (flatten '(a)) (a)

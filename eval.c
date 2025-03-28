@@ -7480,6 +7480,7 @@ void eval_init(void)
   reg_fun(intern(lit("rmember"), user_package), func_n4o(rmember, 2));
   reg_fun(intern(lit("member-if"), user_package), func_n3o(member_if, 2));
   reg_fun(intern(lit("rmember-if"), user_package), func_n3o(rmember_if, 2));
+  reg_fun(intern(lit("remove"), user_package), func_n5o(remov, 2));
   reg_fun(intern(lit("remq"), user_package), func_n3o(remq, 2));
   reg_fun(intern(lit("remql"), user_package), func_n3o(remql, 2));
   reg_fun(intern(lit("remqual"), user_package), func_n3o(remqual, 2));
