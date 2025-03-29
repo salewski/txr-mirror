@@ -1407,6 +1407,7 @@
           ((pos @obj @seq) (set form (rlcp ^(posqual ,obj ,seq) form)))
           ((member @obj @seq) (set form (rlcp ^(memqual ,obj ,seq) form)))
           ((subst @obj @seq) (set form (rlcp ^(subqual ,obj ,seq) form)))
+          ((keep @obj @seq) (set form (rlcp ^(keepqual ,obj ,seq) form)))
           (@(require (chain . @nil)
                      (> olev 5)
                      (can-inline-chain form))

@@ -36578,6 +36578,7 @@ is compared to
 .synb
 .mets (remove < key < sequence >> [testfun >> [ keyfun <> [ mapfun ]]])
 .mets (remove-if < predfun < sequence >> [ keyfun <> [ mapfun ]])
+.mets (keep < key < sequence >> [testfun >> [ keyfun <> [ mapfun ]]])
 .mets (keep-if < predfun < sequence >> [ keyfun <> [ mapfun ]])
 .mets (separate < predfun < sequence >> [ keyfun <> [ mapfun ]])
 .mets (remove-if* < predfun < sequence >> [ keyfun <> [ mapfun ]])
@@ -36675,6 +36676,14 @@ which
 will delete, and removes those that
 .code remove-if
 will preserve.
+
+Likewise, the
+.code keep
+function is the predicate-inverting counterpart of
+.codn remove .
+It retains those items which
+.code remove
+will delete and vice versa.
 
 The
 .code separate
