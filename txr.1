@@ -41922,6 +41922,14 @@ when a \*(TX file is loaded, expansion of the Lisp forms are its arguments
 takes place during the parsing of the entire source file, and is complete
 for the entire file before any of the code is executed.
 
+Language customizations that cannot be easily achieved with macros
+alone, due to needing to perform a code walk, may be achieved by
+dynamically hooking into the expansion process using the
+.code *expand-hook*
+variable, which specifies a function that is invoked whenever
+\*(TL's macro expanding code walker encounters a function call,
+macro or symbol macro. The function may transform that expression.
+
 .NP* Macro parameter lists
 
 \*(TX macros support destructuring, similarly to Common Lisp macros.
@@ -43938,6 +43946,102 @@ shorthand:
   (with-gensyms (x y z)
     ^(,x ,y ,z))
 .brev
+
+.coNP Special Variable @ *expand-hook*
+.desc
+The
+.code *expand-hook*
+variable is
+.code nil
+by default. If it is given any other value, that value must specify
+a function which takes three arguments:
+.mono
+.meti (lambda >> ( form < env << type-keyword ) ...)
+.onom
+Whenever the macro expander encounters the invocation of a symbol macro,
+macro, function, or invalid form, it calls the function stored in
+.code *expand-hook*
+if that variable isn't
+.codn nil .
+
+If the function returns an expression other than
+.metn form ,
+the expander takes that expression as a replacement for
+.meta form
+and continues by expanding the new form.
+
+If the hook function returns
+.metn form ,
+then it is considered to have declined to perform a transformation.
+The expander continues processing
+.meta form
+as if no function had been called.
+
+The
+.meta env
+argument is the macro-expansion-time lexical environment.
+If the hook needs to perform explicit expansion of a macro occurring inside
+.metn form ,
+it should pass this environment to the expansion function. The environment
+is also useful for inquiring about variable and function bindings and
+calculating free variables: see the functions
+.metn expand-with-free-refs ,
+.meta lexical-binding-kind
+and others in that category.
+
+The
+.meta type-keyword
+argument takes on one of three values:
+.codn :fun ,
+.code :macro
+or
+.codn nil .
+If the value is
+.codn :fun ,
+this indicates that
+.meta form
+is a confirmed function call: it is a compound form whose
+.code car
+position contains a symbol naming a global or lexical function.
+If the value is
+.codn :macro ,
+then
+.meta form
+is a macro invocation: if it is a symbol, then it is a symbol macro form,
+otherwise an ordinary macro form.
+If
+.meta type-keyword
+is
+.codn nil ,
+then
+.meta form
+is a compound form that is either invalid, or that invokes a function that is
+not defined (note: which should be carefully interpreted as not
+.B yet
+defined).
+
+Note: this hook mechanism provides a great deal of power for customizing the
+language, in ways that are difficult to achieve with macros, and that, in the
+absence of this mechanism, require a code walker. However, not everything that
+can be achieved with a code walker is possible with this hook mechanism; in
+particular, the hook mechanism is not invoked for special forms, or for
+self-evaluating terms, and its output must be valid Lisp.
+
+Note: it is recommended to dynamically bind
+.code *expand-hook*
+with a binding construct like
+.code let
+rather than assign a value to it. Assigning an incorrect value to
+to it in a Listener session may be difficult to recover from, since
+it may render the Listener incapable of evaluating forms.
+
+Note: it is recommended to capture the previous value of
+.code *expand-hook*
+and call that function before performing any transformation of
+.metn form .
+If that function performs a transformation, indicated by
+returning a different form, then return that form, only
+performing local processing when that function has declined.
 
 .SS* Parameter List Macros
 

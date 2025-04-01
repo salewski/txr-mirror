@@ -116,6 +116,8 @@ val const_foldable_s;
 val pct_fun_s;
 
 val special_s, unbound_s;
+val expand_hook_s;
+
 val whole_k, form_k, symacro_k, macro_k;
 
 val last_form_evaled;
@@ -5065,11 +5067,22 @@ again:
     val symac_bind = lookup_symac(menv, form);
 
     if (symac_bind) {
+      val eh = expand_hook;
       val symac = cdr(symac_bind);
+
+      if (eh) {
+        val eform = funcall3(eh, form, menv, macro_k);
+        if (eform != form) {
+          form = rlcp_tree(eform, form);
+          goto again;
+        }
+      }
+
       if (symac == form)
         return form;
       return expand(rlcp_tree(symac, form), menv);
     }
+
     if (!lookup_var(menv, form))
       eval_defr_warn(uw_last_form_expanded(),
                      cons(var_s, form),
@@ -5368,7 +5381,16 @@ again:
     } else if (sym == switch_s) {
       return expand_switch(form, menv);
     } else if (!macro && (macro = lookup_mac(menv, sym))) {
-      val mac_expand = expand_macro(form, macro, menv);
+      val eh = expand_hook;
+      val mac_expand;
+      if (eh) {
+        val eform = funcall3(eh, form, menv, macro_k);
+        if (eform != form) {
+          form = rlcp_tree(eform, form);
+          goto again;
+        }
+      }
+      mac_expand = expand_macro(form, macro, menv);
       if (mac_expand == form)
         goto again;
       return expand(rlcp_tree(rlcp_tree(mac_expand, form), macro), menv);
@@ -5457,6 +5479,15 @@ again:
       if (consp(insym) && car(insym) == lambda_s) {
         insym_ex = expand(insym, menv);
       } else if (!lookup_fun(menv, insym) && !special_operator_p(insym)) {
+        val eh = expand_hook;
+        if (eh) {
+          val eform = funcall3(eh, form, menv, nil);
+          if (eform != form) {
+            form = rlcp_tree(eform, form);
+            macro = nil;
+            goto again;
+          }
+        }
         if (!bindable(insym))
           eval_warn(uw_last_form_expanded(),
                     lit("~s appears in operator position"), insym, nao);
@@ -5465,6 +5496,16 @@ again:
                          cons(fun_s, insym),
                          lit("unbound function ~s"),
                          insym, nao);
+      } else {
+        val eh = expand_hook;
+        if (eh && !special_operator_p(insym)) {
+          val eform = funcall3(eh, form, menv, fun_k);
+          if (eform != form) {
+            form = rlcp_tree(eform, form);
+            macro = nil;
+            goto again;
+          }
+        }
       }
 
       if (insym_ex == rcons_s &&
@@ -7213,6 +7254,7 @@ void eval_init(void)
   prof_s = intern(lit("prof"), user_package);
   switch_s = intern(lit("switch"), system_package);
   struct_s = intern(lit("struct"), user_package);
+  expand_hook_s = intern(lit("*expand-hook*"), user_package);
   load_path_s = intern(lit("*load-path*"), user_package);
   load_hooks_s = intern(lit("*load-hooks*"), user_package);
   load_recursive_s = intern(lit("*load-recursive*"), system_package);
@@ -7563,6 +7605,7 @@ void eval_init(void)
   reg_fun(intern(lit("rot"), user_package), func_n2o(rot, 1));
 
   reg_var(intern(lit("*param-macro*"), user_package), pm_table);
+  reg_var(expand_hook_s, nil);
 
   reg_fun(intern(lit("eval"), user_package), func_n3o(eval_intrinsic, 1));
   reg_fun(intern(lit("lisp-parse"), user_package), func_n5o(nread, 0));
