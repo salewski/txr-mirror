@@ -5558,6 +5558,30 @@ val expand(val form, val menv)
   return ret;
 }
 
+static val expand_hook_combine_fun(val env, val form, val menv, val type)
+{
+  cons_bind (first, next, env);
+
+  if (first) {
+    val nform = funcall3(first, form, menv, type);
+    if (nform)
+      return nform;
+  }
+
+  if (next) {
+    val nform = funcall3(next, form, menv, type);
+    if (nform)
+      return nform;
+  }
+
+  return form;
+}
+
+static val expand_hook_combine(val first, val next)
+{
+  return func_f3(cons(first, next), expand_hook_combine_fun);
+}
+
 static val muffle_unbound_warning(val exc, varg args)
 {
   (void) exc;
@@ -7623,6 +7647,7 @@ void eval_init(void)
   reg_var(load_hooks_s, nil);
   reg_fun(intern(lit("expand"), user_package), func_n2o(no_warn_expand, 1));
   reg_fun(intern(lit("expand*"), user_package), func_n2o(expand, 1));
+  reg_fun(intern(lit("expand-hook-combine"), user_package), func_n2(expand_hook_combine));
   reg_fun(intern(lit("expand-with-free-refs"), user_package),
           func_n3o(expand_with_free_refs, 1));
   reg_fun(intern(lit("macro-form-p"), user_package), func_n2o(macro_form_p, 1));

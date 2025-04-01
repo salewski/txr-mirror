@@ -43947,6 +43947,58 @@ shorthand:
     ^(,x ,y ,z))
 .brev
 
+.coNP Function @ expand-hook-combine
+.synb
+.mets (expand-hook-combine < first-hook << next-hook)
+.syne
+.desc
+The purpose of the
+.code expand-hook-combine
+is to simplify the installation of a dynamic expansion hook via the
+.code *expand-hook*
+variable, such that the previously installed hooks are called.
+
+The arguments of
+.meta expand-hook-combine
+must be functions. Either one may also be
+.codn nil .
+If either argument is a function, rather than
+.codn nil ,
+it must be a function individually suitable as a value of
+.metn *expand-hook* .
+
+The
+.code expand-hook-combine
+function returns a combination of the two argument functions,
+suitable for use as a value for
+.metn *expand-hook* .
+
+The returned combined function works as follows. If the
+.meta next
+argument is a function, the combined function passes its expand hook arguments
+.metn form ,
+.meta env
+and
+.meta type-symbol
+to the
+.meta first
+function.  If that function returns an object other than
+.metn form ,
+then the combined function returns that object.
+Otherwise, the combined function tries the
+.meta next
+function in the same way: if that function isn't
+.codn nil ,
+it is called with the three expand hook arguments. If
+.meta next
+returns a value other than
+.metn form ,
+then the combined function returns that value.
+Otherwise, if a replacement object for
+.meta form
+is not obtained and returned, then the combined function returns
+.metn form .
+
 .coNP Special Variable @ *expand-hook*
 .desc
 The
@@ -44042,6 +44094,40 @@ and call that function before performing any transformation of
 If that function performs a transformation, indicated by
 returning a different form, then return that form, only
 performing local processing when that function has declined.
+The function
+.code expand-hook-combine
+is provided which encapsulates this logic.
+
+.TP* Example
+
+.verb
+  ;; Simulate a PicoLisp feature: when a form begins with a
+  ;; self-evaluating object, it denotes a quoted list.
+
+  (defun-match pico-style-expand-hook
+    ((@(as form (@obj . @rest)) @nil nil)
+     (if (constantp obj)
+       ^(quote ,form)
+        form))
+    ((@form @nil @nil) form))
+
+  ;; Macro demonstrating use of expand-hook-combine to
+  ;; install pico-style-expand-hook such that existing
+  ;; hooks are tried first.
+
+  (defmacro pico-style (:env env . body)
+    (let ((*expand-hook* [expand-hook-combine *expand-hook*
+                                              pico-style-expand-hook]))
+      (expand ^(progn ,*body) env)))
+
+  ;; Under pico-style, (1 2 3) converts to '(1 2 3)
+  (pico-style (1 2 3)) -> (1 2 3)
+
+  ;; Because this is done via *expand-hook*, it works
+  ;; reliably throughout the interior.
+  (pico-style
+     (let ((a 0)) (cons a (1 2 3)))) -> (0 1 2 3)
+.brev
 
 .SS* Parameter List Macros
 
