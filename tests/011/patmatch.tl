@@ -305,6 +305,23 @@
       (local 3 2 1)))
   (2 3))
 
+(mtest
+  (match-tuple-case (1 2 3)
+    ((1 2 @x) x))
+  3
+  (match-tuple-case (1 2 3)
+    ((1 2 @x @y) x)
+    ((1 @x 3) x))
+  2)
+
+(compile-only
+  (eval-only
+    (test
+      (match-tuple-case (1 2 3)
+        ((1 2 @x @y) x)
+        ((1 @x 3 4) x))
+      :error)))
+
 (test
   (when-match @(sme (1 2) (3 4) (5 . 6) m e)
               '(1 2 3 4 5 . 6)

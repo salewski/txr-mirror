@@ -49577,6 +49577,82 @@ macros.
      ((@x @y) :no-match)) 1 2 3] --> ;; error
 .brev
 
+.coNP Macro @ match-tuple-case
+.synb
+.mets (match-tuple-case <> ({ arg }*) >> {( pattern << form *)}*)
+.syne
+.desc
+The
+.code match-tuple-case
+provides the multiple value matching logic of
+.code lambda-match
+in a binding construct whose syntax doesn't involve calling a function.
+
+Note: the relationship between
+.code lambda-match
+and
+.code match-tuple-case
+is conceptually like that between
+.code lambda
+and
+.codn let ,
+only closer.
+
+The following equivalence holds between
+.code match-tuple-case
+and a
+.code lambda-match
+invocation:
+
+.verb
+  (match-tuple-case (arg ...) (pat1 form ...) (pat2 form ...) ...)
+  
+    <-->
+    
+  [(lambda-match (pat1 form ...) (pat2 form ...) ...) arg ...]
+.brev
+
+The
+.meta pattern
+and
+.meta form
+clauses specified in
+.meta match-tuple-case
+are used as-is to specify a
+.code lambda-match
+expression. The function denoted by this
+.code lambda-match
+expression is immediately invoked with the arguments given on the
+left side of the
+.code match-tuple-case
+syntax.
+
+It is an error for the clauses to specify a lambda which cannot
+take the number of arguments given.
+
+
+.TP* Examples:
+
+.verb
+  (match-tuple-case (1 0)
+    ((0 1) :zero-one)
+    ((1 0) :one-zero)
+    ((@x @y) :no-match)) --> :one-zero
+
+  (match-tuple-case (1 1)
+    ((0 1) :zero-one)
+    ((1 0) :one-zero)
+    ((@x @y) :no-match)) --> :no-match
+
+  (match-tuple-case (1 2 3)
+    ((0 1) :zero-one)
+    ((1 0) :one-zero)
+    ((@x @y) :no-match)) --> ;; error
+.brev
+
+Note that these examples are an adaptation of several examples given for
+.codn lambda-case .
+
 .coNP Macro @ defun-match
 .synb
 .mets (defun-match < name >> {( pattern << form *)}*)

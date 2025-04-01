@@ -881,6 +881,9 @@
   (tree-bind (t args . body) (expand-lambda-match clauses)
     ^(defun ,name ,args . ,body)))
 
+(defmacro match-tuple-case (args . clauses)
+  ^[(lambda-match ,*clauses) ,*args])
+
 (define-param-expander :match (params clauses menv form)
   (ignore menv)
   (let ((*match-form* form))
