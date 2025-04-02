@@ -44087,16 +44087,17 @@ rather than assign a value to it. Assigning an incorrect value to
 to it in a Listener session may be difficult to recover from, since
 it may render the Listener incapable of evaluating forms.
 
-Note: it is recommended to capture the previous value of
+Note: it is recommended for a hook to have access to the previous value of
 .code *expand-hook*
-and call that function before performing any transformation of
+and call that function in cases where
+.meta form
+the hook would decline to perform a transformation by returning
 .metn form .
-If that function performs a transformation, indicated by
-returning a different form, then return that form, only
-performing local processing when that function has declined.
 The function
 .code expand-hook-combine
-is provided which encapsulates this logic.
+is provided which encapsulates this logic. It allows a hook to easily
+insert itself before the other hooks, as recommended above, or
+after the other hooks.
 
 .TP* Example
 
@@ -44116,8 +44117,8 @@ is provided which encapsulates this logic.
   ;; hooks are tried first.
 
   (defmacro pico-style (:env env . body)
-    (let ((*expand-hook* [expand-hook-combine *expand-hook*
-                                              pico-style-expand-hook]))
+    (let ((*expand-hook* [expand-hook-combine pico-style-expand-hook
+                                              *expand-hook*]))
       (expand ^(progn ,*body) env)))
 
   ;; Under pico-style, (1 2 3) converts to '(1 2 3)

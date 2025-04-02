@@ -5564,13 +5564,13 @@ static val expand_hook_combine_fun(val env, val form, val menv, val type)
 
   if (first) {
     val nform = funcall3(first, form, menv, type);
-    if (nform)
+    if (nform != form)
       return nform;
   }
 
   if (next) {
     val nform = funcall3(next, form, menv, type);
-    if (nform)
+    if (nform != form)
       return nform;
   }
 
