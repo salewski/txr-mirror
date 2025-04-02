@@ -5601,13 +5601,24 @@ static val muffle_unbound_warning(val exc, varg args)
   return nil;
 }
 
-static val no_warn_expand(val form, val menv)
+static val no_ub_warn_expand(val form, val menv)
 {
   val ret;
   uw_frame_t uw_handler;
   uw_push_handler(&uw_handler, cons(defr_warning_s, nil),
                   func_n1v(muffle_unbound_warning));
   ret = expand(form, menv);
+  uw_pop_frame(&uw_handler);
+  return ret;
+}
+
+static val no_warn_expand(val form, val menv)
+{
+  val ret;
+  uw_frame_t uw_handler;
+  uw_push_handler(&uw_handler, cons(warning_s, nil),
+                  func_n1v(uw_muffle_warning));
+  ret = no_ub_warn_expand(form, menv);
   uw_pop_frame(&uw_handler);
   return ret;
 }
@@ -7645,7 +7656,7 @@ void eval_init(void)
   reg_var(load_search_dirs_s, nil);
   reg_var(load_args_s, nil);
   reg_var(load_hooks_s, nil);
-  reg_fun(intern(lit("expand"), user_package), func_n2o(no_warn_expand, 1));
+  reg_fun(intern(lit("expand"), user_package), func_n2o(no_ub_warn_expand, 1));
   reg_fun(intern(lit("expand*"), user_package), func_n2o(expand, 1));
   reg_fun(intern(lit("expand-hook-combine"), user_package), func_n2(expand_hook_combine));
   reg_fun(intern(lit("expand-with-free-refs"), user_package),
