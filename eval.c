@@ -5458,20 +5458,7 @@ again:
       val insym = first(form_ex);
       val insym_ex = insym;
       val args = rest(form_ex);
-      val args_ex = expand_forms(args, menv);
-
-      if (sym == setq_s) {
-        syn_check(form, sym, cddr, cdddr);
-
-        {
-          val target = car(args_ex);
-
-          if (!consp(target) || car(target) != var_s) {
-            if (!bindable(target))
-              not_bindable_warning(form, car(args_ex));
-          }
-        }
-      }
+      val args_ex;
 
       if (sym == return_s)
         syn_check(form, sym, identity, cddr);
@@ -5504,6 +5491,21 @@ again:
             form = rlcp_tree(eform, form);
             macro = nil;
             goto again;
+          }
+        }
+      }
+
+      args_ex = expand_forms(args, menv);
+
+      if (sym == setq_s) {
+        syn_check(form, sym, cddr, cdddr);
+
+        {
+          val target = car(args_ex);
+
+          if (!consp(target) || car(target) != var_s) {
+            if (!bindable(target))
+              not_bindable_warning(form, car(args_ex));
           }
         }
       }
