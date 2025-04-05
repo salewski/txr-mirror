@@ -88,7 +88,7 @@
 (new (ifx-oper 60 '--) arity :postfix assoc :left lispsym 'pdec)
 
 (defun infix-error (exp fmt . args)
-  (let ((loc (source-loc-str exp))) 
+  (let ((loc (source-loc-str exp)))
     (let ((msg (fmt `@loc: infix: @fmt` . args)))
       (when (and sys:*load-recursive*
                  (null (find-frame 'error 'catch-frame)))
