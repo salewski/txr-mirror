@@ -48,7 +48,7 @@
               trunc floor ceil round lognot)))
   (new (ifx-oper 0 fun) arity :prefix assoc :right funp t))
 
-(new (ifx-oper 10 ':=) lispsym 'set)
+(new (ifx-oper 10 ':=) assoc :right lispsym 'set)
 (new (ifx-oper 11 'or))
 (new (ifx-oper 12 'and))
 (new (ifx-oper 13 'not) arity :prefix assoc :right)
