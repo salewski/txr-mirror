@@ -140,7 +140,7 @@
         ((@tok . @rest)
          (if (or (not ucheck)
                  (eq (first opstack).?arity :postfix))
-           (infix-error oexp "operator expected before operand ~s" tok)) 
+           (infix-error oexp "operator expected before ~s" tok))
          (push tok nodestack)
          (set ucheck nil
               exp rest)))
