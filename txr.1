@@ -54327,6 +54327,20 @@ continues to apply, infix subexpressions produced by
 .code parse-infix
 are recursively detected and expanded.
 
+.TP* Example
+
+Calculate the roots of a quadratic formula, when real:
+
+.verb
+  (ifx
+    (defun quadratic-roots (a b c)
+      (let ((d (sqrt b * b - 4 * a * c)))
+        (list ((- b + d) / 2 * a)
+              ((- b - d) / 2 * a)))))
+
+  (quadratic-roots 1 0 -4)  ->  (2.0 -2.0)
+  (quadratic-roots 1 2 1)  ->  (-1.0 -1.0)
+.brev
 .SS* Enumerated Constants
 
 The enumerated constants module provides ways for defining
