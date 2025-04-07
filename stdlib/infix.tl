@@ -136,8 +136,6 @@
          (set exp rest))
         ((@(@o [ifx-ops]) . @nil)
          (infix-error oexp "operator ~s needs left operand" o.sym))
-        (([. @args1] [. @args2] . @rest)
-         (set exp ^([[,*args1] ,*args2] ,*rest)))
         ((@op [. @args] . @rest)
          (set exp ^([,op ,*args] ,*rest)))
         ((@op (@arg . @args) . @rest)
