@@ -51,7 +51,7 @@ static void dir_tables_init(void)
 @(bind octsep `\\([@oct][,@oct]*[@oct]\\|[@oct]\\)`)
 @(bind binsep `\\([01][,01]*[01]\\|[01]\\)`)
 @(bind chesc `abtnvfre@bs `)
-@(bind glyph `!$%&*+\\-<=>?@{bs}_~`)
+@(bind glyph `!$%&*+\\-<=>?@{bs}_|~`)
 @(bind lispwords @(append-each ((sym tl-orig-sym)
                                 (text tl-sym))
                     (if (or (special-operator-p sym)
@@ -119,7 +119,7 @@ static void dir_tables_init(void)
 syn case match
 syn spell toplevel
 
-setlocal iskeyword=a-z,A-Z,48-57,!,$,%,&,*,+,-,<,=,>,?,\\,_,~,/,^
+setlocal iskeyword=a-z,A-Z,48-57,!,$,%,&,*,+,-,<,=,>,?,\\,_,\|,~,/,^
 @  (rep) @{tl-sym}@(mod 0 4)@\nsyn keyword tl_keyword contained @{tl-sym}@(end)
 @  (if txr-p)
 @    (rep) @{txr-sym}@(mod 0 4)@\nsyn keyword txr_keyword contained @{txr-sym}@(end)

@@ -279,9 +279,9 @@ ONUM    #o{SGN}?{ODIG}+
 ONUMSEP #o{SGN}?{ODIGSEP}
 BNUM    #b{SGN}?{BDIG}+
 BNUMSEP #b{SGN}?{BDIGSEP}
-BSCHR   ([a-zA-Z0-9!$%&*+\-<=>?\\_~]|{UONLY})
-NSCHR   ([a-zA-Z0-9!$%&*+\-<=>?\\_~/]|{UONLY})
-ID_END  [^a-zA-Z0-9!$%&*+\-<=>?\\_~/]
+BSCHR   ([a-zA-Z0-9!$%&*+\-<=>?\\_|~]|{UONLY})
+NSCHR   ([a-zA-Z0-9!$%&*+\-<=>?\\_|~/]|{UONLY})
+ID_END  [^a-zA-Z0-9!$%&*+\-<=>?\\_|~/]
 EXTRA   [#^]
 BT0     {BSCHR}({BSCHR}|{EXTRA})*
 BT1     @{BT0}+

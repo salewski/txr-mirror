@@ -2168,10 +2168,16 @@ which are not allowed in a
 .metn sident :
 
 .verb
-  ! $ % & * + - < = > ? \e ~
+  ! $ % & * + - < = > ? \e | ~
 .brev
 
-Moreover, most Unicode characters beyond U+007F may appear in a
+Note that
+.code |
+character (vertical bar, pipe symbol) being permissible in identifiers
+is a feature which appeared in \*(TX 300.
+
+In addition to the above, most Unicode characters beyond U+007F may also
+appear in a
 .metn bident ,
 with certain exceptions. A character may not be used if it is any of the
 Unicode space characters, a member of the high or low surrogate region,
@@ -12025,10 +12031,15 @@ may consist of these characters, in addition to letters, numbers and
 underscores:
 
 .mono
- ! $ % & * + - < = > ? \e ~ /
+ ! $ % & * + - < = > ? \e ~ | /
 .onom
 
 and may not look like a number.
+
+Note that
+.code |
+character (vertical bar, pipe symbol) being permissible in identifiers
+is a feature which appeared in \*(TX 300.
 
 A
 .meta lident
