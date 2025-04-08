@@ -102,6 +102,7 @@ static val place_set_entries(val fun)
     lit("with-delete-expander"),
     lit("set"), lit("pset"), lit("zap"), lit("flip"), lit("inc"), lit("dec"),
     lit("pinc"), lit("pdec"),
+    lit("set-mask"), lit("clear-mask"),
     lit("push"), lit("pop"), lit("swap"), lit("shift"), lit("rotate"),
     lit("test-set"), lit("test-clear"), lit("compare-swap"),
     lit("test-inc"), lit("test-dec"),
@@ -750,7 +751,6 @@ static val defset_set_entries(val fun)
   val name[] = {
     lit("defset"), lit("sub-list"), lit("sub-vec"), lit("sub-str"),
     lit("left"), lit("right"), lit("key"),
-    lit("set-mask"), lit("clear-mask"),
     nil
   };
   autoload_set(al_fun, name, fun);
