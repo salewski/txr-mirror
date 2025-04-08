@@ -283,6 +283,14 @@
   (with-update-expander (getter setter) place env
     ^(,setter (logand (,getter) (lognot (logior ,*integers))))))
 
+(defmacro mul (place factor :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (* (,getter) ,factor))))
+
+(defmacro div (place factor :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (/ (,getter) ,factor))))
+
 (defmacro swap (place-0 place-1 :env env)
   (with-gensyms (tmp)
     (with-update-expander (getter-0 setter-0) place-0 env

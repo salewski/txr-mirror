@@ -101,7 +101,7 @@ static val place_set_entries(val fun)
     lit("with-update-expander"), lit("with-clobber-expander"),
     lit("with-delete-expander"),
     lit("set"), lit("pset"), lit("zap"), lit("flip"), lit("inc"), lit("dec"),
-    lit("pinc"), lit("pdec"),
+    lit("pinc"), lit("pdec"), lit("mul"), lit("div"),
     lit("set-mask"), lit("clear-mask"),
     lit("push"), lit("pop"), lit("swap"), lit("shift"), lit("rotate"),
     lit("test-set"), lit("test-clear"), lit("compare-swap"),

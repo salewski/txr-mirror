@@ -44944,6 +44944,30 @@ then
 is returned, otherwise
 .codn nil .
 
+.coNP Macros @ mul and @ div
+.synb
+.mets (mul << place < factor )
+.mets (div << place < factor )
+.syne
+.desc
+The
+.code mul
+and
+.code div
+macros update
+.meta place
+by scaling its value by
+.metn factor .
+
+The following equivalences hold, except that the operand
+.code x
+is evaluated only once:
+
+.verb
+  (mul x y)  <-->  (set x (* x y))
+  (div x y)  <-->  (set x (/ x y))
+.brev
+
 .coNP Macro @ swap
 .synb
 .mets (swap < left-place << right-place )
