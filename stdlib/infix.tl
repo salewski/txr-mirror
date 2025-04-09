@@ -171,7 +171,7 @@
                    (push (list oper.lispsym x y) nodestack))))))
       (while-true-match-case exp
         ((@[[chain ifx-uops .?funp] @op] (@arg . @args) . @rest)
-         (set exp ^((,op ,arg ,*args) ,*rest)))
+         (set exp ^((,op (,arg ,*args)) ,*rest)))
         ((@[[chain ifx-uops .?funp] @op] () . @rest)
          (set exp ^((,op) ,*rest)))
         ((@(with @(@o1 [(if ucheck ifx-uops ifx-ops)]) @prec o1.prec) . @rest)
@@ -200,9 +200,9 @@
         ((@(@o [ifx-ops]) . @nil)
          (infix-error oexp "operator ~s needs left operand" o.sym))
         ((@op [. @args] . @rest)
-         (set exp ^([,op ,*args] ,*rest)))
+         (set exp ^([,op ,args] ,*rest)))
         ((@op (@arg . @args) . @rest)
-         (set exp ^((,op ,arg ,*args) ,*rest)))
+         (set exp ^((,op (,arg ,*args)) ,*rest)))
         ((@op () . @rest)
          (set exp ^((,op) ,*rest)))
         ((@tok . @rest)
@@ -223,6 +223,11 @@
   (((@(@o [ifx-uops]) . @rest))
    (or (neq o.sym o.lispsym)
        (find-if [orf ifx-uops ifx-ops] rest)))
+  ((@(require (@nil [. @toks] . @nil)
+              (or (atom toks)
+                  (null (cdr toks))
+                  (detect-infix toks))))
+   t)
   (((@nil @y . @rest))
    (or [ifx-uops y] [ifx-ops y]
        (find-if [orf ifx-uops ifx-ops] rest)))
@@ -232,12 +237,26 @@
   (ignore env)
   (cond
     ((eq type-sym :macro) exp)
-    ((detect-infix exp) (parse-infix exp))
-    (t (if-match (@(require (@x @y . @rest)
-                            (and (not (fboundp x)) (fboundp y))))
-                 exp
-          ^(,y ,x ,*rest)
-          exp))))
+    ((and (meq type-sym :fun nil) (detect-infix exp))
+     (parse-infix exp))
+    ((match-case exp
+       ([] exp)
+       ([@nil] exp)
+       ([. @toks]
+        (let ((iexp (infix-expand-hook toks env nil)))
+          (if (eq iexp toks)
+            exp
+            ^[,iexp])))
+       (@(require (@tok)
+                  (null type-sym)
+                  (or (not (bindable tok))
+                      (lexical-var-p env tok)
+                      (boundp tok)))
+         tok)
+       (@(require (@x @y . @rest)
+                  (and (not (fboundp x)) (fboundp y)))
+        ^(,y ,x ,*rest))))
+    (exp)))
 
 (defmacro usr:ifx (. body)
   ^(expander-let ((*expand-hook* [expand-hook-combine infix-expand-hook

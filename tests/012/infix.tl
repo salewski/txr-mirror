@@ -35,8 +35,8 @@
   ^(a ,fn) :error
   ^(,fn) :error
   ^(,fn b) ^(,fn b)
-  ^(,fn (:)) ^(,fn :)
-  ^(,fn (: :)) ^(,fn : :)
+  ^(,fn (:)) ^(,fn (:))
+  ^(,fn (: :)) ^(,fn (: :))
   ^(,fn a + b) ^(,fn (+ a b))
   ^(,fn ,fn ,fn a + b) ^(,fn (,fn (,fn (+ a b))))
   ^(,fn a + b + ,fn b + c) ^(+ (,fn (+ a b)) (,fn (+ b c)))
@@ -56,15 +56,15 @@
 
 (mtest-pif
   ([i]) [i]
-  (a[i]) [a i]
-  (a[i][j]) [[a i] j]
-  (a[i][j][k]) [[[a i] j] k])
+  (a[i]) [a (i)]
+  (a[i][j]) [[a (i)] (j)]
+  (a[i][j][k]) [[[a (i)] (j)] (k)])
 
 (mtest-pif
-  (x ** a[i][j][k]) (expt x [[[a i] j] k])
-  (x ** a[i][j][k] ++) (expt x (pinc [[[a i] j] k]))
-  (x ** -- a[i][j][k]) (expt x (dec [[[a i] j] k]))
-  (x ** -- a[i + y][j ++][-- k]) (expt x (dec [[[a i + y] j ++] -- k])))
+  (x ** a[i][j][k]) (expt x [[[a (i)] (j)] (k)])
+  (x ** a[i][j][k] ++) (expt x (pinc [[[a (i)] (j)] (k)]))
+  (x ** -- a[i][j][k]) (expt x (dec [[[a (i)] (j)] (k)]))
+  (x ** -- a[i + y][j ++][-- k]) (expt x (dec [[[a (i + y)] (j ++)] (-- k)])))
 
 (ifx
   (defun quadratic-roots (a b c)
