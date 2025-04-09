@@ -5362,12 +5362,22 @@ again:
     } else if (sym == symacrolet_s) {
       return expand_symacrolet(form, menv);
     } else if (sym == dwim_s) {
-      val args = rest(form);
-      val args_ex = expand_forms_lisp1(dot_to_apply(args, t), menv);
+      val eh = expand_hook;
+      if (eh) {
+        val eform = funcall3(eh, form, menv, dwim_s);
+        if (eform != form) {
+          form = rlcp_tree(eform, form);
+          goto again;
+        }
+      }
+      {
+        val args = rest(form);
+        val args_ex = expand_forms_lisp1(dot_to_apply(args, t), menv);
 
-      if (args == args_ex)
-        return form;
-      return rlcp(cons(sym, args_ex), form);
+        if (args == args_ex)
+          return form;
+        return rlcp(cons(sym, args_ex), form);
+      }
     } else if (sym == switch_s) {
       return expand_switch(form, menv);
     } else if (!macro && (macro = lookup_mac(menv, sym))) {
