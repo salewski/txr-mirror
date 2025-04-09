@@ -51,15 +51,28 @@
 (new (ifx-oper 0 '=) arity :prefix assoc :right lispsym 'identity)
 
 (new (ifx-oper 10 ':=) assoc :right lispsym 'set)
-(new (ifx-oper 11 'or))
-(new (ifx-oper 12 'and))
-(new (ifx-oper 13 'not) arity :prefix assoc :right)
+(new (ifx-oper 10 '+=) lispsym 'inc)
+(new (ifx-oper 10 '-=) lispsym 'dec)
+(new (ifx-oper 10 '*=) lispsym 'mul)
+(new (ifx-oper 10 '/=) lispsym 'div)
+(new (ifx-oper 10 '%=) lispsym 'sys:mod-set)
+(new (ifx-oper 10 '&&=) lispsym 'sys:and-set)
+(new (ifx-oper 10 '||=) lispsym 'sys:or-set)
+(new (ifx-oper 10 '|=) lispsym 'sys:logior-set)
+(new (ifx-oper 10 '~=) lispsym 'sys:logxor-set)
+(new (ifx-oper 10 '&=) lispsym 'sys:logand-set)
+(new (ifx-oper 10 '>>=) lispsym 'sys:asr-set)
+(new (ifx-oper 10 '<<=) lispsym 'sys:ash-set)
 
-(new (ifx-oper 20 '<))
-(new (ifx-oper 20 '>))
-(new (ifx-oper 20 '<=))
-(new (ifx-oper 20 '>=))
+(new (ifx-oper 11 'or))
+(new (ifx-oper 11 '||) lispsym 'or)
+(new (ifx-oper 12 'and))
+(new (ifx-oper 12 '&&) lispsym 'and)
+(new (ifx-oper 13 'not) arity :prefix assoc :right)
+(new (ifx-oper 13 '!) arity :prefix assoc :right lispsym 'not)
+
 (new (ifx-oper 20 '=))
+(new (ifx-oper 20 '!=) lispsym '/=)
 (new (ifx-oper 20 'eq))
 (new (ifx-oper 20 'eql))
 (new (ifx-oper 20 'equal))
@@ -67,8 +80,21 @@
 (new (ifx-oper 20 'neql))
 (new (ifx-oper 20 'nequal))
 
-(new (ifx-oper 25 '+=) lispsym 'inc)
-(new (ifx-oper 25 '-=) lispsym 'dec)
+(new (ifx-oper 25 '<))
+(new (ifx-oper 25 '>))
+(new (ifx-oper 25 '<=))
+(new (ifx-oper 25 '>=))
+(new (ifx-oper 25 'less))
+(new (ifx-oper 25 'greater))
+(new (ifx-oper 25 'lequal))
+(new (ifx-oper 25 'gequal))
+
+(new (ifx-oper 26 '|) lispsym 'logior)
+(new (ifx-oper 26 '~) lispsym 'logxor)
+(new (ifx-oper 28 '&) lispsym 'logand)
+
+(new (ifx-oper 29 '<<) lispsym 'ash)
+(new (ifx-oper 29 '>>) lispsym 'sys:asr)
 
 (new (ifx-oper 30 '-))
 (new (ifx-oper 30 '+))
@@ -78,6 +104,8 @@
 
 (new (ifx-oper 40 '*))
 (new (ifx-oper 40 '/))
+(new (ifx-oper 40 '//) lispsym 'floor)
+(new (ifx-oper 40 '%) lispsym 'mod)
 
 (new (ifx-oper 50 '**) assoc :right lispsym 'expt)
 
@@ -86,6 +114,41 @@
 
 (new (ifx-oper 60 '++) arity :postfix assoc :left lispsym 'pinc)
 (new (ifx-oper 60 '--) arity :postfix assoc :left lispsym 'pdec)
+
+(defmacro sys:mod-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (mod (,getter) ,value))))
+
+(defmacro sys:and-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (and (,getter) ,value))))
+
+(defmacro sys:or-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (or (,getter) ,value))))
+
+(defmacro sys:logand-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (logand (,getter) ,value))))
+
+(defmacro sys:logxor-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (logxor (,getter) ,value))))
+
+(defmacro sys:logior-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (logior (,getter) ,value))))
+
+(defmacro sys:ash-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (ash (,getter) ,value))))
+
+(defmacro sys:asr-set (place value :env env)
+  (with-update-expander (getter setter) place env
+    ^(,setter (ash (,getter) (- ,value)))))
+
+(defmacro sys:asr (num bits)
+  ^(ash ,num (- ,bits)))
 
 (defun infix-error (exp fmt . args)
   (let ((loc (source-loc-str exp)))

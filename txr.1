@@ -54171,26 +54171,33 @@ Lisp syntax, exemplified by:
 .NP* Operator Table
 
 .TS
-tab(!);
+tab(,);
 l l l l.
-Operators!Class!Precedence!Associativity
-mathfn \f[4]=\f[]!prefix!0!right
-\f[4]:=\f[]!infix!1!right
-\f[4]or\f[]!infix!2!left
-\f[4]and\f[]!infix!3!left
-\f[4]not\f[]!prefix!3!right
-\f[4]< > <= >= =\f[]!infix!4!left
-\f[4]eq eql equal\f[]!!!
-\f[4]neq neql nequal\f[]!!!
-\f[4]+= -=\f[]!infix!5!left
-\f[4]+ -\f[]!infix!6!left
-\f[4]+ -\f[]!prefix!7!right
-\f[4]* /\f[]!infix!8!left
-\f[4]**\f[]!infix!9!right
-\f[4]++ --\f[]!prefix!10!right
-\f[4]++ --\f[]!postfix!11!left
-e1\f[4][\f[]e2\f[4]]\f[]!postfix!12!left-to-right
-mathfn\f[4](\f[]...\f[4])\f[]!!!
+Operators,Class,Precedence,Associativity
+mathfn \f[4]=\f[],prefix,0,right
+\f[4]:= -= += *= /=\f[],infix,1,right,
+\f[4]%= &&= ||= |=\f[],,,
+\f[4]~= &= >>= <<=\f[],,,
+\f[4]or ||\f[],infix,2,left
+\f[4]and &&\f[],infix,3,left
+\f[4]not !\f[],prefix,3,right
+\f[4]= eq eql equal\f[],infix,4,left
+\f[4]!= neq neql nequal\f[],,,left
+\f[4]< > <= >=\f[],infix,5,left
+\f[4]less greater\f[],,,
+\f[4]lequal gequal\f[],,,
+\f[4]|\f[],infix,6,left
+\f[4]~\f[],infix,7,left
+\f[4]&\f[],infix,8,left
+\f[4]<< >>\f[],infix,9,left
+\f[4]+ -\f[],infix,10,left
+\f[4]+ -\f[],prefix,11,right
+\f[4]* / %\f[],infix,12,left
+\f[4]**\f[],infix,139,right
+\f[4]++ --\f[],prefix,14,right
+\f[4]++ --\f[],postfix,15,left
+e1\f[4][\f[]e2\f[4]]\f[],postfix,16,left-to-right
+mathfn\f[4](\f[]...\f[4])\f[],,,
 .TE
 
 In this table,
@@ -54240,23 +54247,66 @@ however, if the prefix operator
 is inserted in front, the resulting expression is then recognized
 as infix by rule 1.
 
+The infix
+.code /=
+operator has the same name as a Lisp function, but a different meaning.
+The Lisp
+.code /=
+calculates numeric inequality: the negation of the
+.code =
+function. The same-named operator performs a division assignment;
+the expression
+.code "(a /= b)"
+is transformed into
+.codn "(div a b)" .
+
 Other than as noted above, in all cases when prefix, infix or postfix
 operators have names which correspond to functions, they are
 transformed to standard syntax by these patterns:
 
 .verb
+  a fn     ->  (fn a)
   a fn b   ->  (fn a b)
     fn b   ->  (fn b)
-  a fn     ->  (fn a)
 .brev
 
 The following operators which are not named directly after Lisp
-macros or functions, are treated according to the following patterns:
+macros or functions, are treated according to the following patterns.
+Where variables
+.code a
+or
+.code b
+appear more than once in these patterns, it is to be understood
+that only a single evaluation takes place:
 
 .verb
   a := b   ->  (set a b)
   a += b   ->  (inc a b)
-  a +- b   ->  (dec a b)
+  a -= b   ->  (dec a b)
+  a *= b   ->  (mul a b)
+  a /= b   ->  (div a b)
+  a &= b   ->  (set a (logand a b))
+  a |= b   ->  (set a (logior a b))
+  a ~= b   ->  (set a (logxor a b))
+  a <<= b  ->  (set a (ash a b))
+  a >>= b  ->  (set a (ash a (- b)))
+
+  a || b   ->  (or a b)
+  a && b   ->  (and a b)
+  ! a      ->  (not a)
+
+  a != b   ->  (/= a b)
+
+  a | b    ->  (logior a b)
+  a ~ b    ->  (logxor a b)
+  a & b    ->  (logand a b)
+
+  a % b    ->  (mod a b)
+  a // b   ->  (floor a b)
+
+  a << b   ->  (ash a b)
+  a >> b   ->  (ash a (- b))
+
     ++ b   ->  (inc b)
     -- b   ->  (dec b)
   a ++     ->  (pinc a)

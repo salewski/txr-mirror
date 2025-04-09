@@ -1022,7 +1022,13 @@ static val infix_set_entries(val fun)
     nil
   };
   val name_noload[] = {
-    lit("+="), lit("-="), lit("**"), lit("++"), lit("--"),
+    lit("||"), lit("&&"), lit("!"),
+    lit("!="), lit("&="), lit("|="), lit("&&="), lit("||="),
+    lit(">>="), lit("<<="), lit("~="), lit("%="),
+    lit("+="), lit("-="), lit("*="),
+    lit("**"), lit("++"), lit("--"),
+    lit("<<"), lit(">>"),
+    lit("&"), lit("|"), lit("~"), lit("%"), lit("//"),
     nil
   };
   autoload_set(al_fun, name, fun);
