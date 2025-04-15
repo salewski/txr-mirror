@@ -934,22 +934,6 @@ static val constfun_instantiate(void)
   return nil;
 }
 
-static val expander_let_set_entries(val fun)
-{
-  val name[] = {
-    lit("expander-let"),
-    nil
-  };
-  autoload_set(al_fun, name, fun);
-  return nil;
-}
-
-static val expander_let_instantiate(void)
-{
-  load(scat2(stdlib_path, lit("expander-let")));
-  return nil;
-}
-
 static val load_args_set_entries(val fun)
 {
   val name[] = {
@@ -1109,7 +1093,6 @@ void autoload_init(void)
   autoload_reg(doc_instantiate, doc_set_entries);
   autoload_reg(pic_instantiate, pic_set_entries);
   autoload_reg(constfun_instantiate, constfun_set_entries);
-  autoload_reg(expander_let_instantiate, expander_let_set_entries);
   autoload_reg(load_args_instantiate, load_args_set_entries);
   autoload_reg(csort_instantiate, csort_set_entries);
   autoload_reg(glob_instantiate, glob_set_entries);

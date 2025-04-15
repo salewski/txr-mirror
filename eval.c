@@ -106,7 +106,7 @@ val promise_s, promise_forced_s, promise_inprogress_s, force_s;
 val op_s, identity_s;
 val hash_lit_s, hash_construct_s, struct_lit_s, qref_s, uref_s;
 val vector_lit_s, vec_list_s, tree_lit_s, tree_construct_s;
-val macro_time_s, macrolet_s;
+val macro_time_s, macrolet_s, expander_let_s;
 val defsymacro_s, symacrolet_s, prof_s, switch_s, struct_s;
 val fbind_s, lbind_s, flet_s, labels_s;
 val load_path_s, load_hooks_s, load_recursive_s, load_search_dirs_s;
@@ -5052,6 +5052,36 @@ static val expand_switch(val form, val menv)
   return rlcp(cons(sym, cons(expr_ex, cons(branches_ex, nil))), form);
 }
 
+static val expand_expander_let(val form, val menv)
+{
+  val op = car(form);
+  val body = (syn_check(form, op, cdr, 0), cdr(form));
+  val bindings = pop(&body);
+  val iter, ret;
+
+  val saved_de = set_dyn_env(make_env(nil, nil, dyn_env));
+
+  for (iter = bindings; iter; iter = cdr(iter)) {
+    val binding = car(iter);
+    val var = pop(&binding);
+    val init = pop(&binding);
+    val init_ex = macroexpand(init, menv);
+    val value = if3(consp(init_ex) && car(init_ex) == dvbind_s,
+                    eval(caaar(init_ex), nil, form),
+                    eval(init_ex, nil, form));
+    if (!special_var_p(var))
+      expand_error(form, lit("~s is required to be a special variable"),
+                   var, nao);
+    env_vbind(dyn_env, var, value);
+  }
+
+  ret = expand_forms(body, menv);
+
+  dyn_env = saved_de;
+
+  return maybe_progn(ret);
+}
+
 static val do_expand(val form, val menv)
 {
   val macro = nil;
@@ -5361,6 +5391,8 @@ again:
       return expand_macrolet(form, menv);
     } else if (sym == symacrolet_s) {
       return expand_symacrolet(form, menv);
+    } else if (sym == expander_let_s) {
+      return expand_expander_let(form, menv);
     } else if (sym == dwim_s) {
       val eh = expand_hook;
       if (eh) {
@@ -7309,6 +7341,7 @@ void eval_init(void)
   macro_time_s = intern(lit("macro-time"), user_package);
   macrolet_s = intern(lit("macrolet"), user_package);
   symacrolet_s = intern(lit("symacrolet"), user_package);
+  expander_let_s = intern(lit("expander-let"), user_package);
   whole_k = intern(lit("whole"), keyword_package);
   form_k = intern(lit("form"), keyword_package);
   special_s = intern(lit("special"), system_package);
@@ -7336,6 +7369,7 @@ void eval_init(void)
 
   reg_op(macrolet_s, op_error);
   reg_op(symacrolet_s, op_error);
+  reg_op(expander_let_s, op_error);
   reg_op(var_s, op_meta_error);
   reg_op(expr_s, op_meta_error);
   reg_op(quote_s, op_quote);
