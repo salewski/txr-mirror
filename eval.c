@@ -6300,7 +6300,21 @@ val mboundp(val sym)
 
 val special_operator_p(val sym)
 {
-  return if2(gethash(op_table, sym), t);
+  val fun = gethash(op_table, sym);
+
+  if (fun) {
+    opfun_t fp = coerce(opfun_t, cptr_get(fun));
+
+    if (fp == op_error || fp == op_meta_error ||
+        fp == op_qquote_error || fp == op_unquote_error)
+    {
+      return nil;
+    }
+
+    return t;
+  }
+
+  return nil;
 }
 
 static val makunbound(val sym)
