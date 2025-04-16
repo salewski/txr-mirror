@@ -43,3 +43,11 @@
       (equal h0 h2) t
       (equal h0 h3) t
       (equal h0 h4) t)))
+
+(mtest
+ (hmac-sha256 "key" "The quick brown fox jumps over the lazy dog")
+ #b'f7bc83f430538424 b13298e6aa6fb143 ef4d59a149461759 97479dbc2d1a3cd8'
+ (hmac-md5 "key" "The quick brown fox jumps over the lazy dog")
+ #b'80070713463e7749 b90c2dc24911e275'
+ (hmac-sha1 "key" "The quick brown fox jumps over the lazy dog")
+ #b'de7c9b85b8b78aa6 bc8a7a36f70a9070 1c9db4d9')

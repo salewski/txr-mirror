@@ -1026,6 +1026,22 @@ static val infix_instantiate(void)
   return nil;
 }
 
+static val hmac_set_entries(val fun)
+{
+  val name[] = {
+    lit("hmac-sha1"), lit("hmac-sha256"), lit("hmac-md5"),
+    nil
+  };
+  autoload_set(al_fun, name, fun);
+  return nil;
+}
+
+static val hmac_instantiate(void)
+{
+  load(scat2(stdlib_path, lit("hmac")));
+  return nil;
+}
+
 val autoload_reg(val (*instantiate)(void),
                  val (*set_entries)(val))
 {
@@ -1098,6 +1114,7 @@ void autoload_init(void)
   autoload_reg(glob_instantiate, glob_set_entries);
   autoload_reg(enum_instantiate, enum_set_entries);
   autoload_reg(infix_instantiate, infix_set_entries);
+  autoload_reg(hmac_instantiate, hmac_set_entries);
 
   reg_fun(intern(lit("autoload-try-fun"), system_package), func_n1(autoload_try_fun));
 }

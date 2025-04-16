@@ -72544,6 +72544,57 @@ function additionally resets the
 object into the initial state of a newly created context object, so
 that it may be used for another digest session.
 
+.coNP Functions @, hmac-sha1 @ hmac-sha256 and @ hmac-md5
+.synb
+.mets (hmac-sha1 < key < object )
+.mets (hmac-sha256 < key < object )
+.mets (hmac-md5 < key < object )
+.syne
+.desc
+The functions
+.codn hmac-sha1 ,
+.code hmac-sha256
+and
+.code hmac-md5
+calculate and return the HMAC of
+.metn object ,
+using the specified
+.meta key
+and the respective message digest algorithm: SHA-1, SHA-256 or MD5.
+
+The HMAC calculation is described in RFC 2104, titled
+.IR "HMAC: Keyed-Hashing for Message Authentication" .
+
+The argument to the
+.meta key
+parameter may be a buffer object or string.
+For security reasons, the key should be no shorter than the length
+of the selected message digest type.
+
+If
+.meta key
+is a string, it is converted to a binary key using UTF-8 encoding.
+
+The
+.meta object
+hashed may be a character, string, buffer or stream.
+
+.TP* Examples:
+
+.verb
+ (hmac-sha256 "key" "The quick brown fox jumps over the lazy dog")
+ --> #b'f7bc83f430538424 b13298e6aa6fb143
+        ef4d59a149461759 97479dbc2d1a3cd8'
+
+ (hmac-md5 "key" "The quick brown fox jumps over the lazy dog")
+ --> #b'80070713463e7749 b90c2dc24911e275'
+
+ (hmac-sha1 "key" "The quick brown fox jumps over the lazy dog")
+ --> #b'de7c9b85b8b78aa6 bc8a7a36f70a9070 1c9db4d9')
+.brev
+
+Note: the small key used in these examples is not recommended practice.
+
 .SS* The Awk Utility
 
 The \*(TL library provides a macro called
