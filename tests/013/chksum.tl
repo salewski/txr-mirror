@@ -33,8 +33,13 @@
                 [updatefn ctx piece])
               [endfn ctx]))
         (h3 (let ((s (make-buf-stream testbuf)))
-              [streamfn s])))
+              [streamfn s]))
+        (h4 (let ((ctx [begfn])
+                  (s (make-buf-stream testbuf)))
+              [updatefn ctx s]
+              [endfn ctx])))
     (mtest
       (equal h0 h1) t
       (equal h0 h2) t
-      (equal h0 h3) t)))
+      (equal h0 h3) t
+      (equal h0 h4) t)))

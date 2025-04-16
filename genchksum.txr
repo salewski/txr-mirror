@@ -56,13 +56,11 @@ static val @(rep)@{s.cname}_ctx_s, @(last)@{s.cname}_ctx_s;@(end)
 static struct cobj_class @(rep)*@{s.cname}_ctx_cls, @(last)*@{s.cname}_ctx_cls;@(end)
 
 @(repeat)
-static void @{s.cname}_stream_impl(val stream, val nbytes,
-                                   unsigned char *hash, val self)
+static void @{s.cname}_stream_read(@{s.type} *ctx, val stream,
+                                   val nbytes, val self)
 {
-  @{s.type} ctx;
   val buf = iobuf_get();
   val bfsz = length_buf(buf);
-  @{s.init}(&ctx);
 
   if (null_or_missing_p(nbytes)) {
     for (;;) {
@@ -72,7 +70,7 @@ static void @{s.cname}_stream_impl(val stream, val nbytes,
       if (!rd)
         break;
 
-      @{s.update}(&ctx, buf->b.data, rd);
+      @{s.update}(ctx, buf->b.data, rd);
     }
   } else {
     while (ge(nbytes, bfsz)) {
@@ -82,7 +80,7 @@ static void @{s.cname}_stream_impl(val stream, val nbytes,
       if (zerop(read))
         break;
 
-      @{s.update}(&ctx, buf->b.data, rd);
+      @{s.update}(ctx, buf->b.data, rd);
       nbytes = minus(nbytes, read);
     }
 
@@ -92,12 +90,22 @@ static void @{s.cname}_stream_impl(val stream, val nbytes,
       val read = fill_buf(buf, zero, stream);
       cnum rd = c_num(read, self);
       if (rd)
-        @{s.update}(&ctx, buf->b.data, rd);
+        @{s.update}(ctx, buf->b.data, rd);
     }
   }
 
-  @{s.final}(&ctx, hash);
   iobuf_put(buf);
+}
+
+static void @{s.cname}_stream_impl(val stream, val nbytes,
+                                   unsigned char *hash, val self)
+{
+  @{s.type} ctx;
+  @{s.init}(&ctx);
+
+  @{s.cname}_stream_read(&ctx, stream, nbytes, self);
+
+  @{s.final}(&ctx, hash);
 }
 
 val @{s.cname}_stream(val stream, val nbytes, val buf_in)
@@ -157,6 +165,12 @@ val @{s.cname}(val obj, val buf_in)
   case BUF:
     @{s.cname}_buf(obj, hash, self);
     return buf;
+  case COBJ:
+    if (streamp(obj)) {
+      @{s.cname}_stream_impl(obj, nil, hash, self);
+      return buf;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s,
               lit("~a: cannot hash ~s, "
@@ -220,6 +234,12 @@ val @{s.cname}_hash(val ctx, val obj)
       @{s.update}(pctx, &uc, 1);
     }
     break;
+  case COBJ:
+    if (streamp(obj)) {
+      @{s.cname}_stream_read(pctx, obj, nil, self);
+      break;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s, lit("~a: cannot hash ~s, "
                            "only buffer and strings"),

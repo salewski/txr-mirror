@@ -91,13 +91,11 @@ static val chksum_ensure_buf(val self, val buf_in,
 static val sha1_ctx_s, sha256_ctx_s, md5_ctx_s;
 static struct cobj_class *sha1_ctx_cls, *sha256_ctx_cls, *md5_ctx_cls;
 
-static void sha1_stream_impl(val stream, val nbytes,
-                                   unsigned char *hash, val self)
+static void sha1_stream_read(SHA1_t *ctx, val stream,
+                                   val nbytes, val self)
 {
-  SHA1_t ctx;
   val buf = iobuf_get();
   val bfsz = length_buf(buf);
-  SHA1_init(&ctx);
 
   if (null_or_missing_p(nbytes)) {
     for (;;) {
@@ -107,7 +105,7 @@ static void sha1_stream_impl(val stream, val nbytes,
       if (!rd)
         break;
 
-      SHA1_update(&ctx, buf->b.data, rd);
+      SHA1_update(ctx, buf->b.data, rd);
     }
   } else {
     while (ge(nbytes, bfsz)) {
@@ -117,7 +115,7 @@ static void sha1_stream_impl(val stream, val nbytes,
       if (zerop(read))
         break;
 
-      SHA1_update(&ctx, buf->b.data, rd);
+      SHA1_update(ctx, buf->b.data, rd);
       nbytes = minus(nbytes, read);
     }
 
@@ -127,12 +125,22 @@ static void sha1_stream_impl(val stream, val nbytes,
       val read = fill_buf(buf, zero, stream);
       cnum rd = c_num(read, self);
       if (rd)
-        SHA1_update(&ctx, buf->b.data, rd);
+        SHA1_update(ctx, buf->b.data, rd);
     }
   }
 
-  SHA1_final(&ctx, hash);
   iobuf_put(buf);
+}
+
+static void sha1_stream_impl(val stream, val nbytes,
+                                   unsigned char *hash, val self)
+{
+  SHA1_t ctx;
+  SHA1_init(&ctx);
+
+  sha1_stream_read(&ctx, stream, nbytes, self);
+
+  SHA1_final(&ctx, hash);
 }
 
 val sha1_stream(val stream, val nbytes, val buf_in)
@@ -192,6 +200,12 @@ val sha1(val obj, val buf_in)
   case BUF:
     sha1_buf(obj, hash, self);
     return buf;
+  case COBJ:
+    if (streamp(obj)) {
+      sha1_stream_impl(obj, nil, hash, self);
+      return buf;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s,
               lit("~a: cannot hash ~s, "
@@ -255,6 +269,12 @@ val sha1_hash(val ctx, val obj)
       SHA1_update(pctx, &uc, 1);
     }
     break;
+  case COBJ:
+    if (streamp(obj)) {
+      sha1_stream_read(pctx, obj, nil, self);
+      break;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s, lit("~a: cannot hash ~s, "
                            "only buffer and strings"),
@@ -277,13 +297,11 @@ val sha1_end(val ctx, val buf_in)
   return buf;
 }
 
-static void sha256_stream_impl(val stream, val nbytes,
-                                   unsigned char *hash, val self)
+static void sha256_stream_read(SHA256_t *ctx, val stream,
+                                   val nbytes, val self)
 {
-  SHA256_t ctx;
   val buf = iobuf_get();
   val bfsz = length_buf(buf);
-  SHA256_init(&ctx);
 
   if (null_or_missing_p(nbytes)) {
     for (;;) {
@@ -293,7 +311,7 @@ static void sha256_stream_impl(val stream, val nbytes,
       if (!rd)
         break;
 
-      SHA256_update(&ctx, buf->b.data, rd);
+      SHA256_update(ctx, buf->b.data, rd);
     }
   } else {
     while (ge(nbytes, bfsz)) {
@@ -303,7 +321,7 @@ static void sha256_stream_impl(val stream, val nbytes,
       if (zerop(read))
         break;
 
-      SHA256_update(&ctx, buf->b.data, rd);
+      SHA256_update(ctx, buf->b.data, rd);
       nbytes = minus(nbytes, read);
     }
 
@@ -313,12 +331,22 @@ static void sha256_stream_impl(val stream, val nbytes,
       val read = fill_buf(buf, zero, stream);
       cnum rd = c_num(read, self);
       if (rd)
-        SHA256_update(&ctx, buf->b.data, rd);
+        SHA256_update(ctx, buf->b.data, rd);
     }
   }
 
-  SHA256_final(&ctx, hash);
   iobuf_put(buf);
+}
+
+static void sha256_stream_impl(val stream, val nbytes,
+                                   unsigned char *hash, val self)
+{
+  SHA256_t ctx;
+  SHA256_init(&ctx);
+
+  sha256_stream_read(&ctx, stream, nbytes, self);
+
+  SHA256_final(&ctx, hash);
 }
 
 val sha256_stream(val stream, val nbytes, val buf_in)
@@ -378,6 +406,12 @@ val sha256(val obj, val buf_in)
   case BUF:
     sha256_buf(obj, hash, self);
     return buf;
+  case COBJ:
+    if (streamp(obj)) {
+      sha256_stream_impl(obj, nil, hash, self);
+      return buf;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s,
               lit("~a: cannot hash ~s, "
@@ -441,6 +475,12 @@ val sha256_hash(val ctx, val obj)
       SHA256_update(pctx, &uc, 1);
     }
     break;
+  case COBJ:
+    if (streamp(obj)) {
+      sha256_stream_read(pctx, obj, nil, self);
+      break;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s, lit("~a: cannot hash ~s, "
                            "only buffer and strings"),
@@ -463,13 +503,11 @@ val sha256_end(val ctx, val buf_in)
   return buf;
 }
 
-static void md5_stream_impl(val stream, val nbytes,
-                                   unsigned char *hash, val self)
+static void md5_stream_read(MD5_t *ctx, val stream,
+                                   val nbytes, val self)
 {
-  MD5_t ctx;
   val buf = iobuf_get();
   val bfsz = length_buf(buf);
-  MD5_init(&ctx);
 
   if (null_or_missing_p(nbytes)) {
     for (;;) {
@@ -479,7 +517,7 @@ static void md5_stream_impl(val stream, val nbytes,
       if (!rd)
         break;
 
-      MD5_update(&ctx, buf->b.data, rd);
+      MD5_update(ctx, buf->b.data, rd);
     }
   } else {
     while (ge(nbytes, bfsz)) {
@@ -489,7 +527,7 @@ static void md5_stream_impl(val stream, val nbytes,
       if (zerop(read))
         break;
 
-      MD5_update(&ctx, buf->b.data, rd);
+      MD5_update(ctx, buf->b.data, rd);
       nbytes = minus(nbytes, read);
     }
 
@@ -499,12 +537,22 @@ static void md5_stream_impl(val stream, val nbytes,
       val read = fill_buf(buf, zero, stream);
       cnum rd = c_num(read, self);
       if (rd)
-        MD5_update(&ctx, buf->b.data, rd);
+        MD5_update(ctx, buf->b.data, rd);
     }
   }
 
-  MD5_final(&ctx, hash);
   iobuf_put(buf);
+}
+
+static void md5_stream_impl(val stream, val nbytes,
+                                   unsigned char *hash, val self)
+{
+  MD5_t ctx;
+  MD5_init(&ctx);
+
+  md5_stream_read(&ctx, stream, nbytes, self);
+
+  MD5_final(&ctx, hash);
 }
 
 val md5_stream(val stream, val nbytes, val buf_in)
@@ -564,6 +612,12 @@ val md5(val obj, val buf_in)
   case BUF:
     md5_buf(obj, hash, self);
     return buf;
+  case COBJ:
+    if (streamp(obj)) {
+      md5_stream_impl(obj, nil, hash, self);
+      return buf;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s,
               lit("~a: cannot hash ~s, "
@@ -627,6 +681,12 @@ val md5_hash(val ctx, val obj)
       MD5_update(pctx, &uc, 1);
     }
     break;
+  case COBJ:
+    if (streamp(obj)) {
+      md5_stream_read(pctx, obj, nil, self);
+      break;
+    }
+    /* fallthrough */
   default:
     uw_throwf(error_s, lit("~a: cannot hash ~s, "
                            "only buffer and strings"),

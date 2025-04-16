@@ -72331,7 +72331,7 @@ and
 .code sha256
 function calculate, respectively, the NIST SHA-1 and SHA-256 digests over
 .metn obj ,
-which may be a character string or a buffer.
+which may be a string, buffer or stream.
 
 Similarly, the
 .code md5
@@ -72346,8 +72346,17 @@ in that buffer, according to its current length.
 
 If
 .meta obj
-is a character string, then the digest is calculated over the bytes
+is a string, then the digest is calculated over the bytes
 which constitute its UTF-8 representation.
+
+If
+.meta obj
+is a stream, then the digest is calculated over the stream, as if
+by a call to the appropriate choice among the functions
+.codn sha1-stream ,
+.code sha256-stream
+or
+.codn md5-stream .
 
 If the
 .meta buf
@@ -72391,7 +72400,8 @@ by including
 into the digest calculation. The
 .meta obj
 argument may be: a character or character string, whose UTF-8 representation is
-digested; a buffer object, whose contents are digested; or an integer,
+digested; a buffer object, whose contents are digested; a stream,
+which is likewise digested; or an integer,
 representing a byte value in the range 0 to 255 included in the digest.
 The
 .code sha1-hash
@@ -72448,7 +72458,8 @@ by including
 into the digest calculation. The
 .meta obj
 argument may be: a character or character string, whose UTF-8 representation is
-digested; a buffer object, whose contents are digested; or an integer,
+digested; a buffer object, whose contents are digested; a stream,
+which is likewise digested; or an integer,
 representing a byte value in the range 0 to 255 included in the digest.
 The
 .code sha256-hash
@@ -72505,7 +72516,8 @@ by including
 into the digest calculation. The
 .meta obj
 argument may be: a character or character string, whose UTF-8 representation is
-digested; a buffer object, whose contents are digested; or an integer,
+digested; a buffer object, whose contents are digested; a stream,
+which is likewise digested; or an integer,
 representing a byte value in the range 0 to 255 included in the digest.
 The
 .code md5-hash
