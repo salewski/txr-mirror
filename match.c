@@ -4715,6 +4715,7 @@ static val v_load(match_files_ctx *c)
     env_vbind(dyn_env, load_path_s, name);
     env_vbind(dyn_env, load_recursive_s, t);
     env_vbind(dyn_env, package_s, cur_package);
+    env_vbind(dyn_env, expand_hook_s, expand_hook);
 
     if (!txr_lisp_p) {
       int gc = gc_state(0);

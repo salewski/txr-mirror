@@ -9307,8 +9307,11 @@ directives bind the
 variable to the path of the loaded file just before parsing syntax from it,
 The
 .code *package*
-variable is also given a new dynamic binding, whose value is the
-same as the existing binding. These bindings are removed when the
+and
+.code *expand-hook*
+variables are also given new dynamic bindings, whose values are,
+propagated from their respective existing bindings.
+These bindings are removed when the
 load operation completes, restoring the prior values of these
 variables.
 The
@@ -44145,6 +44148,18 @@ is provided which encapsulates this logic. It allows a hook to easily
 insert itself before the other hooks, as recommended above, or
 after the other hooks.
 
+The
+.code load
+function as well as the
+.dir load
+and
+.dir include
+directives in the Pattern Language create a new dynamic binding for
+.code *expand-hook*
+with the same value as the current value. Therefore, if a file being
+loaded alters the value of the variable, the change will be undone
+when the load operation terminates.
+
 .TP* Example
 
 .verb
@@ -70398,6 +70413,18 @@ home package matches the current package, it is printed without a package
 prefix. (Keyword symbols are always printed with the colon prefix, even if the
 keyword package is current.)
 
+The
+.code load
+function as well as the
+.dir load
+and
+.dir include
+directives in the Pattern Language create a new dynamic binding for
+.code *package*
+with the same value as the current value. Therefore, if a file being
+loaded alters the value of the variable, the change will be undone
+when the load operation terminates.
+
 .coNP Function @ make-sym
 .synb
 .mets (make-sym << name )
@@ -85182,6 +85209,12 @@ loaded file has the effect of altering the value of
 .codn *package* ,
 that effect will be undone when the binding is removed
 after the load completes.
+
+.coIP *expand-hook*
+is given a new dynamic binding, whose value is the same as its
+existing binding. The above remarks made about
+.code *package*
+apply to this variable also.
 .RE
 
 .IP
@@ -93862,9 +93895,10 @@ suffix.
 The
 .code compile-file
 function binds the variables
-.code *load-path*
-and
+.codn *load-path* ,
 .code *package*
+and
+.code *expand-hook*
 similarly to the
 .code load
 function.

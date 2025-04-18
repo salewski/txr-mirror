@@ -2579,6 +2579,7 @@
                                                     (remove-path (caddr streams))))))
       (let* ((err-ret (gensym))
              (*package* *package*)
+             (*expand-hook* *expand-hook*)
              (*emit* t)
              (*eval* t)
              (*load-path* (stream-get-prop (car streams) :name))

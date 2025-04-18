@@ -4869,6 +4869,7 @@ val loadv(val target, varg load_args)
   env_vbind(dyn_env, load_recursive_s, t);
   env_vbind(dyn_env, load_hooks_s, nil);
   env_vbind(dyn_env, package_s, cur_package);
+  env_vbind(dyn_env, expand_hook_s, expand_hook);
   env_vbind(dyn_env, load_args_s, args_get_list(load_args));
 
   if (txr_lisp_p == t) {
