@@ -96656,6 +96656,41 @@ being calculated.
 When a single expression is input, it is evaluated as-is, and thus
 in that case auto compound expression mode makes no difference.
 
+.coNP Special Variable @ *listener-auto-infix-p*
+.desc
+The special variable
+.code *listener-auto-infix-p*
+controls whether or the listener is operating in "auto infix"
+mode. The default value is
+.codn nil ,
+disabling the feature.
+
+When the feature is enabled, each expression is evaluated as if it
+were implicitly embedded in an
+.code ifx
+macro form. For instance, the expression
+.code "(x + y)"
+is evaluated as if it were
+.code "(ifx (x + y))"
+and therefore transformed into
+.codn "(+ x y)" .
+
+Note that this feature coordinates with auto compound mode,
+which is enabled by
+.code *listener-auto-compound-p*
+described in the previous section.
+
+If auto compound mode is enabled together with auto infix mode,
+then infix expressions may be entered without parentheses.
+For example, the input line
+.code "- x + y"
+is first turned by auto compound mode into
+.code "(- x + y)"
+and then this is treated by auto infix mode as
+.codn "(ifx (- x + y))" ,
+ultimately expanding to
+.codn "(+ (- x) y))" .
+
 .coNP Special Variable @ *doc-url*
 .desc
 The special variable
