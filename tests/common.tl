@@ -69,6 +69,9 @@
 (defmacro mstest (. pairs)
   ^(progn ,*(mapcar (op cons 'stest) (tuples 2 pairs))))
 
+(defmacro msstest (. pairs)
+  ^(progn ,*(mapcar (op cons 'sstest) (tuples 2 pairs))))
+
 (defun os-symbol ()
   (if (ignerr (dlsym (dlopen "libandroid.so") "AAsset_close"))
     :android
