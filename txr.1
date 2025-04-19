@@ -42728,6 +42728,22 @@ being expanded by expand, the warning is effectively squelched. Rationale:
 is may be used by macros for expanding fragments which contain references to
 variables or functions which are not defined in those fragments.
 
+Note: the
+.code expand
+function is sometimes used by macros in order to obtain a complete
+expansion of some argument material. That argument material is
+then incorporated into the output of the macro. The macro expander
+will then visit the material and perform another expansion pass on it.
+Multiple expansion passes are a wasteful computation which can
+produce duplicate diagnostics, and which can be incorrect in the
+presence of expansion hooks (see the
+.code *expand-hook*
+variable). It is recommended to apply the
+.code noexpand
+function to an expansion which will be visited by the expander
+gain, to prevent expanded code from being subject to another
+expansion pass.
+
 .coNP Function @ expand-with-free-refs
 .synb
 .mets (expand-with-free-refs < form >> [ inner-env <> [ outer-env ]])
@@ -43016,6 +43032,50 @@ The upshot of this logic is that it allows a macro to inspect a form in order
 to discover the identities of the variables and functions which are used inside
 that form, whose definitions come from a specific, bounded scope surrounding
 that form.
+
+.coNP Function @ noexpand
+.synb
+.mets (noexpand << form )
+.syne
+.desc
+The
+.code noexpand
+function provides a mechanism for protecting a
+.meta form
+against undergoing expansion.
+
+It returns a new form, of an unspecified structure, in which the original
+.meta form
+is embedded in an unspecified manner.
+
+When the resulting form is processed by the expander, it expands into
+.meta form
+in such a way that
+.meta form
+is only reproduced literally, without undergoing expansion. Effectively, the
+form is quoted against expansion, similarly to how a form embedded in a
+.code quote
+is protected against evaluation.
+
+.TP* Example:
+
+Without the use of
+.codn noexpand ,
+the
+.code "(set x 42)"
+form undergoes expansion to
+.codn sys:setq .
+In contrast,
+.code noexpand
+converts
+.code "(set x 42)"
+into a form which expands to
+.codn "(set x 42)" :
+
+.verb
+(expand '(set x 42))  -->  (sys:setq x 42)
+(expand (noexpand '(set x 42)))  -->  (set x 42)
+.brev
 
 .coNP Functions @, lexical-var-p @, lexical-fun-p @ lexical-symacro-p and @ lexical-macro-p
 .synb

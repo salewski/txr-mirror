@@ -106,7 +106,7 @@ val promise_s, promise_forced_s, promise_inprogress_s, force_s;
 val op_s, identity_s;
 val hash_lit_s, hash_construct_s, struct_lit_s, qref_s, uref_s;
 val vector_lit_s, vec_list_s, tree_lit_s, tree_construct_s;
-val macro_time_s, macrolet_s, expander_let_s;
+val macro_time_s, macrolet_s, expander_let_s, noexpand_s;
 val defsymacro_s, symacrolet_s, prof_s, switch_s, struct_s;
 val fbind_s, lbind_s, flet_s, labels_s;
 val load_path_s, load_hooks_s, load_recursive_s, load_search_dirs_s;
@@ -5481,6 +5481,8 @@ again:
       if (body == body_ex)
         return form;
       return rlcp(cons(sym, cons(vars_ex, body_ex)), form);
+    } else if (sym == noexpand_s) {
+      return cadr(form);
     } else {
       /* funtion call expansion also handles: prog1, call, if, and, or,
          unwind-protect, return and other special forms whose arguments
@@ -5591,6 +5593,11 @@ val expand(val form, val menv)
     uw_pop_frame(&expand_fr);
 #endif
   return ret;
+}
+
+static val noexpand(val form)
+{
+  return cons(noexpand_s, cons(form, nil));
 }
 
 static val expand_hook_combine_fun(val env, val form, val menv, val type)
@@ -7357,6 +7364,7 @@ void eval_init(void)
   macrolet_s = intern(lit("macrolet"), user_package);
   symacrolet_s = intern(lit("symacrolet"), user_package);
   expander_let_s = intern(lit("expander-let"), user_package);
+  noexpand_s = intern(lit("noexpand"), system_package);
   whole_k = intern(lit("whole"), keyword_package);
   form_k = intern(lit("form"), keyword_package);
   special_s = intern(lit("special"), system_package);
@@ -7736,6 +7744,7 @@ void eval_init(void)
   reg_var(load_hooks_s, nil);
   reg_fun(intern(lit("expand"), user_package), func_n2o(no_ub_warn_expand, 1));
   reg_fun(intern(lit("expand*"), user_package), func_n2o(expand, 1));
+  reg_fun(intern(lit("noexpand"), user_package), func_n1(noexpand));
   reg_fun(intern(lit("expand-hook-combine"), user_package), func_n2(expand_hook_combine));
   reg_fun(intern(lit("expand-with-free-refs"), user_package),
           func_n3o(expand_with_free_refs, 1));
