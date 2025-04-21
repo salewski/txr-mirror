@@ -255,7 +255,10 @@
          tok)
        (@(require (@x @y . @rest)
                   (and (not (fboundp x)) (fboundp y)))
-        ^(,y ,x ,*rest))))
+        (let ((rexp (infix-expand-hook rest env nil)))
+          (if (eq rexp rest)
+            ^(,y ,x ,*rest)
+            ^(,y ,x ,rexp))))))
     (exp)))
 
 (defmacro usr:ifx (. body)

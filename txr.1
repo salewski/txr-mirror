@@ -54367,17 +54367,39 @@ function, but the second element
 .B is
 an object satisfying that function. When a form is thus recognized,
 it is transformed by exchanging the first and second position.
+Furthermore, if there are additional arguments after these two positions, they are
+taken as an independent expression which is passed through the infix expansion
+hook. If it is transformed by the hook, then the transformed expression
+is taken as a single argument added to the two leading arguments
+that have been exchanged. Otherwise, all the original untransformed
+arguments are added.
+
 This is a fallback strategy applied by the
 .code ifx
 macro's expander hook. If an expression isn't recognized as infix
 by the above two rules, it is tried as a phony infix expression.
-Phony infix allows expressions like
-.code "(a cons b)"
-to be transformed to
-.code "(cons a b)"
-in spite of the
+In spite of
 .code cons
-function not being registered as an infix operator.
+not being registered as an infix operator,
+.code "(a cons b)"
+is transformed into
+.codn "(cons a b)" .
+Furthermore, the expression
+.code "(a cons c + d)"
+is transformed into
+.code "(cons a (+ c d))"
+due to the additional rule that the arguments
+.code "(c + d)"
+are recognized as an infix expression, which is
+transformed into the single argument
+.codn "(+ c d)" .
+No such transformation takes place for
+.code "(a list b c d)"
+because
+.code "(b c d)"
+isn't recognized infix; so these elements remain
+as individual arguments, such that the expression transforms into
+.codn "(list a b c d)" .
 
 Only compound expressions are recognized as infix. A sequence
 of atoms like
