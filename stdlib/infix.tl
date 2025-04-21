@@ -219,24 +219,27 @@
       (infix-error oexp "nodestack extra entries ~s" nodestack))
     (first nodestack)))
 
+(defmacro funp (env sym)
+ ^(or (fboundp ,sym) (lexical-fun-p ,env ,sym)))
+
 (defun-match detect-infix
-  (((@x @y . @rest))
+  (((@x @y . @rest) @env)
    (let* ((xu [ifx-uops x])
           (yu [ifx-uops y])
           (yo [ifx-ops y])
           (yb (if-match [. @toks] y
                 (or (and (consp toks)
                          (null (cdr toks)))
-                    (detect-infix toks))))
-          (ya (and (not yu) (not yo) (not (fboundp y))))
-          (xa (and (not xu) (not (fboundp x)))))
+                    (detect-infix toks env))))
+          (ya (and (not yu) (not yo) (not (funp env y))))
+          (xa (and (not xu) (not (funp env x)))))
      (or
        (and xa (or yo yb))
        (and xu ya (neq xu.sym xu.lispsym))
        (if-match (@z . @nil) rest
          (let* ((zu [ifx-uops z])
                 (zo [ifx-ops z])
-                (za (and (not zu) (not zo) (not (fboundp z)))))
+                (za (and (not zu) (not zo) (not (funp env z)))))
            (or
              (and xu yu (or zu za))
              (and xu ya zo))))))))
@@ -245,7 +248,7 @@
   (ignore env)
   (cond
     ((eq type-sym :macro) exp)
-    ((and (meq type-sym :fun nil) (detect-infix exp))
+    ((and (meq type-sym :fun nil) (detect-infix exp env))
      (parse-infix exp))
     ((match-case exp
        ([] exp)
@@ -262,7 +265,7 @@
                       (boundp tok)))
          tok)
        (@(require (@x @y . @rest)
-                  (and (not (fboundp x)) (fboundp y)))
+                  (and (not (funp env x)) (funp env y)))
         (let ((rexp (infix-expand-hook rest env nil)))
           (if (eq rexp rest)
             ^(,y ,x ,*rest)

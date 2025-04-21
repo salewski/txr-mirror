@@ -54216,10 +54216,12 @@ denotes a prefix (unary) operator; the letter
 .code o
 denotes an infix operator and the letter
 .code A
-denotes an argument which is not the name of a function or operator.
+denotes an argument which is not the name of a global function, lexical
+function in the current macro environment, or operator.
 Additionally, the letter
 .code u*
-indicates a prefix operator which is not also the name of a function.
+indicates a prefix operator which is not also the name of a global or
+lexical function.
 The patterns which indicate a form for processing via
 .code parse-infix
 are:
@@ -54237,15 +54239,15 @@ ordinary expression
 .code "(...)"
 with the same content.  If this converted expression in indicated as infix,
 then the parent expression is indicates as infix, otherwise not.
-.coIP (u u u ...)
+.coIP "(u u u ...)"
 Three consecutive leading prefix operators.
-.coIP (u u A ...)
+.coIP "(u u A ...)"
 Two consecutive leading prefix operators followed by an argument.
-.coIP (u A o ...)
+.coIP "(u A o ...)"
 A prefix operator followed by an argument, followed by an infix
 operator.
-.coIP (u* A ...)
-A prefix operator which is not also the name of a function,
+.coIP "(!f A ...)"
+A prefix operator which is not also the name of a global or lexical function,
 followed by an argument.
 .RE
 
@@ -54397,13 +54399,11 @@ into
 .codn "(+ i 1)" .
 
 A form not falling into any of the above rules is recognized as "phony infix"
-if: it consists of at least two elements, the first element is not not an
-object satisfying the
-.code fboundp
-function, but the second element
-.B is
-an object satisfying that function. When a form is thus recognized,
-it is transformed by exchanging the first and second position.
+if: it consists of at least two elements, where the first element is not
+a function, and the second element is a function. Both the lexical and
+global function namespaces are considered.
+When a form is thus recognized,
+it is transformed by exchanging the first and second positions.
 Furthermore, if there are additional arguments after these two positions, they are
 taken as an independent expression which is passed through the infix expansion
 hook. If it is transformed by the hook, then the transformed expression
