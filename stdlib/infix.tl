@@ -220,18 +220,26 @@
     (first nodestack)))
 
 (defun-match detect-infix
-  (((@(@o [ifx-uops]) . @rest))
-   (or (neq o.sym o.lispsym)
-       (find-if [orf ifx-uops ifx-ops] rest)))
-  ((@(require (@nil [. @toks] . @nil)
-              (or (atom toks)
-                  (null (cdr toks))
-                  (detect-infix toks))))
-   t)
-  (((@nil @y . @rest))
-   (or [ifx-uops y] [ifx-ops y]
-       (find-if [orf ifx-uops ifx-ops] rest)))
-  ((@nil)))
+  (((@x @y . @rest))
+   (let* ((xu [ifx-uops x])
+          (yu [ifx-uops y])
+          (yo [ifx-ops y])
+          (yb (if-match [. @toks] y
+                (or (and (consp toks)
+                         (null (cdr toks)))
+                    (detect-infix toks))))
+          (ya (and (not yu) (not yo) (not (fboundp y))))
+          (xa (and (not xu) (not (fboundp x)))))
+     (or
+       (and xa (or yo yb))
+       (and xu ya (neq xu.sym xu.lispsym))
+       (if-match (@z . @nil) rest
+         (let* ((zu [ifx-uops z])
+                (zo [ifx-ops z])
+                (za (and (not zu) (not zo) (not (fboundp z)))))
+           (or
+             (and xu yu (or zu za))
+             (and xu ya zo))))))))
 
 (defun infix-expand-hook (exp env type-sym)
   (ignore env)
