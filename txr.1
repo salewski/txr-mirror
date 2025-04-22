@@ -54218,10 +54218,12 @@ denotes an infix operator and the letter
 .code A
 denotes an argument which is not the name of a global function, lexical
 function in the current macro environment, or operator.
-Additionally, the letter
-.code u*
-indicates a prefix operator which is not also the name of a global or
-lexical function.
+Additionally, the symbols
+.code f
+and
+.codn !f ,
+indicate a prefix operator which, respectively, is and is not,
+the name of a gobal or lexical functionl.
 The patterns which indicate a form for processing via
 .code parse-infix
 are:
@@ -54249,6 +54251,14 @@ operator.
 .coIP "(!f A ...)"
 A prefix operator which is not also the name of a global or lexical function,
 followed by an argument.
+.coIP "(f ** ...)"
+A prefix operator which is also the name of a function
+followed by the power symbol
+.codn ** .
+.coIP "(u f **)"
+A prefix operator, followed by a prefix operator which is also a function,
+followed by the power symbol
+.codn ** .
 .RE
 
 For instance, the form
@@ -54510,6 +54520,22 @@ or can be invoked with one argument:
   exp2 expm1 gamma lgamma log1p logb nearbyint rint significand tgamma
   tofloat toint trunc floor ceil round lognot
 .brev
+
+For each of these operators, not shown in the above table, a corresponding
+function power operator exists, allowing powers of the function to be notated.
+The operator corresponds of any one of the above operators, followed by the
+.code **
+operator symbol, followed by an operand. For instance the function power
+operator
+.code "sin ** x"
+denotes the
+.code sin
+function raised to the power of
+.codn x .
+This three element sequence is effectively a single prefix operator with the
+same precedence as the parent
+.code sin
+on which it is based.
 
 The
 .code =

@@ -35,6 +35,7 @@
   (arity :infix)
   prec
   funp
+  power
 
   (:postinit (self)
     (set [(if (meql self.arity :infix :postfix) ifx-ops ifx-uops) self.sym] self
@@ -164,7 +165,10 @@
     (flet ((add-node (oper)
               (ecaseql oper.arity
                 ((:prefix :postfix)
-                 (push (list oper.lispsym (pop nodestack)) nodestack))
+                 (push (list oper.lispsym (pop nodestack)) nodestack)
+                 (if oper.power
+                    (push ^(expt ,(pop nodestack) ,oper.power)
+                      nodestack)))
                 ((:infix)
                  (let ((y (pop nodestack))
                        (x (pop nodestack)))
@@ -194,6 +198,10 @@
             (add-node o1)
             (set ucheck nil))
            (t
+            (when-match (** @arg . @rrest) rest
+              (set o1 (copy o1)
+                   o1.power arg
+                   rest rrest))
             (push o1 opstack)
             (set ucheck t)))
          (set exp rest))
@@ -236,12 +244,13 @@
      (or
        (and xa (or yo yb))
        (and xu ya (neq xu.sym xu.lispsym))
+       (and xu (eq y '**) (eq xu.sym xu.lispsym))
        (if-match (@z . @nil) rest
          (let* ((zu [ifx-uops z])
                 (zo [ifx-ops z])
                 (za (and (not zu) (not zo) (not (funp env z)))))
            (or
-             (and xu yu (or zu za))
+             (and xu yu (or zu za (eq z '**)))
              (and xu ya zo))))))))
 
 (defun infix-expand-hook (exp env type-sym)
