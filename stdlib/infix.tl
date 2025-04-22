@@ -278,7 +278,13 @@
         (let ((rexp (infix-expand-hook rest env nil)))
           (if (eq rexp rest)
             ^(,y ,x ,*rest)
-            ^(,y ,x ,rexp))))))
+            ^(,y ,x ,rexp))))
+       (@(require (@x . @rest)
+                  (and rest (cdr rest) (funp env x)))
+        (let ((rexp (infix-expand-hook rest env nil)))
+          (if (eq rexp rest)
+            exp
+            ^(,x ,rexp))))))
     (exp)))
 
 (defmacro usr:ifx (. body)
