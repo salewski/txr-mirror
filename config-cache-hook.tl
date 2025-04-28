@@ -18,13 +18,13 @@
   (when [all %files% path-exists-p]
     (let ((dir (path-cat %cachedir% sha)))
       (ensure-dir dir)
-      (copy-files %files% dir))))
+      (copy-files %files% dir t))))
 
 (defun try-restore-new-config (sha)
   (let* ((dir (path-cat %cachedir% sha))
          (files [map (op path-cat dir) %files%]))
     (when [all files path-exists-p]
-      (copy-files files ".")
+      (copy-files files "." t)
       (put-line `restored cached configuration for @sha`))))
 
 (match-case *args*
