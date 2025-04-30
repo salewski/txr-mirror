@@ -243,13 +243,14 @@
           (xa (and (not xu) (not (funp env x)))))
      (or
        (and xa (or yo yb))
-       (and xu ya (neq xu.sym xu.lispsym))
+       (and xu ya (neq xu.sym xu.lispsym) (null rest))
        (and xu (eq y '**) (eq xu.sym xu.lispsym))
        (if-match (@z . @nil) rest
          (let* ((zu [ifx-uops z])
                 (zo [ifx-ops z])
                 (za (and (not zu) (not zo) (not (funp env z)))))
            (or
+             (and xu ya (neq xu.sym xu.lispsym) (not za))
              (and xu yu (or zu za (eq z '**)))
              (and xu ya zo))))))))
 

@@ -54217,13 +54217,19 @@ denotes a prefix (unary) operator; the letter
 denotes an infix operator and the letter
 .code A
 denotes an argument which is not the name of a global function, lexical
-function in the current macro environment, or operator.
-Additionally, the symbols
+function in the current macro environment, or an operator;
+and the letter
 .code f
-and
-.codn !f ,
-indicate a prefix operator which, respectively, is and is not,
-the name of a global or lexical function.
+indicates a prefix operator which is also the name of a
+a global or lexical function.
+In addition, the two-character sequence
+.code !A
+denotes any element which is not an argument as defined for
+.codn A ;
+and the sequence
+.code !f
+denotes a prefix operator which is not also the name of a global
+or lexical function.
 The patterns which indicate a form for processing via
 .code parse-infix
 are:
@@ -54245,8 +54251,10 @@ then the parent expression is indicates as infix, otherwise not.
 Three consecutive leading prefix operators.
 .coIP "(u u A ...)"
 Two consecutive leading prefix operators followed by an argument.
-.coIP "(u A o ...)"
-A prefix operator followed by an argument, followed by an infix
+.coIP "(u A)"
+A prefix operator followed by an argument, and nothing else.
+.coIP "(u A !A ...)"
+A prefix operator followed by an argument, followed by a non-argument.
 operator.
 .coIP "(!f A ...)"
 A prefix operator which is not also the name of a global or lexical function,
