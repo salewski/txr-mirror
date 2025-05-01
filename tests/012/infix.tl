@@ -149,3 +149,50 @@
 
 (msstest
   (map (lop / 4) #(10 20 30)) #(2.5 5.0 7.5))
+
+(defmacro mtest-ifx (:form f . pairs)
+  (unless (evenp (len pairs))
+    (compile-error f "even number of arguments required"))
+  ^(mtest ,*(mappend (aret ^((expand '(ifx ,@1)) ,@2)) (tuples 2 pairs))))
+
+(mtest-pif
+  (a eq b) (eq a b)
+  (a nequal b) (nequal a b)
+  (a = b) (= a b)
+  (a eq b eq c) (eq a (eq b c))
+  (a nequal b nequal c) (nequal a (nequal b c))
+  (a = b = c) (= a (= b c))
+  (a eq b = c = d != e
+     = f = g < h < i < j) (eq a
+                              (= b
+                                 (= c
+                                    (/= d
+                                        (= e
+                                           (= f
+                                              (< g
+                                                 (< h
+                                                    (< i
+                                                       j))))))))))
+(mtest-ifx
+  (a eq b) (eq a b)
+  (a nequal b) (nequal a b)
+  (a = b) (= a b)
+  (a eq b eq c) (and (eq a b) (eq b c))
+  (a nequal b nequal c) (and (nequal a b) (nequal b c))
+  (a = b = c) (= a b c)
+  (a eq b = c = d != e = f = g < h < i < j) (and (eq a b) (= b c d) (/= d e)
+                                                 (= e f g) (< g h i j)))
+
+(mtest-pif
+  (a + b) (+ a b)
+  (a + b + c) (+ (+ a b) c)
+  (a + b + c + d) (+ (+ (+ a b) c) d)
+  (a * b * c + d * e + e * f * g) (+ (+ (* (* a b) c)
+                                        (* d e))
+                                     (* (* e f) g)))
+
+(mtest-ifx
+  (a + b) (+ a b)
+  (a + b + c) (+ a b c)
+  (a + b + c + d) (+ a b c d)
+  (a * b * c + d * e + e * f * g) (+ (* a b c) (* d e) (* e f g)))

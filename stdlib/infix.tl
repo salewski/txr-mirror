@@ -28,6 +28,8 @@
 (defvarl ifx-ops (hash))
 (defvarl ifx-uops (hash))
 
+(defvar *ifx-env*)
+
 (defstruct (ifx-oper prec sym) nil
   sym
   lispsym
@@ -72,23 +74,23 @@
 (new (ifx-oper 13 'not) arity :prefix assoc :right)
 (new (ifx-oper 13 '!) arity :prefix assoc :right lispsym 'not)
 
-(new (ifx-oper 20 '=))
-(new (ifx-oper 20 '!=) lispsym '/=)
-(new (ifx-oper 20 'eq))
-(new (ifx-oper 20 'eql))
-(new (ifx-oper 20 'equal))
-(new (ifx-oper 20 'neq))
-(new (ifx-oper 20 'neql))
-(new (ifx-oper 20 'nequal))
+(new (ifx-oper 20 '=) assoc :right)
+(new (ifx-oper 20 '!=) assoc :right lispsym '/=)
+(new (ifx-oper 20 'eq) assoc :right)
+(new (ifx-oper 20 'eql) assoc :right)
+(new (ifx-oper 20 'equal) assoc :right)
+(new (ifx-oper 20 'neq) assoc :right)
+(new (ifx-oper 20 'neql) assoc :right)
+(new (ifx-oper 20 'nequal) assoc :right)
 
-(new (ifx-oper 25 '<))
-(new (ifx-oper 25 '>))
-(new (ifx-oper 25 '<=))
-(new (ifx-oper 25 '>=))
-(new (ifx-oper 25 'less))
-(new (ifx-oper 25 'greater))
-(new (ifx-oper 25 'lequal))
-(new (ifx-oper 25 'gequal))
+(new (ifx-oper 20 '<) assoc :right)
+(new (ifx-oper 20 '>) assoc :right)
+(new (ifx-oper 20 '<=) assoc :right)
+(new (ifx-oper 20 '>=) assoc :right)
+(new (ifx-oper 20 'less) assoc :right)
+(new (ifx-oper 20 'greater) assoc :right)
+(new (ifx-oper 20 'lequal) assoc :right)
+(new (ifx-oper 20 'gequal) assoc :right)
 
 (new (ifx-oper 26 '|) lispsym 'logior)
 (new (ifx-oper 26 '~) lispsym 'logxor)
@@ -227,6 +229,33 @@
       (infix-error oexp "nodestack extra entries ~s" nodestack))
     (first nodestack)))
 
+(defun-match finish-infix
+  (((@(memq @op '(and or + - * / logand logior logxor))
+     (@op @a0 @a1 . @resta) @b . @restb))
+   (finish-infix ^(,op ,a0 ,a1 ,*resta ,b ,*restb)))
+  (((@(memq @op '(expt and))
+     @a (@op @b0 @b1 . @restb)))
+   (finish-infix ^(,op ,a ,b0 ,b1 ,*restb)))
+  (((@(memq @o0 '#1=(eq eql equal
+                     neq neql nequal . #2=(= /= < > <= >=
+                                           less greater lequal gequal)))
+      @a (@(memq @o1 '#1#) @b . @restb)))
+   (cond
+     ((or (and (atom b) (not (macro-form-p b *ifx-env*)))
+          (if-match (@(meq @nil 'sys:var 'sys:expr) @(atom)) b t))
+      (finish-infix ^(and (,o0 ,a ,b) ,(finish-infix ^(,o1 ,b ,*restb)))))
+     ((with-gensyms (bg)
+        ^(let (,bg)
+          ,(finish-infix ^(and (,o0 ,a (set ,bg ,b))
+                               ,(finish-infix ^(,o1 ,bg ,*restb)))))))))
+  (((and @(sme (@(memq @op '#2#)) nil (@b) a) (@op @b . @restb) . @rest))
+   (finish-infix ^(and (,op ,*(butlast a) ,b ,*restb) ,*rest)))
+  (((and @expr))
+   expr)
+  (((@op . @args))
+   (identity (cons op [mapcar finish-infix args])))
+  ((@else) else))
+
 (defmacro funp (env sym)
  ^(or (fboundp ,sym) (lexical-fun-p ,env ,sym)))
 
@@ -259,7 +288,8 @@
   (cond
     ((eq type-sym :macro) exp)
     ((and (meq type-sym :fun nil) (detect-infix exp env))
-     (parse-infix exp))
+     (let ((*ifx-env* env))
+       (finish-infix (parse-infix exp))))
     ((match-case exp
        ([] exp)
        ([@nil] exp)

@@ -54432,6 +54432,7 @@ In this situation, the remaining arguments may be transformed as described
 below. In this second situation, if no argument transformation takes place,
 then the form is not recognized as "phony infix".
 .RE
+
 In either of the above two cases, additional elements after the function
 symbol (the third and subsequent form elements in case 1, or second and
 subsequent elements in case 2) are taken as an independent expression which is
@@ -54502,6 +54503,7 @@ each other or to an atom, spaces may be elided, as allowed by
 Lisp syntax, exemplified by:
 .codn "(log(a[i][j]++))" .
 
+.ne 28
 .NP* Operator Table
 
 .TS
@@ -54509,28 +54511,28 @@ tab(,);
 l l l l.
 Operators,Class,Precedence,Associativity
 mathfn \f[4]=\f[],prefix,0,right
-\f[4]:= -= += *= /=\f[],infix,1,right,
+\f[4]:= -= += *= /=\f[],infix,1,right
 \f[4]%= &&= ||= |=\f[],,,
 \f[4]~= &= >>= <<=\f[],,,
 \f[4]or ||\f[],infix,2,left
 \f[4]and &&\f[],infix,3,left
 \f[4]not !\f[],prefix,3,right
-\f[4]= eq eql equal\f[],infix,4,left
-\f[4]!= neq neql nequal\f[],,,left
-\f[4]< > <= >=\f[],infix,5,left
+\f[4]= eq eql equal\f[],,,
+\f[4]!= neq neql nequal\f[],,,
+\f[4]< > <= >=\f[],superfix,4,right
 \f[4]less greater\f[],,,
 \f[4]lequal gequal\f[],,,
-\f[4]|\f[],infix,6,left
-\f[4]~\f[],infix,7,left
-\f[4]&\f[],infix,8,left
-\f[4]<< >>\f[],infix,9,left
-\f[4]+ -\f[],infix,10,left
-\f[4]+ -\f[],prefix,11,right
-\f[4]* / %\f[],infix,12,left
-\f[4]**\f[],infix,139,right
-\f[4]++ --\f[],prefix,14,right
-\f[4]++ --\f[],postfix,15,left
-e1\f[4][\f[]e2\f[4]]\f[],postfix,16,left-to-right
+\f[4]|\f[],infix,5,left
+\f[4]~\f[],infix,6,left
+\f[4]&\f[],infix,7,left
+\f[4]<< >>\f[],infix,8,left
+\f[4]+ -\f[],infix,9,left
+\f[4]+ -\f[],prefix,10,right
+\f[4]* / %\f[],infix,11,left
+\f[4]**\f[],infix,12,right
+\f[4]++ --\f[],prefix,13,right
+\f[4]++ --\f[],postfix,14,left
+e1\f[4][\f[]e2\f[4]]\f[],postfix,15,left-to-right
 mathfn\f[4](\f[]...\f[4])\f[],,,
 .TE
 
@@ -54715,6 +54717,134 @@ first transforms to
 .code "[a (i)] [j + 1]"
 and then by the same rule to
 .codn "[[a (i)] (j + 1)]" .
+
+.NP* Compound Relational Expressions
+
+The relational operators at precedence level 4 are
+designated as
+.I superfix .
+These operators are parsed as right-associative infix
+operators, after which the resulting abstract syntax
+undergoes a linearizing transformation which turns
+combinations of adjacent relational operators into
+compound relations.
+
+For instance, the the element sequence
+
+.verb
+  a = b = c = d != e = f = g = i < j
+.brev
+
+first parses into the expression
+
+.verb
+  (= a (= b (= c (= d (/= e (= f (= g (< i j))))))))
+.brev
+
+after which this structure is recognized, and transformed into
+
+.verb
+  (and (= a b c d)
+       (/= d e)
+       (= e f g i)
+       (< i j))
+.brev
+
+which has a completely different, and useful meaning.
+
+Note that in this depiction of the transformation, the terms
+.codn d ,
+.code e
+and
+.code i
+appear twice. In the actual implementation, care is taken not
+to evaluate such repeated terms multiple times.
+
+Parentheses may be used to selectively override parts of this transformation.
+In the following example, all three expressions have different semantics:
+
+.verb
+  a eq b eq c    ->  (and (eq a b) (eq b c))
+  (a eq b) eq c  ->  (eq (eq a b) c)
+  a eq (b eq c)  ->  (eq a (eq b c))
+.brev
+
+The first expression tests whether all three variables
+.codn a ,
+.code b
+and
+.code c
+hold the same object. The second tests whether
+.code c
+holds a truth value corresponding to whether
+.code a
+and
+.code b
+are equal. Similarly, the third expression tests whether
+.code a
+holds a truth value corresponding to whether
+.code b
+and
+.code c
+are equal.
+
+The transformation takes advantage of some of the operators being
+variadic. For instance, since
+.code =
+is variadic,
+.code "a = b = c"
+becomes
+.codn "(= a b c)" .
+However since
+.code eq
+is not variadic,
+.code "a eq b eq c"
+becomes
+.codn "(and (eq a b) (eq b c))" .
+This makes a difference to evaluation semantics because in the expression
+.codn "(= a b c)" ,
+.code c
+is evaluated even if
+.code a
+and
+.code b
+are not equal; all three argument expressions are evaluated before the
+.code =
+function is invoked. If the coalescing were not performed, leaving the
+expressions as
+.codn "(and (= a b) (= b c))" ,
+then
+.code c
+would not be evaluated upon
+.code a
+and
+.code b
+being found unequal. Code which requires the short-circuiting behavior
+must use the expression
+.codn "a = b and b = c" .
+Short-circuiting behavior may be relied on for operators which correspond
+to strictly binary functions, and in all situations in which different
+relational operators are compounded:
+.code "a = b < c"
+relies on calls to two functions;
+.code c
+is not evaluated and
+.code <
+is not invoked if the
+.code =
+comparison fails. The following relational operators correspond to strictly
+binary functions:
+.codn eq ,
+.codn eql ,
+.codn equal ,
+.codn neq ,
+.code neql
+and
+.codn nequal ,
+such that adjacent combinations of them exhibit short-circuit behavior,
+as if they were dissimilar operators.  All others correspond to variadic
+functions, such that when compounds are produced using the same operator,
+short-circuit evaluation doesn't take place among the operands of the compound.
 
 .NP* Precedence Demotion Rule
 
