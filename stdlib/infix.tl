@@ -292,12 +292,7 @@
        (finish-infix (parse-infix exp))))
     ((match-case exp
        ([] exp)
-       ([@nil] exp)
-       ([. @toks]
-        (let ((iexp (infix-expand-hook toks env nil)))
-          (if (eq iexp toks)
-            exp
-            ^[,iexp])))
+       ([. @nil] exp)
        (@(require (@tok)
                   (null type-sym)
                   (or (not (bindable tok))
