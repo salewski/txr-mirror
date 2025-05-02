@@ -115,7 +115,7 @@
           (swap (data[j]) (data[i]))
           (swap (data[j + 1]) (data[i + 1])))
         (m := nn)
-        (while (m >= 2 && j > m)
+        (while (2 <= m < j)
           (j -= m)
           (m >>= 1))
         (j += m))
