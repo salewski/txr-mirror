@@ -305,6 +305,7 @@
                       (boundp tok)))
          tok)
        (@(require (@x @y . @rest)
+                  (consp rest)
                   (and (not (funp env x)) (funp env y)))
         (let ((rexp (infix-expand-hook rest env nil)))
           (if (eq rexp rest)

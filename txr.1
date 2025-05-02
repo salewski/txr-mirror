@@ -54420,7 +54420,7 @@ A form not falling into any of the above rules is recognized as "phony infix"
 if it conforms to one of two situations:
 .RS
 .IP 1.
-It consists of at least two elements, where the first element is not
+It consists of at least three elements, where the first element is not
 a function, and the second element is a function. Both the lexical and
 global function namespaces are considered.
 When a form is thus recognized, it is transformed by exchanging the first and
@@ -54479,6 +54479,12 @@ same manner as for the expression
 .codn "(1 list 2 + 2)" ,
 which is transformed to
 .codn "(list 1 (+ 2 2))" .
+
+The expression
+.code "(1 list)"
+is not recognized as phony infix and not thus not transformed into
+.code "(list 1)"
+because it doesn't have three or more elements.
 
 Only compound expressions are recognized as infix. A sequence
 of atoms like
