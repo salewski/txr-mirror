@@ -9672,16 +9672,6 @@ val chandv(varg funlist)
   return func_f0v(args_get_list(funlist), do_chand);
 }
 
-static val do_juxt(val funcs, varg args)
-{
-  return mapcar(pa_12_1(func_n2(apply), args_get_list(args)), funcs);
-}
-
-val juxtv(varg funlist)
-{
-  return func_f0v(args_get_list(funlist), do_juxt);
-}
-
 static val do_and(val fun1_list, varg args_in)
 {
   cnum argc = args_in->argc;

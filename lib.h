@@ -1286,7 +1286,6 @@ val pa_1234_34(val fun3, val arg1, val arg2);
 val chain(val first_fun, ...);
 val chainv(varg funlist);
 val chandv(varg funlist);
-val juxtv(varg funlist);
 val andf(val first_fun, ...);
 val andv(varg funlist);
 val orv(varg funlist);
