@@ -7138,6 +7138,28 @@ static val juxt(varg funlist)
   return callf(list_f, funlist);
 }
 
+static val do_progf(val dargs, varg inargs)
+{
+  val self = lit("progf");
+  varg funlist = (type_check(self, dargs, DARG), dargs->a.args);
+  cnum inacount = args_count(inargs, self);
+  args_decl(inargs_cp, max(inacount, ARGS_MIN));
+  cnum index = 0;
+  val res = nil;
+
+  while ((args_copy(inargs_cp, inargs), args_more(funlist, index))) {
+    val afun = args_get(funlist, &index);
+    res = generic_funcall(afun, inargs_cp);
+  }
+
+  return res;
+}
+
+static val progf(varg funlist)
+{
+  return func_f0v(dyn_args(funlist, nil, nil), do_progf);
+}
+
 static val do_mapf(val env, varg args)
 {
   cons_bind (fun, funlist, env);
@@ -7823,6 +7845,7 @@ void eval_init(void)
   reg_fun(intern(lit("apf"), user_package), func_n1v(apf));
   reg_fun(intern(lit("ipf"), user_package), func_n1v(ipf));
   reg_fun(intern(lit("callf"), user_package), func_n1v(callf));
+  reg_fun(intern(lit("progf"), user_package), func_n0v(progf));
   reg_fun(intern(lit("mapf"), user_package), func_n1v(mapf));
   reg_fun(intern(lit("tf"), user_package), func_n0v(tf));
 

@@ -29,3 +29,8 @@
   (set [1..2 1..2] 2) :error
   (let ((abc "abc")) (set [1..2 abc] "42") abc) "a42c"
   (let ((abc "abc")) (set [1 abc] #\d) abc) "adc")
+
+(test
+  (let (stk)
+    [[progf (lopip succ (push stk)) (ldo push stk) (lopip pred (push stk))] 1])
+  (0 1 2))

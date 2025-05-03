@@ -63889,6 +63889,21 @@ The following equivalence holds:
 
 .brev
 
+.coNP Function @ progf
+.synb
+.mets (progf <> { function }*)
+.syne
+.desc
+The
+.code progf
+function takes zero or more arguments which are functions.
+It returns a function which passes its arguments to each of these
+functions in turn, in left-to-right order.
+
+The return value is that of the last function, or
+.code nil
+if there are no functions.
+
 .SS* Input and Output (Streams)
 \*(TL supports input and output streams of various kinds, with
 generic operations that work across the stream types.
