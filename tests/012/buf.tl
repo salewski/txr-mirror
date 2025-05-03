@@ -26,3 +26,28 @@
   (mtest
     (buf-decompress (make-buf 1024)) :error
     (buf-decompress (make-buf 1024 255)) :error))
+
+(let ((buf (make-buf 16)))
+  (mtest
+    (prog1 buf (buf-put-buf buf 0 #b'ffff'))
+    #b'ffff0000000000000000000000000000'
+    (prog1 buf (buf-put-buf buf #b'00' 0))
+    #b'00ff0000000000000000000000000000'
+    (prog1 buf (buf-put-buf buf 14 #b'ffff'))
+    #b'00ff000000000000000000000000ffff'
+    (prog1 buf (buf-put-buf buf 0 (make-buf 18 #\xee)))
+    #b'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+    (prog1 buf (buf-put-buf buf 16 (make-buf 8 #\xdd)))
+    #b'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeedddddddddddddddd'
+    (prog1 buf (buf-set-length buf 8)) 
+    #b'eeeeeeeeeeeeeeee'
+    (prog1 buf (buf-put-buf buf 12 (make-buf 4 #\xaa)))
+    #b'eeeeeeeeeeeeeeee00000000aaaaaaaa'
+    (prog1 buf (buf-set-length buf 0)) 
+    #b''
+    (prog1 buf (buf-put-buf buf 0 (make-buf 0)))
+    #b''
+    (prog1 buf (buf-put-buf buf 4 (make-buf 0 #\xcc)))
+    #b'00000000'
+    (prog1 buf (buf-put-buf buf 12 (make-buf 4 #\xcc)))
+    #b'000000000000000000000000cccccccc'))

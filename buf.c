@@ -439,12 +439,20 @@ static void buf_move_bytes(val buf, val pos, mem_t *ptr, cnum size, val self)
   memmove(b->data + p, ptr, size);
 }
 
-val buf_put_buf(val dbuf, val sbuf, val pos)
+val buf_put_buf(val dbuf, val pos, val sbuf)
 {
   val self = lit("buf-put-buf");
   struct buf *sb = buf_handle(sbuf, self);
   buf_move_bytes(dbuf, pos, sb->data, c_num(sb->len, self), self);
   return sbuf;
+}
+
+static val compat_buf_put_buf(val dbuf, val pos, val sbuf)
+{
+  if (is_ptr(pos) && !integerp(pos))
+    return buf_put_buf(dbuf, sbuf, pos);
+  else
+    return buf_put_buf(dbuf, pos, sbuf);
 }
 
 void buf_put_bytes(val buf, val pos, mem_t *ptr, cnum size, val self)
@@ -1378,7 +1386,7 @@ void buf_init(void)
   reg_fun(intern(lit("sub-buf"), user_package), func_n3(sub_buf));
   reg_fun(intern(lit("replace-buf"), user_package), func_n4(replace_buf));
   reg_fun(intern(lit("buf-list"), user_package), func_n1(buf_list));
-  reg_fun(intern(lit("buf-put-buf"), user_package), func_n3(buf_put_buf));
+  reg_fun(intern(lit("buf-put-buf"), user_package), func_n3(compat_buf_put_buf));
 
 #if HAVE_I8
   reg_fun(intern(lit("buf-put-i8"), user_package), func_n3(buf_put_i8));
