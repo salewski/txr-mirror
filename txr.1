@@ -30109,6 +30109,13 @@ The
 performs a bit shifting operation on
 .metn buf ,
 whose result is returned as a buffer object.
+
+Note: the related function
+.code buf-fash
+also provides a bit shift operation for buffers,
+with semantics usefully different from
+.codn buf-ash .
+
 The
 .meta buf
 argument is unaffected. If the return value is
@@ -30206,6 +30213,65 @@ can only be relied up on to reproduce
 .meta b
 if it has no leading null bytes. In that situation, any carry byte produced
 by the left shift will be vacated and removed by the opposite right shift.
+
+.coNP Function @ buf-fash
+.synb
+.mets (buf-fash < buf << bits )
+.syne
+.desc
+The
+.code buf-fash
+performs a bit shifting operation on
+.metn buf ,
+whose result is returned as a buffer object.
+
+Note: the related function
+.code buf-ash
+also provides a bit shift operation for buffers,
+with semantics usefully different from
+.codn buf-ash .
+
+The
+.meta buf
+argument is unaffected. If the return value is
+a buffer identical to
+.metn buf ,
+then
+.meta buf
+itself may be returned, rather than a new object.
+
+The
+.code buf-fash
+operation returns a buffer of the same length as
+.metn buf ,
+but whose content is possibly bit shifted.
+
+The
+.code bits
+argument indicates how many bit positions to shift.
+A positive value shifts left, toward the first byte of the buffer; negative
+shifts right, toward the last byte. Zero indicates the absence of
+a shift operation.
+
+Bits shifted out of
+.meta buf
+are discarded. Bits shifted in are zero. For instance, shifting
+.code #b'cafe'
+left by 4 bits results in
+.codn #b'afe0' ,
+and shifting it right by 4 bits produces
+.codn #b'0caf' .
+
+Shifting
+.meta buf
+by a number of bits greater than or equal
+to the number of bits in the buffer (its length multiplied by 8)
+is permitted and produces a buffer of all zero bytes whose
+length is equal to that of
+.metn buf .
+
+Shifting an empty buffer by any number of bits results in
+an empty buffer.
 
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb

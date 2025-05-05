@@ -141,3 +141,66 @@
   (buf-ash #b'8181' 14) #b'20604000'
   (buf-ash #b'8181' 15) #b'40c08000'
   (buf-ash #b'8181' 16) #b'81810000')
+
+(mtest
+  (buf-fash #b'' 0) #b''
+  (buf-fash #b'' 1) #b''
+  (buf-fash #b'' 7) #b''
+  (buf-fash #b'' 8) #b''
+  (buf-fash #b'' 15) #b''
+  (buf-fash #b'' 16) #b'')
+
+(mtest
+  (buf-fash #b'' -1) #b''
+  (buf-fash #b'' -7) #b''
+  (buf-fash #b'' -8) #b''
+  (buf-fash #b'' -15) #b''
+  (buf-fash #b'' -16) #b'')
+
+(mtest
+  (buf-fash #b'81' 0) #b'81'
+  (buf-fash #b'81' 1) #b'02'
+  (buf-fash #b'81' 2) #b'04'
+  (buf-fash #b'81' 3) #b'08'
+  (buf-fash #b'81' 4) #b'10'
+  (buf-fash #b'81' 5) #b'20'
+  (buf-fash #b'81' 6) #b'40'
+  (buf-fash #b'81' 7) #b'80'
+  (buf-fash #b'81' 8) #b'00'
+  (buf-fash #b'81' 9) #b'00'
+  (buf-fash #b'81' 15) #b'00'
+  (buf-fash #b'81' 1000) #b'00')
+
+(mtest
+  (buf-fash #b'81' -1) #b'40'
+  (buf-fash #b'81' -2) #b'20'
+  (buf-fash #b'81' -3) #b'10'
+  (buf-fash #b'81' -4) #b'08'
+  (buf-fash #b'81' -5) #b'04'
+  (buf-fash #b'81' -6) #b'02'
+  (buf-fash #b'81' -7) #b'01'
+  (buf-fash #b'81' -8) #b'00'
+  (buf-fash #b'81' -9) #b'00'
+  (buf-fash #b'81' -15) #b'00'
+  (buf-fash #b'81' -1000) #b'00')
+
+(mtest
+  (buf-fash #b'8811' 0) #b'8811'
+  (buf-fash #b'8811' 4) #b'8110'
+  (buf-fash #b'8811' 8) #b'1100'
+  (buf-fash #b'8811' 12) #b'1000'
+  (buf-fash #b'8811' 15) #b'8000'
+  (buf-fash #b'8811' 16) #b'0000'
+  (buf-fash #b'8811' 1000) #b'0000')
+
+(mtest
+  (buf-fash #b'8811' -4) #b'0881'
+  (buf-fash #b'8811' -8) #b'0088'
+  (buf-fash #b'8811' -12) #b'0008'
+  (buf-fash #b'8811' -15) #b'0001'
+  (buf-fash #b'8811' -16) #b'0000'
+  (buf-fash #b'8811' -1000) #b'0000')
+
+(mtest
+  (buf-fash #b'deadcafef00d' 4) #b'eadcafef00d0'
+  (buf-fash #b'deadcafef00d' -4) #b'0deadcafef00')

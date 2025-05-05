@@ -1467,6 +1467,68 @@ val buf_ash(val buf, val bits)
   }
 }
 
+val buf_fash(val buf, val bits)
+{
+  val self = lit("buf-ash");
+  cnum b = c_num(bits, self);
+  struct buf *bh = buf_handle(buf, self);
+  ucnum len = c_unum(bh->len, self);
+
+  if (b == 0 || len == 0) {
+    return buf;
+  } else if (b > 0) {
+    ucnum bytes = b / 8;
+
+    if (bytes >= len) {
+      return make_buf(bh->len, zero, bh->len);
+    } else {
+      ucnum r = b % 8;
+      unsigned acc = 0;
+      val nbuf = make_ubuf(len);
+      struct buf *nbh = buf_handle(nbuf, self);
+      ucnum i;
+
+      memset(nbh->data + len - bytes, 0, bytes);
+
+      if (r == 0) {
+        memcpy(nbh->data, bh->data + bytes, len - bytes);
+      } else for (i = len - bytes - 1; i != convert(ucnum, -1); --i) {
+        unsigned by = bh->data[i + bytes] << r;
+        nbh->data[i] = by | acc;
+        acc = by >> 8;
+      }
+
+      return nbuf;
+    }
+  } else {
+    ucnum bytes = (-b) / 8;
+
+    if (bytes >= len) {
+      return make_buf(bh->len, zero, bh->len);
+    } else {
+      ucnum r = (-b) % 8;
+      unsigned acc = 0;
+      val nbuf = make_ubuf(len);
+      struct buf *nbh = buf_handle(nbuf, self);
+      ucnum i;
+
+      memset(nbh->data, 0, bytes);
+
+      if (r == 0) {
+        memcpy(nbh->data + bytes, bh->data, len - bytes);
+      } else for (i = 0; i < len - bytes; i++) {
+        unsigned by = bh->data[i];
+        nbh->data[i + bytes] = (by | acc) >> r;
+        acc = by << 8;
+      }
+
+      return nbuf;
+    }
+  }
+
+  abort();
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1561,6 +1623,7 @@ void buf_init(void)
 #endif
 
   reg_fun(intern(lit("buf-ash"), user_package), func_n2(buf_ash));
+  reg_fun(intern(lit("buf-fash"), user_package), func_n2(buf_fash));
 
   fill_stream_ops(&buf_strm_ops);
 }
