@@ -51,3 +51,93 @@
     #b'00000000'
     (prog1 buf (buf-put-buf buf 12 (make-buf 4 #\xcc)))
     #b'000000000000000000000000cccccccc'))
+
+(mtest
+  (buf-ash #b'' 0) #b''
+  (buf-ash #b'ff' 0) #b'ff'
+  (buf-ash #b'00' 0) #b'00'
+  (buf-ash #b'abab' 0) #b'abab'
+  (buf-ash #b'cdcdcd' 0) #b'cdcdcd'
+  (buf-ash #b'000000' 0) #b'000000')
+
+(mtest
+  (buf-ash #b'' 1) #b''
+  (buf-ash #b'' 8) #b'00'
+  (buf-ash #b'' 9) #b'00'
+  (buf-ash #b'' 16) #b'0000'
+  (buf-ash #b'' 17) #b'0000')
+
+(mtest
+  (buf-ash #b'0000' -1) #b'0000'
+  (buf-ash #b'0000' -8) #b'00'
+  (buf-ash #b'0000' -9) #b'00'
+  (buf-ash #b'0000' -16) #b''
+  (buf-ash #b'0000' -17) #b'')
+
+(mtest
+  (buf-ash #b'0100' -1) #b'80'
+  (buf-ash #b'0100' -8) #b'01'
+  (buf-ash #b'0100' -9) #b''
+  (buf-ash #b'0100' -16) #b''
+  (buf-ash #b'0100' -17) #b'')
+
+(defmacro mtest-ash (:form f . pairs) 
+  (unless (evenp (len pairs))
+    (compile-error f "even number of arguments required"))
+  (let ((xpairs (append-matches (((buf-ash @x @bits) @y) (tuples 2 pairs))
+                  ^((buf-ash ,y ,(- bits)) ,x))))
+    ^(mtest ,*pairs ,*xpairs)))
+
+(mtest-ash
+  (buf-ash #b'01' 1) #b'02'
+  (buf-ash #b'01' 2) #b'04'
+  (buf-ash #b'01' 3) #b'08'
+  (buf-ash #b'01' 4) #b'10'
+  (buf-ash #b'01' 5) #b'20'
+  (buf-ash #b'01' 6) #b'40'
+  (buf-ash #b'01' 7) #b'80'
+  (buf-ash #b'01' 8) #b'0100'
+  (buf-ash #b'01' 9) #b'0200'
+  (buf-ash #b'01' 10) #b'0400'
+  (buf-ash #b'01' 11) #b'0800'
+  (buf-ash #b'01' 12) #b'1000'
+  (buf-ash #b'01' 13) #b'2000'
+  (buf-ash #b'01' 14) #b'4000'
+  (buf-ash #b'01' 15) #b'8000'
+  (buf-ash #b'01' 16) #b'010000')
+
+(mtest-ash
+  (buf-ash #b'81' 1) #b'0102'
+  (buf-ash #b'81' 2) #b'0204'
+  (buf-ash #b'81' 3) #b'0408'
+  (buf-ash #b'81' 4) #b'0810'
+  (buf-ash #b'81' 5) #b'1020'
+  (buf-ash #b'81' 6) #b'2040'
+  (buf-ash #b'81' 7) #b'4080'
+  (buf-ash #b'81' 8) #b'8100'
+  (buf-ash #b'81' 9) #b'010200'
+  (buf-ash #b'81' 10) #b'020400'
+  (buf-ash #b'81' 11) #b'040800'
+  (buf-ash #b'81' 12) #b'081000'
+  (buf-ash #b'81' 13) #b'102000'
+  (buf-ash #b'81' 14) #b'204000'
+  (buf-ash #b'81' 15) #b'408000'
+  (buf-ash #b'81' 16) #b'810000')
+
+(mtest-ash
+  (buf-ash #b'8181' 1) #b'010302'
+  (buf-ash #b'8181' 2) #b'020604'
+  (buf-ash #b'8181' 3) #b'040c08'
+  (buf-ash #b'8181' 4) #b'081810'
+  (buf-ash #b'8181' 5) #b'103020'
+  (buf-ash #b'8181' 6) #b'206040'
+  (buf-ash #b'8181' 7) #b'40c080'
+  (buf-ash #b'8181' 8) #b'818100'
+  (buf-ash #b'8181' 9) #b'01030200'
+  (buf-ash #b'8181' 10) #b'02060400'
+  (buf-ash #b'8181' 11) #b'040c0800'
+  (buf-ash #b'8181' 12) #b'08181000'
+  (buf-ash #b'8181' 13) #b'10302000'
+  (buf-ash #b'8181' 14) #b'20604000'
+  (buf-ash #b'8181' 15) #b'40c08000'
+  (buf-ash #b'8181' 16) #b'81810000')

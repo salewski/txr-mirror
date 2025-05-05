@@ -79,6 +79,11 @@ static cnum buf_check_index(struct buf *b, val index, val self)
   return ix;
 }
 
+static void err_oflow(val self)
+{
+  uw_throwf(error_s, lit("~a: array size overflow"), self, nao);
+}
+
 val make_buf(val len, val init_val, val alloc_size)
 {
   val self = lit("make-buf");
@@ -137,6 +142,15 @@ val make_duplicate_buf(val len, mem_t *data)
 
 val make_owned_buf(val len, mem_t *data)
 {
+  val buf = make_borrowed_buf(len, data);
+  buf->b.size = len;
+  return buf;
+}
+
+static val make_ubuf(ucnum clen)
+{
+  mem_t *data = chk_malloc(clen);
+  val len = unum(clen);
   val buf = make_borrowed_buf(len, data);
   buf->b.size = len;
   return buf;
@@ -1325,7 +1339,7 @@ static val buf_compress(val buf, val level_opt)
 
   if (convert(uLong, size) != size) {
     free(zdata);
-    uw_throwf(error_s, lit("~a: array size overflow"), self, nao);
+    err_oflow(self);
   }
 
   if (compress2(zdata, &zsize, b->data, size, lev) != Z_OK) {
@@ -1373,6 +1387,85 @@ static val buf_decompress(val buf)
 }
 
 #endif
+
+val buf_ash(val buf, val bits)
+{
+  val self = lit("buf-ash");
+  cnum b = c_num(bits, self);
+  struct buf *bh = buf_handle(buf, self);
+  ucnum len = c_unum(bh->len, self);
+
+  if (b == 0) {
+    return buf;
+  } else if (b > 0) {
+    ucnum r = b % 8;
+    ucnum bytes = b / 8;
+    ucnum nlen = len + bytes;
+
+    if (nlen < len || nlen >= convert(ucnum, -2))
+      err_oflow(self);
+
+    if (r == 0 || nlen == 0) {
+      val nbuf = copy_buf(buf);
+      buf_set_length(nbuf, unum(nlen), 0);
+      return nbuf;
+    } else {
+      unsigned acc = 0, b0 = len ? bh->data[0] : 0;
+      unsigned c = ((b0 << r) & 0xff00) ? 1 : 0;
+      ucnum cnlen = c + nlen;
+      val nbuf = make_ubuf(cnlen);
+      struct buf *nbh = buf_handle(nbuf, self);
+      ucnum i;
+
+      memset(nbh->data + c + len, 0, bytes);
+
+      for (i = len - 1; i != convert(ucnum, -1); --i) {
+        unsigned by = bh->data[i] << r;
+        nbh->data[i + c] = by | acc;
+        acc = by >> 8;
+      }
+
+      if (c)
+        nbh->data[0] = acc;
+
+      return nbuf;
+    }
+  } else {
+    ucnum r = (-b) % 8;
+    ucnum bytes = (-b) / 8;
+    ucnum nlen = len >= bytes ? len - bytes : 0;
+    unsigned b0 = len ? bh->data[0] : 0;
+    unsigned v = b0 && !(b0 >> r);
+
+    if (r == 0 || nlen == 0) {
+      if (v && nlen) {
+        val nbuf = make_ubuf(nlen - 1);
+        struct buf *nbh = buf_handle(nbuf, self);
+        memcpy(nbh->data, bh->data + 1, nlen - 1);
+        return nbuf;
+      } else {
+        val nbuf = make_ubuf(nlen);
+        struct buf *nbh = buf_handle(nbuf, self);
+        memcpy(nbh->data, bh->data, nlen);
+        return nbuf;
+      }
+    } else {
+      unsigned acc = v ? b0 << 8 : 0;
+      ucnum cnlen = nlen - v;
+      val nbuf = make_ubuf(cnlen);
+      struct buf *nbh = buf_handle(nbuf, self);
+      ucnum i;
+
+      for (i = 0; i < len; i++) {
+        unsigned by = bh->data[i + v];
+        nbh->data[i] = (by | acc) >> r;
+        acc = by << 8;
+      }
+
+      return nbuf;
+    }
+  }
+}
 
 void buf_init(void)
 {
@@ -1466,6 +1559,8 @@ void buf_init(void)
   reg_fun(intern(lit("buf-compress"), user_package), func_n2o(buf_compress, 1));
   reg_fun(intern(lit("buf-decompress"), user_package), func_n1(buf_decompress));
 #endif
+
+  reg_fun(intern(lit("buf-ash"), user_package), func_n2(buf_ash));
 
   fill_stream_ops(&buf_strm_ops);
 }

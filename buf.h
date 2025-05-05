@@ -124,4 +124,6 @@ val get_buf_from_stream(val stream);
 
 void buf_swap32(val buf);
 
+val buf_ash(val buf, val bits);
+
 void buf_init(void);

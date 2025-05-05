@@ -30099,6 +30099,114 @@ is of integer type and, in the case of
 .codn buf-uint ,
 nonnegative.
 
+.coNP Function @ buf-ash
+.synb
+.mets (buf-ash < buf << bits )
+.syne
+.desc
+The
+.code buf-ash
+performs a bit shifting operation on
+.metn buf ,
+whose result is returned as a buffer object.
+The
+.meta buf
+argument is unaffected. If the return value is
+a buffer identical to
+.metn buf ,
+then
+.meta buf
+itself may be returned.
+
+The
+.code bits
+argument indicates how many bit positions to shift.
+A positive value shifts left, toward the first byte of the buffer; negative
+shifts right, toward the last byte.
+
+A left shift operation of 8 bits or greater adds null bytes on to the right
+side of the buffer value, in addition to shifting the bits. For instance,
+a left shift by 17 bits may be regarded as a left shift by 1 bit, followed
+by appending two null bytes. Even if the
+.meta buf
+argument is an empty buffer, shifts by at 8 bits or more add null bytes.
+
+A left shift operation adds a new byte on the left side if carry occurs into
+that byte position. Carry means that at least one bit whose value is 1 is
+produced. For instance, if the buffer
+.code #b'41'
+is shifted left by 1 bit, there is no carry; the resulting left-shifted
+buffer is
+.codn #b'82' .
+However if
+.code #b'81'
+is shifted left by one bit, there is carry. The result is
+.codn #b'0102' .
+The left operation does not trim null bytes from the left, however.
+When
+.code #b'0000'
+is shifted left between 1 and 7 bits, the result is
+.codn #b'0000' .
+Furthermore, if it is shifted left 8 to 15 bits, the result is
+.codn #b'000000' .
+Since the leftmost byte is zero, there is never carry, but bytes
+are added on the right for shifts wider than a byte.
+
+The right shift operation is the reverse of a left shift.
+A right shift of 8 bits or more deletes one or more rightmost bytes.
+Moreover, a right shift may
+.I vacate
+the leftmost byte, which refers to non-zero leftmost byte in the input
+value turning into a zero byte. If the shift operation vacates the
+leftmost byte, then that byte is deleted.
+Thus a right shift of
+.code #b'0100ffff'
+by 16 bits results in
+.codn #b'0100' :
+two bytes are removed from the right side. A right shift of
+.code #b'0000ffff'
+by 16 bits results in
+.codn #'b'0000' ,
+still a two-byte value because the leftmost byte of the input
+is already zero and therefore isn't vacated.
+A right shift of
+.code #b'11ff'
+by one bit results in
+.codn #b'087f' .
+No bytes are removed from the right, because the shift is
+narrower than one byte, and no byte is vacated on the
+left. A right shift of
+.codn #b'03cc' .
+by two bits results in
+.codn #b'f3' ,
+because the leftmost byte is vacated.
+
+Note: The rules with regard to the vacated leftmost byte or carry byte mean that
+shifting a buffer by one bit
+.I n
+times, in either direction, does not necessarily produce a buffer identical to
+once by
+.I n
+bits in the same direction. For instance, shifting
+.code #b'00'
+left by 1 bit produces
+.codn #b'00' :
+a fixed point is reached. Whereas left-shifting that same buffer by 32 bits
+produces
+.codn #b'0000000000' .
+Moreover, given a buffer
+.meta b
+and nonnegative
+.metn n ,
+the operation
+.mono
+.meti (buf-ash (buf-ash < b << n ) (- << n ))
+.onom
+can only be relied up on to reproduce
+.meta b
+if it has no leading null bytes. In that situation, any carry byte produced
+by the left shift will be vacated and removed by the opposite right shift.
+
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb
 .mets (buf-compress < buf <> [ level ])
