@@ -132,5 +132,6 @@ val buf_xor(val bufa, val bufb);
 val buf_not(val buf);
 val buf_trunc(val buf, val bits);
 val buf_bitset(val buf);
+val buf_bit(val buf, val bit);
 
 void buf_init(void);

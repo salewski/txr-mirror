@@ -316,3 +316,9 @@
   (buf-bitset #b'ff00') (8 9 10 11 12 13 14 15)
   (buf-bitset #b'03ff') (0 1 2 3 4 5 6 7 8 9)
   (buf-bitset (buf-ash #b'03ff' 100)) (100 101 102 103 104 105 106 107 108 109))
+
+(mtest
+  (buf-bit #b'' -1) nil
+  (buf-bit #b'ffff' -1) nil
+  (mapcar (op buf-bit #b'fad5') 0..16)
+  (t nil t nil t nil t t nil t nil t t t t t))

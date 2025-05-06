@@ -30424,6 +30424,32 @@ of the buffer.
   (buf-bitset #b'03fe') -> (1 2 3 4 5 6 7 8 9)
 .brev
 
+.coNP Function @ buf-bit
+.synb
+.mets (buf-bit < buf << bit )
+.syne
+.desc
+The
+.code buf-bit
+function tests the bit position specified by
+.meta bit
+of the buffer
+.metn buf .
+If the value of the bit is 1, then the function returns
+.codn t ,
+otherwise
+.codn nil .
+
+Bit position zero is the least significant bit of the rightmost
+byte of the buffer.
+
+If
+.meta bit
+refers to a position which lies outside of the buffer,
+due to being negative, or excessively positive,
+the value returned is
+.codn nil .
+
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb
 .mets (buf-compress < buf <> [ level ])

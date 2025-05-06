@@ -1708,6 +1708,26 @@ val buf_bitset(val buf)
   return out;
 }
 
+val buf_bit(val buf, val bit)
+{
+  val self = lit("buf-bit");
+  struct buf *bh = buf_handle(buf, self);
+  ucnum l = c_unum(bh->len, self);
+  cnum b = c_num(bit, self);
+
+  if (b < 0) {
+    return nil;
+  } else {
+    ucnum byte = b / 8;
+    ucnum r = b % 8;
+
+    if (byte >= l)
+      return nil;
+
+    return tnil(bh->data[l - byte - 1] & (1U << r));
+  }
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1809,6 +1829,7 @@ void buf_init(void)
   reg_fun(intern(lit("buf-not"), user_package), func_n1(buf_not));
   reg_fun(intern(lit("buf-trunc"), user_package), func_n2(buf_trunc));
   reg_fun(intern(lit("buf-bitset"), user_package), func_n1(buf_bitset));
+  reg_fun(intern(lit("buf-bit"), user_package), func_n2(buf_bit));
 
   fill_stream_ops(&buf_strm_ops);
 }
