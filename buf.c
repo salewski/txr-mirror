@@ -1625,6 +1625,56 @@ val buf_xor(val bufa, val bufb)
   }
 }
 
+val buf_not(val buf)
+{
+  val self = lit("buf-not");
+  struct buf *b = buf_handle(buf, self);
+  ucnum l = c_unum(b->len, self);
+
+  if (l == 0) {
+    return buf;
+  } else if (l == convert(ucnum, -1)) {
+    uw_throwf(error_s, lit("~a: array size overflow"), self, nao);
+  } else {
+    val obuf = make_ubuf(l);
+    struct buf *ob = buf_handle(obuf, self);
+    ucnum i;
+
+    for (i = 0; i < l; i++)
+      ob->data[i] = b->data[i] ^ 0xff;
+
+    return obuf;
+  }
+}
+
+val buf_trunc(val buf, val bits)
+{
+  val self = lit("buf-not");
+  cnum b = c_num(bits, self);
+  struct buf *bh = buf_handle(buf, self);
+  ucnum l = c_unum(bh->len, self);
+
+  if (b <= 0) {
+    return make_buf(zero, nil, zero);
+  } else {
+    ucnum bytes = (b + 7) / 8;
+    val obuf = make_ubuf(bytes);
+    struct buf *ob = buf_handle(obuf, self);
+
+    if (bytes > l) {
+      memcpy(ob->data + bytes - l, bh->data, l);
+      memset(ob->data, 0, bytes - l);
+    } else {
+      memcpy(ob->data, bh->data + l - bytes, bytes);
+    }
+
+    if (b % 8 != 0)
+      ob->data[0] &= (0xffu >> (8 - b % 8));
+
+    return obuf;
+  }
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1723,6 +1773,8 @@ void buf_init(void)
   reg_fun(intern(lit("buf-and"), user_package), func_n2(buf_and));
   reg_fun(intern(lit("buf-or"), user_package), func_n2(buf_or));
   reg_fun(intern(lit("buf-xor"), user_package), func_n2(buf_xor));
+  reg_fun(intern(lit("buf-not"), user_package), func_n1(buf_not));
+  reg_fun(intern(lit("buf-trunc"), user_package), func_n2(buf_trunc));
 
   fill_stream_ops(&buf_strm_ops);
 }

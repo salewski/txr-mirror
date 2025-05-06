@@ -129,5 +129,7 @@ val buf_fash(val buf, val bits);
 val buf_and(val bufa, val bufb);
 val buf_or(val bufa, val bufb);
 val buf_xor(val bufa, val bufb);
+val buf_not(val buf);
+val buf_trunc(val buf, val bits);
 
 void buf_init(void);

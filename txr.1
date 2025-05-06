@@ -30316,6 +30316,91 @@ and
 .code buf-xor
 calculates the bitwise Boolean exclusive "or".
 
+.coNP Function @ buf-not
+.synb
+.mets (buf-not << buf )
+.syne
+.desc
+The
+.code buf-not
+function returns the bitwise complement of
+.codn buf .
+
+If
+.meta buf
+is empty, then an empty buffer is returned which may be
+.meta buf
+itself.
+
+Otherwise, a new buffer is returned of the same length as
+.meta buf
+whose bytes are the bitwise complements of corresponding bytes in
+.metn buf .
+
+Complement means that wherever
+.meta buf
+has a bit whose value is 1, the corresponding bit in the same position
+of the returned buffer has a zero, and vice versa.
+
+.TP* Examples:
+
+.verb
+  (buf-not #b'') -> #b''
+  (buf-not #b'fe') -> #b'01
+  (buf-not #b'aa55') -> #b'55aa'
+  (buf-not #b'00008000') -> #b'ffff7fff'
+.brev
+
+.coNP Function @ buf-trunc
+.synb
+.mets (buf-trunc < buf << bits )
+.syne
+.desc
+The
+.code buf-trunc
+function calculates a buffer by either truncating or extending
+.meta buf
+to the specified number of bits.
+
+If
+.meta bits
+is zero or less, then an empty buffer is returned; if
+.meta buf
+is also empty then the returned buffer may be
+.meta buf
+itself.
+
+Truncation or extension takes place the left side of the
+buffer value. If both the input and output buffer are non-empty
+(have at least one byte), then their rightmost bytes correspond.
+
+Because buffers are composed of a whole number of bytes, the
+.code buf-trunc
+cannot produce a buffer which is exactly
+.meta bits
+wide when
+.meta bits
+is not divisible by 8.  In this situation,
+.meta bits
+is rounded up to a value divisible by 8, which is used to determine the
+adjusted length of the returned buffer.  The leftmost byte of the returned
+buffer is masked so that any bits which lie outside of the truncation are zero.
+
+.TP* Examples:
+
+.verb
+  (buf-trunc #b'' 0) -> #b''
+  (buf-trunc #b'' 16) -> #b'0000'
+  (buf-trunc #b'' 17) -> #b'000000'
+  (buf-trunc #b'ffff' 17) -> #b'00ffff'
+  (buf-trunc #b'ffff' 14) -> #b'3fff'
+  (buf-trunc #b'ffff' 12) -> #b'0fff'
+  (buf-trunc #b'ff' 8) -> #b'ff'
+  (buf-trunc #b'ff' 7) -> #b'7f'
+  (buf-trunc #b'ff' 2) -> #b'03'
+  (buf-trunc #b'ff' 1) -> #b'01'
+  (buf-trunc #b'ff' 0) -> #b''
+.brev
 
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb

@@ -273,3 +273,30 @@
   (buf-xor #b'aa' #b'ffff') #b'ff55'
   (buf-xor #b'ff' #b'ffaa') #b'ff55'
   (buf-xor #b'ff00ff0f' #b'1baddeadbeef') #b'1bad21ad41e0')
+
+(mtest
+  (buf-not #b'') #b''
+  (buf-not #b'00') #b'ff'
+  (buf-not #b'aa') #b'55'
+  (buf-not #b'aa55') #b'55aa'
+  (buf-not #b'ff00ff00ff00') #b'00ff00ff00ff')
+
+(mtest
+  (buf-trunc #b'' -1) #b''
+  (buf-trunc #b'' -0) #b''
+  (buf-trunc #b'' -1) #b''
+  (buf-trunc #b'' -1000) #b''
+  (buf-trunc #b'ff' 8) #b'ff'
+  (buf-trunc #b'ff' 7) #b'7f'
+  (buf-trunc #b'ff' 6) #b'3f'
+  (buf-trunc #b'ff' 5) #b'1f'
+  (buf-trunc #b'ff' 4) #b'0f'
+  (buf-trunc #b'ff' 3) #b'07'
+  (buf-trunc #b'ff' 2) #b'03'
+  (buf-trunc #b'ff' 1) #b'01'
+  (buf-trunc #b'ff' 0) #b''
+  (buf-trunc #b'ff' 9) #b'00ff'
+  (buf-trunc #b'ff' 16) #b'00ff'
+  (buf-trunc #b'ff' 17) #b'0000ff'
+  (buf-trunc #b'aabbccdd' 24) #b'bbccdd'
+  (buf-trunc #b'aabbccdd' 20) #b'0bccdd')
