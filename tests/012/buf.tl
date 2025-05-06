@@ -322,3 +322,25 @@
   (buf-bit #b'ffff' -1) nil
   (mapcar (op buf-bit #b'fad5') 0..16)
   (t nil t nil t nil t t nil t nil t t t t t))
+
+(mtest
+  (buf-zero-p #b'') t
+  (buf-zero-p #b'00') t
+  (buf-zero-p #b'01') nil
+  (buf-zero-p #b'80') nil
+  (buf-zero-p #b'000000') t
+  (buf-zero-p #b'000001') nil
+  (buf-zero-p #b'00000000') t
+  (buf-zero-p #b'00000001') nil
+  (buf-zero-p #b'0000000000') t
+  (buf-zero-p #b'0000000001') nil
+  (buf-zero-p #b'000000000000') t
+  (buf-zero-p #b'000000000001') nil
+  (buf-zero-p #b'00000000000000') t
+  (buf-zero-p #b'00000000000001') nil
+  (buf-zero-p #b'0000000000000000') t
+  (buf-zero-p #b'0000000000000001') nil
+  (buf-zero-p #b'000000000000000000') t
+  (buf-zero-p #b'00000000000000000001') nil
+  (buf-zero-p #b'00000000000000000000') t
+  (buf-zero-p #b'000000000000000001') nil)

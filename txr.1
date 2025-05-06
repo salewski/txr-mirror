@@ -30450,6 +30450,22 @@ due to being negative, or excessively positive,
 the value returned is
 .codn nil .
 
+.coNP Function @ buf-zero-p
+.synb
+.mets (buf-zero-p << buf )
+.syne
+.desc
+The
+.code buf-zero-p
+function returns
+.code t
+if
+.meta buf
+does not contain any bytes that are nonzero, otherwise
+.codn nil .
+
+An empty buffer satisfies this condition.
+
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb
 .mets (buf-compress < buf <> [ level ])

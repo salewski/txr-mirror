@@ -133,5 +133,6 @@ val buf_not(val buf);
 val buf_trunc(val buf, val bits);
 val buf_bitset(val buf);
 val buf_bit(val buf, val bit);
+val buf_zero_p(val buf);
 
 void buf_init(void);

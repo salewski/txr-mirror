@@ -1728,6 +1728,25 @@ val buf_bit(val buf, val bit)
   }
 }
 
+val buf_zero_p(val buf)
+{
+  val self = lit("buf-zero-p");
+  struct buf *b = buf_handle(buf, self);
+  ucnum l = c_unum(b->len, self), i;
+  ucnum *ucdata = coerce(ucnum *, b->data);
+
+  for (i = 0; i < l / sizeof (ucnum); i++) {
+    if (ucdata[i])
+      return nil;
+  }
+
+  for (i = l / sizeof (ucnum) * sizeof (ucnum); i < l; i++)
+    if (b->data[i])
+      return nil;
+
+  return t;
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1830,6 +1849,7 @@ void buf_init(void)
   reg_fun(intern(lit("buf-trunc"), user_package), func_n2(buf_trunc));
   reg_fun(intern(lit("buf-bitset"), user_package), func_n1(buf_bitset));
   reg_fun(intern(lit("buf-bit"), user_package), func_n2(buf_bit));
+  reg_fun(intern(lit("buf-zero-p"), user_package), func_n1(buf_zero_p));
 
   fill_stream_ops(&buf_strm_ops);
 }
