@@ -1529,6 +1529,102 @@ val buf_fash(val buf, val bits)
   abort();
 }
 
+val buf_and(val bufa, val bufb)
+{
+  val self = lit("buf-and");
+  struct buf *ab = buf_handle(bufa, self);
+  struct buf *bb = buf_handle(bufb, self);
+  ucnum la = c_unum(ab->len, self);
+  ucnum lb = c_unum(bb->len, self);
+
+  if (la == 0) {
+    return make_buf(bb->len, zero, bb->len);
+  } else if (lb == 0) {
+    return make_buf(ab->len, zero, ab->len);
+  } else if (la < lb) {
+    return buf_and(bufb, bufa);
+  } else if (la == convert(ucnum, -1)) {
+    err_oflow(self);
+    abort();
+  } else {
+    val obuf = make_ubuf(la);
+    ucnum delta = la - lb;
+    ucnum i;
+    struct buf *ob = buf_handle(obuf, self);
+
+    memset(ob->data, 0, delta);
+
+    for (i = 0; i < lb; i++)
+      ob->data[i + delta] = ab->data[i + delta] & bb->data[i];
+
+    return obuf;
+  }
+}
+
+val buf_or(val bufa, val bufb)
+{
+  val self = lit("buf-or");
+  struct buf *ab = buf_handle(bufa, self);
+  struct buf *bb = buf_handle(bufb, self);
+  ucnum la = c_unum(ab->len, self);
+  ucnum lb = c_unum(bb->len, self);
+
+  if (la == 0) {
+    return bufb;
+  } else if (lb == 0) {
+    return bufa;
+  } else if (la < lb) {
+    return buf_or(bufb, bufa);
+  } else if (la == convert(ucnum, -1)) {
+    err_oflow(self);
+    abort();
+  } else {
+    val obuf = make_ubuf(la);
+    ucnum delta = la - lb;
+    ucnum i;
+    struct buf *ob = buf_handle(obuf, self);
+
+    memcpy(ob->data, ab->data, delta);
+
+    for (i = 0; i < lb; i++)
+      ob->data[i + delta] = ab->data[i + delta] | bb->data[i];
+
+    return obuf;
+  }
+}
+
+val buf_xor(val bufa, val bufb)
+{
+  val self = lit("buf-xor");
+  struct buf *ab = buf_handle(bufa, self);
+  struct buf *bb = buf_handle(bufb, self);
+  ucnum la = c_unum(ab->len, self);
+  ucnum lb = c_unum(bb->len, self);
+
+  if (la == 0) {
+    return bufb;
+  } else if (lb == 0) {
+    return bufa;
+  } else if (la < lb) {
+    return buf_xor(bufb, bufa);
+  } else if (la == convert(ucnum, -1)) {
+    err_oflow(self);
+    abort();
+  } else {
+    val obuf = make_ubuf(la);
+    ucnum delta = la - lb;
+    ucnum i;
+    struct buf *ob = buf_handle(obuf, self);
+
+    memcpy(ob->data, ab->data, delta);
+
+    for (i = 0; i < lb; i++)
+      ob->data[i + delta] = ab->data[i + delta] ^ bb->data[i];
+
+    return obuf;
+  }
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1624,6 +1720,9 @@ void buf_init(void)
 
   reg_fun(intern(lit("buf-ash"), user_package), func_n2(buf_ash));
   reg_fun(intern(lit("buf-fash"), user_package), func_n2(buf_fash));
+  reg_fun(intern(lit("buf-and"), user_package), func_n2(buf_and));
+  reg_fun(intern(lit("buf-or"), user_package), func_n2(buf_or));
+  reg_fun(intern(lit("buf-xor"), user_package), func_n2(buf_xor));
 
   fill_stream_ops(&buf_strm_ops);
 }

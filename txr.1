@@ -30273,6 +30273,50 @@ length is equal to that of
 Shifting an empty buffer by any number of bits results in
 an empty buffer.
 
+.coNP Functions @, buf-and @ buf-or and @ buf-xor
+.synb
+.mets (buf-and < buf1 << buf2 )
+.mets (buf-or < buf1 << buf2 )
+.mets (buf-xor < buf1 << buf2 )
+.syne
+.desc
+The functions
+.codn buf-and ,
+.code buf-or
+or
+.code buf-xor
+perform common bitwise Boolean operations on a pair of buffers,
+returning the result as a buffer.
+
+If the input operands
+.meta buf1
+and
+.meta buf2
+are of unequal lengths, the returned buffer exhibits the longer
+of the two lengths.
+
+The operands are considered to be aligned together so that their rightmost
+bytes correspond. For the purposes of each of these tree operations, the
+shorter operand is considered to be padded on the left with null bytes,
+which correspond with the leftmost bytes of the longer operand.
+
+If the returned buffer is the same as either
+.meta buf1
+or
+.meta buf2
+then that input buffer itself may be returned.
+
+The
+code buf-and
+function calculates the bitwise Boolean "and" operation between
+corresponding bytes of the two operands;
+.code buf-or
+calculates the bitwise Boolean "or" operation;
+and
+.code buf-xor
+calculates the bitwise Boolean exclusive "or".
+
+
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb
 .mets (buf-compress < buf <> [ level ])
