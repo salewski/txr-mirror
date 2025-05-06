@@ -300,3 +300,19 @@
   (buf-trunc #b'ff' 17) #b'0000ff'
   (buf-trunc #b'aabbccdd' 24) #b'bbccdd'
   (buf-trunc #b'aabbccdd' 20) #b'0bccdd')
+
+(mtest
+  (buf-bitset #b'') ()
+  (buf-bitset #b'00') ()
+  (buf-bitset #b'01') (0)
+  (buf-bitset #b'02') (1)
+  (buf-bitset #b'04') (2)
+  (buf-bitset #b'08') (3)
+  (buf-bitset #b'10') (4)
+  (buf-bitset #b'20') (5)
+  (buf-bitset #b'40') (6)
+  (buf-bitset #b'80') (7)
+  (buf-bitset #b'ff') (0 1 2 3 4 5 6 7)
+  (buf-bitset #b'ff00') (8 9 10 11 12 13 14 15)
+  (buf-bitset #b'03ff') (0 1 2 3 4 5 6 7 8 9)
+  (buf-bitset (buf-ash #b'03ff' 100)) (100 101 102 103 104 105 106 107 108 109))

@@ -1675,6 +1675,39 @@ val buf_trunc(val buf, val bits)
   }
 }
 
+val buf_bitset(val buf)
+{
+  val self = lit("buf-bitset");
+  struct buf *b = buf_handle(buf, self);
+  ucnum l = c_unum(b->len, self), i, j;
+  list_collect_decl (out, ptail);
+
+  for (i = l - 1, j = 0; i != convert(ucnum, -1); --i, j++) {
+    unsigned byte = b->data[i];
+    if (byte) {
+      val bitpos = mul(unum(j), num_fast(8));
+      if (byte & 1)
+        ptail = list_collect(ptail, bitpos);
+      if (byte & 2)
+        ptail = list_collect(ptail, succ(bitpos));
+      if (byte & 4)
+        ptail = list_collect(ptail, ssucc(bitpos));
+      if (byte & 8)
+        ptail = list_collect(ptail, sssucc(bitpos));
+      if (byte & 16)
+        ptail = list_collect(ptail, plus(bitpos, num_fast(4)));
+      if (byte & 32)
+        ptail = list_collect(ptail, plus(bitpos, num_fast(5)));
+      if (byte & 64)
+        ptail = list_collect(ptail, plus(bitpos, num_fast(6)));
+      if (byte & 128)
+        ptail = list_collect(ptail, plus(bitpos, num_fast(7)));
+    }
+  }
+
+  return out;
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1775,6 +1808,7 @@ void buf_init(void)
   reg_fun(intern(lit("buf-xor"), user_package), func_n2(buf_xor));
   reg_fun(intern(lit("buf-not"), user_package), func_n1(buf_not));
   reg_fun(intern(lit("buf-trunc"), user_package), func_n2(buf_trunc));
+  reg_fun(intern(lit("buf-bitset"), user_package), func_n1(buf_bitset));
 
   fill_stream_ops(&buf_strm_ops);
 }

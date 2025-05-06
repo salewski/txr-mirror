@@ -30402,6 +30402,28 @@ buffer is masked so that any bits which lie outside of the truncation are zero.
   (buf-trunc #b'ff' 0) -> #b''
 .brev
 
+.coNP Function @ buf-bitset
+.synb
+.mets (buf-bitset << buf )
+.syne
+.desc
+The
+.code buf-bitset
+function returns the positions all of bits within buffer
+.meta buf
+which are set (have a value of 1). The values appear in
+increasing order (right to left bit positions).
+Bit zero is the least significant bit of the last byte
+of the buffer.
+
+.TP* Examples:
+
+.verb
+  (buf-bitset #b'') -> nil
+  (buf-bitset #b'01') -> (0)
+  (buf-bitset #b'03fe') -> (1 2 3 4 5 6 7 8 9)
+.brev
+
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb
 .mets (buf-compress < buf <> [ level ])
