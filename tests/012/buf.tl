@@ -508,3 +508,59 @@
     (buf-count-ones (buf-ash #b'7B' i)) 6
     (buf-count-ones (buf-ash #b'7D' i)) 6
     (buf-count-ones (buf-ash #b'7f' i)) 7))
+
+(mtest
+  (buf-binary-width #b'') 0
+  (buf-binary-width #b'01') 1
+  (buf-binary-width #b'02') 2
+  (buf-binary-width #b'04') 3
+  (buf-binary-width #b'08') 4
+  (buf-binary-width #b'10') 5
+  (buf-binary-width #b'20') 6
+  (buf-binary-width #b'40') 7
+  (buf-binary-width #b'80') 8
+  (buf-binary-width #b'03') 2
+  (buf-binary-width #b'05') 3
+  (buf-binary-width #b'06') 3
+  (buf-binary-width #b'07') 3
+  (buf-binary-width #b'09') 4
+  (buf-binary-width #b'0F') 4
+  (buf-binary-width #b'30') 6
+  (buf-binary-width #b'40') 7
+  (buf-binary-width #b'50') 7
+  (buf-binary-width #b'60') 7
+  (buf-binary-width #b'80') 8
+  (buf-binary-width #b'C0') 8
+  (buf-binary-width #b'E0') 8
+  (buf-binary-width #b'F0') 8
+  (buf-binary-width #b'F8') 8
+  (buf-binary-width #b'FC') 8
+  (buf-binary-width #b'FE') 8
+  (buf-binary-width #b'FF') 8
+  (buf-binary-width #b'0000') 0
+  (buf-binary-width #b'AAAA') 16
+  (buf-binary-width #b'00000000') 0
+  (buf-binary-width #b'AAAAAAAA') 32
+  (buf-binary-width #b'80000000') 32
+  (buf-binary-width #b'7fffffff') 31
+  (buf-binary-width #b'01ffffff') 25
+  (buf-binary-width #b'0000000000') 0
+  (buf-binary-width #b'AAAAAAAA00') 40
+  (buf-binary-width #b'8000000000') 40
+  (buf-binary-width #b'7fffffff00') 39
+  (buf-binary-width #b'01ffffff00') 33
+  (buf-binary-width #b'0000000000000000') 0
+  (buf-binary-width #b'AAAAAAAAAAAAAAAA') 64
+  (buf-binary-width #b'8000000000000000') 64
+  (buf-binary-width #b'7fffffffffffffff') 63
+  (buf-binary-width #b'01ffffffffffffff') 57
+  (buf-binary-width #b'000000000000000000') 0
+  (buf-binary-width #b'AAAAAAAAAAAAAAAA00') 72
+  (buf-binary-width #b'800000000000000000') 72
+  (buf-binary-width #b'7fffffffffffffff00') 71
+  (buf-binary-width #b'01ffffffffffffff00') 65)
+
+(each ((i 0..256))
+  (mvtest
+    (buf-binary-width (buf-ash #b'01' i)) (succ i)
+    (width (uint-buf (buf-ash #b'01' i))) (succ i)))

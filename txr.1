@@ -30497,6 +30497,24 @@ function returns a non-negative integer indicating the number of
 occurrences of the bit value 1 in
 .metn buf .
 
+.coNP Function @ buf-binary-width
+.synb
+.mets (buf-binary-width << buf )
+.syne
+.desc
+The
+.code buf-binary-width
+considers the buffer
+.meta buf
+to be the representation of a big-endian unsigned integer, and calculates
+that integer's width.
+
+The following equivalence holds:
+
+.verb
+  (buf-binary-width b)  <-->  (width (uint-buf b))
+.brev
+
 .coNP Functions @ buf-compress and @ buf-decompress
 .synb
 .mets (buf-compress < buf <> [ level ])

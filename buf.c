@@ -1809,6 +1809,94 @@ val buf_count_ones(val buf)
          : unum(total[1]);
 }
 
+val buf_binary_width(val buf)
+{
+  val self = lit("buf-bit-width");
+  struct buf *b = buf_handle(buf, self);
+  ucnum l = c_unum(b->len, self), i;
+  ucnum *ucdata = coerce(ucnum *, b->data);
+  ucnum zeros[2] = { 0, 0 };
+  int found = 0;
+
+  for (i = 0; !found && i < l / sizeof (ucnum); i++) {
+    ucnum d = ucdata[i];
+    unsigned z = sizeof (ucnum) * 8;
+
+#if !HAVE_LITTLE_ENDIAN
+    if (d != 0) {
+      found = 1;
+      if (d <= INT_PTR_MAX) {
+        z = sizeof (ucnum) * 8 - highest_bit(d);
+      } else {
+        z = 0;
+      }
+    }
+#else
+    if (d != 0) {
+      found = 1;
+      if ((d & 0xff) <= 0x7f) {
+#if SIZEOF_PTR == 8
+        d = (d << 32) | (d >> 32);
+        d = ((d & 0x0000FFFF0000FFFF) << 16) | ((d & 0xFFFF0000FFFF0000) >> 16);
+        d = ((d & 0x00FF00FF00FF00FF) << 8) | ((d & 0xFF00FF00FF00FF00) >> 8);
+#elif SIZEOF_PTR == 4
+        d = (d << 16) | (d >> 16);
+        d = ((d & 0x00FF00FF) << 8) | ((d & 0xFF00FF00) >> 8);
+#else
+#error portme
+#endif
+        z = sizeof (ucnum) * 8 - highest_bit(d);
+      } else {
+        z = 0;
+      }
+    }
+#endif
+
+    zeros[1] += z;
+    if (zeros[1] < z)
+      zeros[0]++;
+  }
+
+  for (i = l / sizeof (ucnum) * sizeof (ucnum); !found && i < l; i++) {
+    unsigned d = b->data[i];
+    unsigned z = 8;
+
+    if (d != 0) {
+      found = 1;
+
+      if ((d & 0xFE) == 0)
+        z = 7;
+      else if ((d & 0xFC) == 0)
+        z = 6;
+      else if ((d & 0xF8) == 0)
+        z = 5;
+      else if ((d & 0xF0) == 0)
+        z = 4;
+      else if ((d & 0xE0) == 0)
+        z = 3;
+      else if ((d & 0xC0) == 0)
+        z = 2;
+      else if ((d & 0x80) == 0)
+        z = 1;
+      else
+        z = 0;
+    }
+
+    zeros[1] += z;
+    if (zeros[1] < z)
+      zeros[0]++;
+  }
+
+  {
+    val tbits = mul(unum(l), num_fast(8));
+    val tzeros = zeros[0]
+                ? plus(ash(unum(zeros[0]), num_fast(8 * SIZEOF_PTR)),
+                       unum(zeros[1]))
+                : unum(zeros[1]);
+    return minus(tbits, tzeros);
+  }
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1914,6 +2002,7 @@ void buf_init(void)
   reg_fun(intern(lit("buf-bit"), user_package), func_n2(buf_bit));
   reg_fun(intern(lit("buf-zero-p"), user_package), func_n1(buf_zero_p));
   reg_fun(intern(lit("buf-count-ones"), user_package), func_n1(buf_count_ones));
+  reg_fun(intern(lit("buf-binary-width"), user_package), func_n1(buf_binary_width));
 
   fill_stream_ops(&buf_strm_ops);
 }
