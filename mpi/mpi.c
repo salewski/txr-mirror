@@ -2504,41 +2504,6 @@ void mp_print(mp_int *mp, FILE *ofp)
 
 #endif /* if MP_IOFUNC */
 
-/* Read in a raw value (base 256) into the given mp_int */
-mp_err mp_read_signed_bin(mp_int *mp, unsigned char *str, size_t len)
-{
-  mp_err res;
-
-  ARGCHK(mp != NULL && str != NULL && len > 0, MP_BADARG);
-
-  if ((res = mp_read_unsigned_bin(mp, str + 1, len - 1)) == MP_OKAY) {
-    /* Get sign from first byte */
-    if (str[0])
-      SIGN(mp) = MP_NEG;
-    else
-      SIGN(mp) = MP_ZPOS;
-  }
-
-  return res;
-}
-
-size_t mp_signed_bin_size(mp_int *mp)
-{
-  ARGCHK(mp != NULL, 0);
-
-  return mp_unsigned_bin_size(mp) + 1;
-}
-
-mp_err mp_to_signed_bin(mp_int *mp, unsigned char *str)
-{
-  ARGCHK(mp != NULL && str != NULL, MP_BADARG);
-
-  /* Caller responsible for allocating enough memory (use mp_raw_size(mp)) */
-  str[0] = convert(char, SIGN(mp));
-
-  return mp_to_unsigned_bin(mp, str + 1);
-}
-
 /* Read in an unsigned value (base 256) into the given mp_int */
 mp_err mp_read_unsigned_bin(mp_int *mp, unsigned char *str, size_t len)
 {

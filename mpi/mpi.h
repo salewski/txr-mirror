@@ -170,10 +170,6 @@ void mp_print(mp_int *mp, FILE *ofp);
 #define BITS 1
 #define BYTES CHAR_BIT
 
-mp_nign mp_err mp_read_signed_bin(mp_int *mp, unsigned char *str, size_t len);
-size_t mp_signed_bin_size(mp_int *mp);
-mp_err mp_to_signed_bin(mp_int *mp, unsigned char *str);
-
 mp_nign mp_err mp_read_unsigned_bin(mp_int *mp, unsigned char *str, size_t len);
 size_t mp_unsigned_bin_size(mp_int *mp);
 mp_err mp_to_unsigned_bin(mp_int *mp, unsigned char *str);
@@ -184,9 +180,6 @@ mp_err mp_count_ones(mp_int *mp);
 mp_size mp_is_pow_two(mp_int *mp);
 
 #if MP_COMPAT_MACROS
-#define mp_read_raw(mp, str, len) mp_read_signed_bin((mp), (str), (len))
-#define mp_raw_size(mp) mp_signed_bin_size(mp)
-#define mp_toraw(mp, str) mp_to_signed_bin((mp), (str))
 #define mp_read_mag(mp, str, len) mp_read_unsigned_bin((mp), (str), (len))
 #define mp_mag_size(mp) mp_unsigned_bin_size(mp)
 #define mp_tomag(mp, str) mp_to_unsigned_bin((mp), (str))
