@@ -275,6 +275,30 @@
   (buf-xor #b'ff00ff0f' #b'1baddeadbeef') #b'1bad21ad41e0')
 
 (mtest
+  (buf-test #b'' #b'') nil
+  (buf-test #b'' #b'00') nil
+  (buf-test #b'' #b'11') nil
+  (buf-test #b'00' #b'00') nil
+  (buf-test #b'ff' #b'00') nil
+  (buf-test #b'00' #b'ff') nil
+  (buf-test #b'aa' #b'ff') t
+  (buf-test #b'ff' #b'aa') t
+  (buf-test #b'ff55' #b'aa') nil
+  (buf-test #b'ff00' #b'00') nil
+  (buf-test #b'ffff' #b'00') nil
+  (buf-test #b'ff00' #b'ff') nil
+  (buf-test #b'ffaa' #b'ff') t
+  (buf-test #b'ffff' #b'aa') t
+  (buf-test #b'ff55' #b'aa') nil
+  (buf-test #b'00' #b'ff00') nil
+  (buf-test #b'ff' #b'ff00') nil
+  (buf-test #b'00' #b'ffff') nil
+  (buf-test #b'aa' #b'ffff') t
+  (buf-test #b'ff' #b'ffaa') t
+  (buf-test #b'ff00ff0f' #b'1baddeadbeef') t)
+
+
+(mtest
   (buf-not #b'') #b''
   (buf-not #b'00') #b'ff'
   (buf-not #b'aa') #b'55'

@@ -1561,6 +1561,34 @@ val buf_and(val bufa, val bufb)
   }
 }
 
+val buf_test(val bufa, val bufb)
+{
+  val self = lit("buf-test");
+  struct buf *ab = buf_handle(bufa, self);
+  struct buf *bb = buf_handle(bufb, self);
+  ucnum la = c_unum(ab->len, self);
+  ucnum lb = c_unum(bb->len, self);
+
+  if (la == 0 || lb == 0 ) {
+    return nil;
+  } else if (la < lb) {
+    return buf_test(bufb, bufa);
+  } else if (la == convert(ucnum, -1)) {
+    err_oflow(self);
+    abort();
+  } else {
+    ucnum delta = la - lb;
+    ucnum i;
+
+    for (i = 0; i < lb; i++) {
+      if ((ab->data[i + delta] & bb->data[i]) != 0)
+        return t;
+    }
+
+    return nil;
+  }
+}
+
 val buf_or(val bufa, val bufb)
 {
   val self = lit("buf-or");
@@ -1843,6 +1871,7 @@ void buf_init(void)
   reg_fun(intern(lit("buf-ash"), user_package), func_n2(buf_ash));
   reg_fun(intern(lit("buf-fash"), user_package), func_n2(buf_fash));
   reg_fun(intern(lit("buf-and"), user_package), func_n2(buf_and));
+  reg_fun(intern(lit("buf-test"), user_package), func_n2(buf_test));
   reg_fun(intern(lit("buf-or"), user_package), func_n2(buf_or));
   reg_fun(intern(lit("buf-xor"), user_package), func_n2(buf_xor));
   reg_fun(intern(lit("buf-not"), user_package), func_n1(buf_not));

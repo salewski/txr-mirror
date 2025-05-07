@@ -30273,11 +30273,12 @@ length is equal to that of
 Shifting an empty buffer by any number of bits results in
 an empty buffer.
 
-.coNP Functions @, buf-and @ buf-or and @ buf-xor
+.coNP Functions @, buf-and @, buf-or @ buf-xor and @ buf-test
 .synb
 .mets (buf-and < buf1 << buf2 )
 .mets (buf-or < buf1 << buf2 )
 .mets (buf-xor < buf1 << buf2 )
+.mets (buf-test < buf1 << buf2 )
 .syne
 .desc
 The functions
@@ -30286,7 +30287,12 @@ The functions
 or
 .code buf-xor
 perform common bitwise Boolean operations on a pair of buffers,
-returning the result as a buffer.
+returning the result as a buffer. The function
+.code buf-test
+returns a Boolean result,
+.code t
+or
+.codn nil .
 
 If the input operands
 .meta buf1
@@ -30307,7 +30313,7 @@ or
 then that input buffer itself may be returned.
 
 The
-code buf-and
+.code buf-and
 function calculates the bitwise Boolean "and" operation between
 corresponding bytes of the two operands;
 .code buf-or
@@ -30315,6 +30321,20 @@ calculates the bitwise Boolean "or" operation;
 and
 .code buf-xor
 calculates the bitwise Boolean exclusive "or".
+
+The
+.code buf-test
+calculates the bitwise Boolean "and", in the same manner as
+.codn buf-and .
+However, rather than returning the result of that operation,
+.code buf-test
+returns an indication whether any nonzero bits occur in the result.
+
+Thus
+.code "(buf-test x y)"
+is equivalent to
+.code "(not (buf-zero-p (x y)))"
+except that a buffer need not be calculated and separately tested for zero.
 
 .coNP Function @ buf-not
 .synb
