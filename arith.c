@@ -3802,7 +3802,7 @@ static val comp_trunc(val a, val bits)
   bn = c_n(bits);
 
   if (bn < 0)
-    goto bad4;
+    return zero;
 
   switch (type(a)) {
   case NUM:
@@ -3836,9 +3836,6 @@ bad2:
 
 bad3:
   uw_throwf(error_s, lit("~a: non-integral operand ~s"), self, a, nao);
-
-bad4:
-  uw_throwf(error_s, lit("~a: negative bits value ~s"), self, bits, nao);
 }
 
 val lognot(val a, val bits)
@@ -3880,7 +3877,7 @@ val logtrunc(val a, val bits)
   bn = c_n(bits);
 
   if (bn < 0)
-    goto bad4;
+    return zero;
 
   switch (type(a)) {
     mp_err mpe;
@@ -3912,9 +3909,6 @@ bad2:
 
 bad3:
   uw_throwf(error_s, lit("~a: non-integral operand ~s"), self, a, nao);
-
-bad4:;
-  uw_throwf(error_s, lit("~a: negative bits value ~s"), self, bits, nao);
 }
 
 val sign_extend(val n, val nbits)
@@ -3922,7 +3916,7 @@ val sign_extend(val n, val nbits)
   val self = sign_extend_s;
 
   if (cobjp(n)) {
-      return do_binary_method(self, self, n, nbits);
+    return do_binary_method(self, self, n, nbits);
   } else {
     val msb = minus(nbits, one);
     val ntrunc = logtrunc(n, nbits);
@@ -4065,7 +4059,7 @@ val bit(val a, val bit)
   bn = c_n(bit);
 
   if (bn < 0)
-    goto bad2;
+    return nil;
 
   switch (ta) {
   case NUM:
@@ -4073,14 +4067,14 @@ val bit(val a, val bit)
       cnum an = c_n(a);
       if (bn < (SIZEOF_PTR * CHAR_BIT))
         return (an & (convert(cnum, 1) << bn)) ? t : nil;
-      return an < 0 ? t : nil;
+      return tnil(an < 0);
     }
   case CHR:
     {
       cnum an = c_ch(a);
       if (bn < (SIZEOF_PTR * CHAR_BIT))
         return (an & (convert(cnum, 1) << bn)) ? t : nil;
-      return an < 0 ? t : nil;
+      return tnil(an < 0);
     }
   case BGNUM:
     {
@@ -4092,23 +4086,20 @@ val bit(val a, val bit)
       case MP_NO:
         return nil;
       default:
-        goto bad4;
+        goto bad3;
       }
     }
   default:
-    goto bad3;
+    goto bad2;
   }
 
 bad:
   uw_throwf(error_s, lit("~a: bit position ~s is not a fixnum"), self, bit, nao);
 
 bad2:
-  uw_throwf(error_s, lit("~a: bit position ~s is negative"), self, bit, nao);
-
-bad3:
   uw_throwf(error_s, lit("~a: non-integral operand ~s"), self, a, nao);
 
-bad4:
+bad3:
   do_mp_error(self, mpe);
 }
 

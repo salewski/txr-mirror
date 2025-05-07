@@ -53692,7 +53692,14 @@ to the  specified number
 of bits. If
 .meta value
 is negative, then the two's complement representation
-is truncated. The return value of
+is truncated.
+
+If
+.meta bits
+is zero or negative, the value returned by both functions
+is zero.
+
+The return value of
 .code logtrunc
 is always a nonnegative integer.
 
@@ -53712,6 +53719,10 @@ function. Then, this truncated value is regarded as a
 .metn bits -wide
 two's complement integer. The value of this integer is
 calculated and returned.
+
+If the bits
+.meta bits
+argument is zero or negative the value returned is zero.
 
 .TP* Examples:
 
@@ -53778,12 +53789,17 @@ function tests whether the integer or character
 .meta value
 has a 1 in bit position
 .metn bit .
-The
-.meta bit
-argument must be a nonnegative integer. A value of
+
+A value of
 .meta bit
 of zero indicates the least-significant-bit position of
 .metn value .
+
+If
+.meta bit
+is negative,
+.code nil
+is returned.
 
 The
 .code bit
