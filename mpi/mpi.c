@@ -2545,7 +2545,7 @@ mp_err mp_read_unsigned_bin(mp_int *mp, unsigned char *str, size_t len)
   mp_size ix;
   mp_err res;
 
-  ARGCHK(mp != NULL && str != NULL && len > 0, MP_BADARG);
+  ARGCHK(mp != NULL && str != NULL, MP_BADARG);
 
   mp_zero(mp);
 
