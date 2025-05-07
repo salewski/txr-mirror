@@ -1761,6 +1761,54 @@ val buf_zero_p(val buf)
   return t;
 }
 
+val buf_count_ones(val buf)
+{
+  val self = lit("buf-count-ones");
+  struct buf *b = buf_handle(buf, self);
+  ucnum l = c_unum(b->len, self), i;
+  ucnum *ucdata = coerce(ucnum *, b->data);
+  ucnum total[2] = { 0, 0 };
+
+  for (i = 0; i < l / sizeof (ucnum); i++) {
+    ucnum d = ucdata[i];
+#if SIZEOF_PTR == 8
+    d = ((d & 0xAAAAAAAAAAAAAAAA) >>  1) + (d & 0x5555555555555555);
+    d = ((d & 0xCCCCCCCCCCCCCCCC) >>  2) + (d & 0x3333333333333333);
+    d = ((d & 0xF0F0F0F0F0F0F0F0) >>  4) + (d & 0x0F0F0F0F0F0F0F0F);
+    d = ((d & 0xFF00FF00FF00FF00) >>  8) + (d & 0x00FF00FF00FF00FF);
+    d = ((d & 0xFFFF0000FFFF0000) >> 16) + (d & 0x0000FFFF0000FFFF);
+    d = ((d & 0xFFFFFFFF00000000) >> 32) + (d & 0x00000000FFFFFFFF);
+#elif SIZEOF_PTR == 4
+    d = ((d & 0xAAAAAAAA) >>  1) + (d & 0x55555555);
+    d = ((d & 0xCCCCCCCC) >>  2) + (d & 0x33333333);
+    d = ((d & 0xF0F0F0F0) >>  4) + (d & 0x0F0F0F0F);
+    d = ((d & 0xFF00FF00) >>  8) + (d & 0x00FF00FF);
+    d = ((d & 0xFFFF0000) >> 16) + (d & 0x0000FFFF);
+#else
+#error portme
+#endif
+    total[1] += d;
+    if (total[1] < d)
+      total[0]++;
+  }
+
+  for (i = l / sizeof (ucnum) * sizeof (ucnum); i < l; i++) {
+    unsigned d = b->data[i];
+
+    d = ((d & 0xAA) >> 1) + (d & 0x55);
+    d = ((d & 0xCC) >> 2) + (d & 0x33);
+    d = ((d & 0xF0) >> 4) + (d & 0x0F);
+
+    total[1] += d;
+    if (total[1] < d)
+      total[0]++;
+  }
+
+  return total[0]
+         ? plus(ash(unum(total[0]), num_fast(8 * SIZEOF_PTR)), unum(total[1]))
+         : unum(total[1]);
+}
+
 void buf_init(void)
 {
   reg_fun(intern(lit("make-buf"), user_package), func_n3o(make_buf, 1));
@@ -1865,6 +1913,7 @@ void buf_init(void)
   reg_fun(intern(lit("buf-bitset"), user_package), func_n1(buf_bitset));
   reg_fun(intern(lit("buf-bit"), user_package), func_n2(buf_bit));
   reg_fun(intern(lit("buf-zero-p"), user_package), func_n1(buf_zero_p));
+  reg_fun(intern(lit("buf-count-ones"), user_package), func_n1(buf_count_ones));
 
   fill_stream_ops(&buf_strm_ops);
 }
