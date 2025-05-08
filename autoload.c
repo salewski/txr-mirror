@@ -1002,7 +1002,7 @@ static val enum_instantiate(void)
 static val infix_set_entries(val fun)
 {
   val name[] = {
-    lit("parse-infix"), lit("ifx"),
+    lit("parse-infix"), lit("finish-infix"), lit("ifx"),
     nil
   };
   val name_noload[] = {
