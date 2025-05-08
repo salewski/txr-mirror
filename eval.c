@@ -7061,7 +7061,7 @@ static val do_apf(val fun, varg args)
 static val do_args_apf(val dargs, varg args)
 {
   val self = lit("apf");
-  val fun = dargs->a.car;
+  val fun = (type_check(self, dargs, DARG), dargs->a.car);
   varg da = dargs->a.args;
   cnum da_nargs = da->fill + c_num(length(da->list), self);
   args_decl(args_call, max(args->fill + da_nargs, ARGS_MIN));
@@ -7088,7 +7088,7 @@ static val do_ipf(val fun, varg args)
 static val do_args_ipf(val dargs, varg args)
 {
   val self = lit("ipf");
-  val fun = dargs->a.car;
+  val fun = (type_check(self, dargs, DARG), dargs->a.car);
   varg da = dargs->a.args;
   cnum da_nargs = da->fill + c_num(length(da->list), self);
   args_decl(args_call, max(args->fill + da_nargs, ARGS_MIN));
@@ -7111,7 +7111,7 @@ static val ipf(val fun, varg args)
 static val do_callf(val dargs, varg inargs)
 {
   val self = lit("callf");
-  val func = dargs->a.car;
+  val func = (type_check(self, dargs, DARG), dargs->a.car);
   varg funlist = dargs->a.args;
   cnum funcount = args_count(funlist, self);
   cnum inacount = args_count(inargs, self);

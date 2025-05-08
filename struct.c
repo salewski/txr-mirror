@@ -1699,7 +1699,7 @@ static val method_fun(val env, varg args)
 static val method_args_fun(val dargs, varg args)
 {
   val self = lit("method");
-  varg da = dargs->a.args;
+  varg da = (type_check(self, dargs, DARG), dargs->a.args);
   val fun = dargs->a.car;
   val strct = dargs->a.cdr;
   cnum da_nargs = da->fill + c_num(length(da->list), self);
@@ -1778,7 +1778,7 @@ static val umethod_fun(val sym, varg args)
 static val umethod_args_fun(val dargs, varg args)
 {
   val self = lit("umethod");
-  val sym = dargs->a.car;
+  val sym = (type_check(self, dargs, DARG), dargs->a.car);
   varg da = dargs->a.args;
 
   if (!args_more(args, 0)) {
