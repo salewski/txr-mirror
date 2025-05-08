@@ -55455,7 +55455,17 @@ consecutive operands.
 Elements of
 .meta list
 which are compound expressions are not recursively processed by
-.codn parse-infix .
+.codn parse-infix ,
+and are annotated by insertion into a
+.code sys:expr
+form. That is to say, when
+.code parse-infix
+encounters a compound expression
+.code "(E)"
+it transforms it to
+.code "@(E)"
+in order to mark it as an external, non-infix expression that was
+integrated into the output.
 
 .coNP Macro @ ifx
 .synb
