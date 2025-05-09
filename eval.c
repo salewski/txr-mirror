@@ -4247,7 +4247,11 @@ static val me_flet_labels(val form, val menv)
     val func = car(funcs);
     val name = pop(&func);
     val params = pop(&func);
+    val orig = cons(sym, cons(name, nil));
     val lambda = cons(lambda_s, cons(params, func));
+
+    set_origin(lambda, orig);
+    rlcp(orig, form);
 
     ptail = list_collect (ptail, cons(name, cons(lambda, nil)));
   }
