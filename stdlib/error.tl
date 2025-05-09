@@ -27,8 +27,7 @@
 
 (defun sys:dig (ctx)
   (whilet ((form (sys:ctx-form ctx))
-           (anc (unless (source-loc form)
-                  (macro-ancestor form))))
+           (anc (macro-ancestor form)))
     (sys:setq ctx anc))
   ctx)
 
