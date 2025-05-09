@@ -853,6 +853,10 @@ static val match_set_entries(val fun)
     lit("each-match"), lit("append-matches"),
     lit("keep-matches"), lit("each-match-product"),
     lit("append-match-products"), lit("keep-match-products"),
+    lit("each-match-case"), lit("collect-match-cases"),
+    lit("append-match-cases"), lit("keep-match-cases"),
+    lit("each-match-case-product"), lit("collect-match-case-products"),
+    lit("append-match-case-products"), lit("keep-match-case-products"),
     lit("match-error"),
     nil
   };

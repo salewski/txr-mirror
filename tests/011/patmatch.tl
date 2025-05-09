@@ -526,6 +526,40 @@
               datum) (42))
 
 (mtest
+  (build
+    (each-match-case ((list 1 2 3) (list 'a 'b 'c))
+      ((1 @b) (add b))))
+  (a)
+  (build
+    (each-match-case-product ((list 1 2 3) (list 'a 'b 'c))
+      ((1 @b) (add b))))
+  (a b c))
+
+(mtest
+  (collect-match-cases ((list 1 2 3) (list 1 2 3))
+    ((@a @b) (if (= 4 (+ a b)) (list a b))))
+  (nil (2 2) nil)
+  (collect-match-case-products ((list 1 2 3) (list 1 2 3))
+    ((@a @b) (if (= 4 (+ a b)) (list a b))))
+  (nil nil (1 3) nil (2 2) nil (3 1) nil nil))
+
+(mtest
+  (append-match-cases ((list 1 2 3) (list 1 2 3))
+    ((@a @b) (if (= 4 (+ a b)) (list a b))))
+  (2 2)
+  (append-match-case-products ((list 1 2 3) (list 1 2 3))
+    ((@a @b) (if (= 4 (+ a b)) (list a b))))
+  (1 3 2 2 3 1))
+
+(mtest
+  (keep-match-cases ((list 1 2 3) (list 1 2 3))
+    ((@a @b) (if (= 4 (+ a b)) (list a b))))
+  ((2 2))
+  (keep-match-case-products ((list 1 2 3) (list 1 2 3))
+    ((@a @b) (if (= 4 (+ a b)) (list a b))))
+  ((1 3) (2 2) (3 1)))
+
+(mtest
   (when-match ^#J~a 42.0 a) 42.0
   (when-match ^#J[~a, ~b] #J[true, false] (list a b)) (t nil)
   (when-match ^#J{"x" : ~y, ~(symbolp @y) : ~datum}

@@ -1188,3 +1188,27 @@
 
 (defmacro keep-match-products (:form f pat-seq-pairs . body)
   (each-match-expander f pat-seq-pairs ^((list (progn ,*body))) 'maprend))
+
+(defmacro each-match-case (exprs . tuple-matches)
+  ^(mapdo (lambda-match ,*tuple-matches) ,*exprs))
+
+(defmacro collect-match-cases (exprs . tuple-matches)
+  ^(map (lambda-match ,*tuple-matches) ,*exprs))
+
+(defmacro append-match-cases (exprs . tuple-matches)
+  ^(mappend (lambda-match ,*tuple-matches) ,*exprs))
+
+(defmacro keep-match-cases (exprs . tuple-matches)
+  ^(mappend [chand (lambda-match ,*tuple-matches) list] ,*exprs))
+
+(defmacro each-match-case-product (exprs . tuple-matches)
+  ^(maprodo (lambda-match ,*tuple-matches) ,*exprs))
+
+(defmacro collect-match-case-products (exprs . tuple-matches)
+  ^(maprod (lambda-match ,*tuple-matches) ,*exprs))
+
+(defmacro append-match-case-products (exprs . tuple-matches)
+  ^(maprend (lambda-match ,*tuple-matches) ,*exprs))
+
+(defmacro keep-match-case-products (exprs . tuple-matches)
+  ^(maprend [chand (lambda-match ,*tuple-matches) list] ,*exprs))
