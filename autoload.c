@@ -405,9 +405,13 @@ static val trace_set_entries(val fun)
   val name[] = {
     lit("trace"), lit("untrace"), nil
   };
+  val kname[] = {
+    lit("trace"), nil
+  };
   autoload_sys_set(al_fun, sys_name, fun);
   autoload_set(al_var, vname, fun);
   autoload_set(al_fun, name, fun);
+  autoload_key_set(al_key, kname, fun);
   return nil;
 }
 

@@ -86888,7 +86888,10 @@ The
 .code trace
 and
 .code untrace
-macros control function tracing.
+macros control dynamic function tracing, which allows
+tracing for named functions to be turned on and off
+without modifying their functions or processing their
+definitions.
 
 When
 .code trace
@@ -86968,6 +86971,43 @@ and
 .code untrace
 functions return
 .codn nil .
+
+.coNP Parameter List Macro @ :trace
+.synb
+.mets (:trace ...)
+.syne
+.desc
+The parameter list macro
+.code :trace
+provides a more static form of function tracing, which cannot
+be turned on and off without changing code and processing the form in which the
+traced function is defined.
+
+When the keyword
+.code :trace
+is inserted as the first element of a parameter list, it triggers a parameter
+list macro which transforms the function into a traced function.
+The function logs information about its execution into the
+.code *trace-output*
+stream in the same way as functions for which tracing has been
+dynamically enabled by the
+.code trace
+macro.
+
+Unlike
+.codn trace ,
+.code :trace
+may be used on anonymous functions created by the
+.code lambda
+operator, functions established by
+.code flet
+and
+.codn labels ,
+as well as
+.code macrolet
+and any other constructs which translate into these which allow for
+.code :trace
+to be inserted into their syntax.
 
 .SS* Dynamic Library Access
 
