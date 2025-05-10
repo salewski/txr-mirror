@@ -2145,7 +2145,7 @@
 (defun expand-defun (form)
   (mac-param-bind form (t name args . body) form
     (flet ((mklambda (block-name block-sym)
-             (rlcp ^(lambda ,args (,block-sym ,block-name ,*body)) form)))
+             (set-macro-ancestor ^(lambda ,args (,block-sym ,block-name ,*body)) form)))
       (cond
         ((bindable name)
          ^(sys:rt-defun ',name ,(mklambda name 'sys:blk)))
