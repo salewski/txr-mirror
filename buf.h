@@ -137,5 +137,6 @@ val buf_bit(val buf, val bit);
 val buf_zero_p(val buf);
 val buf_count_ones(val buf);
 val buf_binary_width(val buf);
+val buf_xor_pattern(val buf, val pat);
 
 void buf_init(void);

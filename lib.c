@@ -410,7 +410,7 @@ static val seq_iterable(seq_info_t si)
   return nil;
 }
 
-static void NORETURN unsup_obj(val self, val obj)
+NORETURN void unsup_obj(val self, val obj)
 {
   uw_throwf(type_error_s, lit("~a: unsupported object ~s"), self, obj, nao);
   abort();
