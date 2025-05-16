@@ -25,7 +25,12 @@
 
   (mtest
     (buf-decompress (make-buf 1024)) :error
-    (buf-decompress (make-buf 1024 255)) :error))
+    (buf-decompress (make-buf 1024 255)) :error)
+
+  (mtest
+    (str-decompress (str-compress "")) ""
+    (str-decompress (str-compress "abc")) "abc"
+    (str-decompress (str-compress "a\xdc00;bc\xdcff;d")) "a\xdc00;bc\xdcff;d"))
 
 (let ((buf (make-buf 16)))
   (mtest

@@ -30637,6 +30637,58 @@ function throws an error exception if
 .meta buf
 doesn't contain a compressed image.
 
+.coNP Functions @ str-compress and @ str-decompress
+.synb
+.mets (str-compress < str <> [ level ])
+.mets (str-decompress << buf )
+.syne
+.desc
+The
+.code str-compress
+and
+.code str-decompress
+functions provide direct data compression and decompression of the UTF-8
+representation of text. They use the Deflate algorithm, via Zlib,
+and are only only available if \*(TX is built with Zlib support.
+
+The
+.code str-compress
+function converts the input string argument
+.meta str
+into a sequence of UTF-8 bytes, and then applies compression,
+returning the compressed result as a
+.code buf
+object.
+
+The optional
+.meta level
+argument specifies the compression level as an integer;
+more detail is given in the description of
+.codn buf-compress .
+
+The
+.code str-decompress
+function performs the inverse operation: it decodes the compressed data in
+.metn buf ,
+and then applies UTF-8 decoding to recover a string, which is returned.
+
+The operation
+.mono
+.meti (str-decompress (str-compress << s))
+.onom
+recovers
+.meta s
+for any string value.
+
+The following equivalences hold between string and buffer
+compression, except that string compression may elide the
+temporary buffer objects that appear on the right-hand side:
+
+.verb
+  (str-compress s)    <-->  (buf-compress (buf-str s))
+  (str-decompress b)  <-->  (str-buf (buf-decompress b))
+.brev
+
 .SS* Structures
 
 \*(TX supports user-defined types in the form of structures. Structures

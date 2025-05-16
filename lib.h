@@ -1087,6 +1087,7 @@ val bitset(val n);
 val string_own(wchar_t *str);
 val string(const wchar_t *str);
 val string_utf8(const char *str);
+val string_utf8_from_buf(const char *str, size_t len);
 val string_8bit(const unsigned char *str);
 val string_8bit_size(const unsigned char *str, size_t sz);
 val mkstring(val len, val ch);
