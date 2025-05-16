@@ -580,3 +580,34 @@
   #b'2233445566778811 22334455667788'
   (buf-xor-pattern #b'0000000000000000 00000000000000' #x-1122334455667788)
   #b'1122334455667788 11223344556677')
+
+(mtest
+  (make-buf 1 #b'deadbeef') #b'ef'
+  (make-buf 2 #b'deadbeef') #b'beef'
+  (make-buf 3 #b'deadbeef') #b'adbeef'
+  (make-buf 4 #b'deadbeef') #b'deadbeef'
+  (make-buf 5 #b'deadbeef') #b'efdeadbeef')
+
+(mtest
+  (make-buf 1 #xdeadbeef) #b'ef'
+  (make-buf 2 #xdeadbeef) #b'beef'
+  (make-buf 3 #xdeadbeef) #b'adbeef'
+  (make-buf 4 #xdeadbeef) #b'deadbeef'
+  (make-buf 5 #xdeadbeef) #b'efdeadbeef')
+
+(mtest
+  (make-buf 1 #x-deadbeef) #b'de'
+  (make-buf 2 #x-deadbeef) #b'dead'
+  (make-buf 3 #x-deadbeef) #b'deadbe'
+  (make-buf 4 #x-deadbeef) #b'deadbeef'
+  (make-buf 5 #x-deadbeef) #b'deadbeefde')
+
+(let ((b (make-buf 0)))
+  (mtest
+    (buf-set-length b 3 #xff) 0 b #b'ffffff'
+    (buf-set-length b 9 #xdeadbeef) 3 b #b'ffffffbeefdeadbeef'
+    (buf-set-length b 1) 9 b #b'ff'
+    (buf-set-length b 2 #xdeadbeef) 1 b #b'ffef'
+    (buf-set-length b 3 #xdeadbeef) 2 b #b'ffefef'
+    (buf-set-length b 4 #x-deadbeef) 3 b #b'ffefefef'
+    (buf-set-length b 7 #x-deadbeef) 4 b #b'ffefefefdeadbe'))

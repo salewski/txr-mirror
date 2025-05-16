@@ -28943,9 +28943,59 @@ The
 function returns a value of type
 .codn cptr .
 
+.NP* Fill Pattern Argument Conventions
+
+Several buffer functions accept a fill pattern argument,
+here referred to as
+.metn pat ,
+which specifies a repeating byte pattern to be applied in
+an operation. Those functions are:
+.codn make-buf ,
+.code buf-set-length
+and
+.codn buf-xor-pattern .
+
+If
+.meta pat
+is a negative integer, it specifies a left-aligned fill.
+In this case, the pattern is specified by the positive integer
+which is the additive inverse of the negative integer.  If
+.meta pat
+is a buffer, the fill is always right-aligned.
+
+Left-aligned means that the the first byte of the to-be-filled buffer
+corresponds with the first byte of the pattern. Right aligned means that the
+last bytes of the buffer and pattern correspond.
+
+If
+.meta pat
+is a character, then it the character's code is taken
+as an integer pattern.
+
+An integer is turned into a pattern by dividing the integer's
+binary representation into octets, in a big-endian orientation.
+For instance the integer
+.code #x3FEDA
+is turned into the octets , given in hexadecimal:
+.codn 03 ,
+.code FE
+and
+.codn DA .
+The pattern has only as many bytes are are required to
+represent the integer value. Thus a value in the range
+0 to 255 specifies a one-byte pattern, a value in the
+range 256 to 65535 a two-byte pattern and so forth.
+
+If the pattern has fewer bytes than
+.meta buf
+then it is repeated. Any repetition of the pattern
+which doesn't fit into the buffer length is truncated
+on the opposite side of the alignment mode: truncated
+on the left under right alignment and vice versa.
+
 .coNP Function @ make-buf
 .synb
-.mets (make-buf < len >> [ init-val <> [ alloc-size ]])
+.mets (make-buf < len >> [ init-pat <> [ alloc-size ]])
 .syne
 .desc
 The
@@ -28954,15 +29004,12 @@ function creates a new buffer object which holds
 .meta len
 bytes. This argument may be zero.
 
-If
-.meta init-val
-is present, it specifies the value with which the first
-.meta len
-bytes of the buffer are initialized. If omitted, it
-defaults to zero.
-The value of
-.meta init-val
-must lie in the range 0 to 255.
+The
+.meta init-pat
+argument, defaulting to zero if absent, specifies
+the fill pattern for the buffer.
+For details about its semantics, see the section
+Fill Pattern Argument Conventions.
 
 The
 .meta alloc-size
@@ -29035,12 +29082,20 @@ The
 .code buf-set-length
 function changes the length of the buffer. If the buffer
 is made longer, the newly added bytes appear at the end,
-and are initialized to the value given by
-.metn init-val .
-If
-.meta init-val
-is specified, its value must be in the range 0 to 255.
-It defaults to zero.
+and are initialized according to the pattern given by
+.metn init-pat ,
+which defaults to zero.
+
+The semantics of
+.meta init-pat
+are given in detail in the section Fill Pattern Argument Conventions.
+
+The alignment of
+.meta init-pat
+is considered against the entire resized buffer, as if the
+entire buffer were to be filled with the pattern. However
+the pattern is only written to newly allocated bytes;
+no existing bytes are overwritten.
 
 .coNP Function @ copy-buf
 .synb
@@ -30593,41 +30648,21 @@ and
 
 The
 .meta pat
-argument may be an integer or a buffer.
+argument may be an integer or a buffer. For details, see
+the section Fill Pattern Argument Conventions.
 
-If
+For the purposes of the exclusive "or" operation,
 .meta pat
-is a negative integer, it specifies a left-aligned operation.
-In this case, the pattern is specified by the positive integer
-which is the additive inverse of the negative integer.  If
-.meta pat
-is a buffer, the operation is always right-aligned.
+is converted to a buffer of the same size as
+.metn buf ,
+filled with the pattern denoted by
+.metn pat .
 
-Left-aligned means that the the first byte of the buffer
-corresponds with the first byte of the pattern. Right
-aligned means that the last bytes of the buffer and pattern
-correspond.
-
-An integer is turned into a pattern by dividing the integer's
-binary representation into octets, in a big-endian orientation.
-For instance the integer
-.code #x3FEDA
-is turned into the octets , given in hexadecimal:
-.codn 03 ,
-.code FE
-and
-.codn DA .
-The pattern has only as many bytes are are required to
-represent the integer value. Thus a value in the range
-0 to 255 specifies a one-byte pattern, a value in the
-range 256 to 65535 a two-byte pattern and so forth.
-
-If the pattern has fewer bytes than
+The operation then proceeds as if
+.code buf-xor
+were applied to
 .meta buf
-then it is repeated. Any repetition of the pattern
-which doesn't fit into the buffer length is truncated
-on the opposite side of the alignment mode: truncated
-on the left under right alignment and vice versa.
+and the pattern buffer.
 
 .TP* Examples
 

@@ -142,25 +142,54 @@ static void prepare_pattern(mem_t **ppat, mem_t **pfree, mem_t pbuf[SIZEOF_PTR],
   }
 }
 
-val make_buf(val len, val init_val, val alloc_size)
+val make_buf(val len, val init_pat, val alloc_size)
 {
   val self = lit("make-buf");
+  val pat = default_arg(init_pat, zero);
   cnum blen = buf_check_len(len, self);
   val alloc = if3(null_or_missing_p(alloc_size), len, alloc_size);
   cnum size = buf_check_alloc_size(alloc, blen, self);
-  cnum iv = c_u8(default_arg(init_val, zero), self);
-  mem_t *data = if3(iv == 0 && size == blen,
+  mem_t *data = if3(pat == zero && size == blen,
                     chk_calloc(size, 1),
                     chk_malloc(size));
   val obj = make_obj();
+  cnum iv;
 
   obj->b.type = BUF;
   obj->b.data = data;
   obj->b.len = len;
   obj->b.size = num(size);
 
-  if (iv != 0 || size != blen)
-    memset(data, convert(unsigned char, iv), blen);
+  if ((is_num(pat) || is_chr(pat)) &&
+      -256 < (iv = c_num(pat, self)) && iv < 256)
+  {
+    if (iv != 0 || size != blen)
+      memset(data, convert(unsigned char, iv), blen);
+  } else {
+    mem_t *p = 0, *fr = 0;
+    unsigned char pbuf[SIZEOF_PTR] = { 0 };
+    int left = 0;
+    ucnum pl, l = size, i, j;
+
+    prepare_pattern(&p, &fr, pbuf, &pl, &left, pat, self);
+
+    if (left) {
+      for (i = 0, j = 0; i < l; i++) {
+        data[i] = p[j++];
+        if (j >= pl)
+          j = 0;
+      }
+    } else {
+      for (i = l - 1, j = pl; i != convert(ucnum, -1); --i) {
+        data[i] = p[--j];
+        if (j == 0)
+          j = pl;
+      }
+    }
+
+    free(fr);
+    gc_hint(pat);
+  }
 
   return obj;
 }
@@ -257,12 +286,11 @@ val buf_trim(val buf)
 }
 
 static val buf_do_set_len(val buf, struct buf *b, val newlen,
-                          val init_val, val self)
+                          val init_pat, val self)
 {
   val oldlen = b->len;
   cnum olen = c_num(oldlen, self), len = c_num(newlen, self);
   cnum oldsize = c_num(b->size, self), size = oldsize;
-  cnum iv = c_u8(default_arg(init_val, zero), self);
 
   if (!b->size)
     uw_throwf(error_s, lit("~a: ~s is a fixed buffer"),
@@ -286,8 +314,39 @@ static val buf_do_set_len(val buf, struct buf *b, val newlen,
     b->size = num(size);
   }
 
-  if (len > olen)
-    memset(b->data + olen, convert(unsigned char, iv), len - olen);
+  if (len > olen) {
+    val pat = default_arg(init_pat, zero);
+    cnum iv;
+    if ((is_num(pat) || is_chr(pat)) &&
+        -256 < (iv = c_num(pat, self)) && iv < 256)
+    {
+      memset(b->data + olen, convert(unsigned char, iv), len - olen);
+    } else {
+      mem_t *p = 0, *fr = 0;
+      unsigned char pbuf[SIZEOF_PTR] = { 0 };
+      int left = 0;
+      ucnum pl, from = olen, l = len, i, j;
+
+      prepare_pattern(&p, &fr, pbuf, &pl, &left, pat, self);
+
+      if (left) {
+        for (i = from, j = from % pl; i < l; i++) {
+          b->data[i] = p[j++];
+          if (j >= pl)
+            j = 0;
+        }
+      } else {
+        for (i = l - 1, j = pl; i != from - 1; --i) {
+          b->data[i] = p[--j];
+          if (j == 0)
+            j = pl;
+        }
+      }
+
+      free(fr);
+      gc_hint(pat);
+    }
+  }
 
   return oldlen;
 }
