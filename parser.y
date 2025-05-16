@@ -1248,6 +1248,7 @@ n_expr : SYMTOK                 { $$ = ifnign(symhlpr($1, t)); }
                                                           nao),
                                             or2($1, $4)); }
        | n_expr '.' n_expr      { $$ = qref_helper(parser, $1, $3); }
+       | n_expr LAMBDOT n_expr   { $$ = qref_helper(parser, $1, $3); }
        | n_expr OREFDOT n_expr  { $$ = qref_helper(parser,
                                                    cons(t, cons($1, nil)),
                                                         $3); }

@@ -72,3 +72,21 @@
   (tostring '(rcons 0 (rcons 1 2))) "0..1..2"
   (tostring '(rcons (rcons 0 1) 2)) "(rcons 0..1 2)"
   (tostring '(rcons (rcons 0 1) (rcons 2 3))) "(rcons 0..1 2..3)")
+
+(mtest
+  '(a.b) (a.b)
+  '(a .b) (a .b)
+  '(a . b) (a . b)
+  '(a. b) (a.b)
+  '(a.(b)) (a.(b))
+  '(a .(b)) (a .(b))
+  '(a . (b)) (a . (b))
+  '(a. (b)) (a.(b))
+  '(a.?b) (a.?b)
+  '(a .?b) (a .?b)
+  '(a .? b) (a .? b)
+  '(a.? b) (a.?b)
+  '(a.?(b)) (a.?(b))
+  '(a .?(b)) (a .?(b))
+  '(a .? (b)) (a .? (b))
+  '(a.? (b)) (a.?(b)))

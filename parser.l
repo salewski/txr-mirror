@@ -878,7 +878,7 @@ NJPUNC  [^(){},:\[\]"~*^ \t\r\n]
   return '.';
 }
 
-<SPECIAL,QSPECIAL,NESTED>\.\? {
+<SPECIAL,QSPECIAL,NESTED>\.\?{WS} {
   yylval->chr = '.';
   return OREFDOT;
 }

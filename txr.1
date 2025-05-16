@@ -12326,8 +12326,10 @@ consistency.
 .NP* Referencing Dot
 
 A dot token which is flanked by expressions on both sides, without any
-intervening whitespace, is the referencing dot, and not the consing dot.
-The referencing dot is a syntactic sugar which translated to the
+intervening whitespace on between itself and the left expression, is the
+referencing dot. This punctuator is distinct from the consing dot which is
+flanked by whitespace on both sides.  The referencing dot is a syntactic sugar
+which translated to the
 .code qref
 syntax ("quoted ref"). When evaluated as a form, this syntax denotes structure
 access; see Structures. However, it is possible to put this syntax to use for
@@ -12404,22 +12406,78 @@ is invoked with argument
 and the value returned by that method becomes the value of
 the expression.
 
-Integer tokens cannot be involved in this syntax, because they
-form floating-point constants when juxtaposed with a dot.
-Such ambiguous uses of floating-point tokens are diagnosed as syntax errors:
+Rationale: some mainstream programming languages have a similar
+operator which is spelled
+.code ?.
+(question mark, period).
+This choice of token doesn't work well \*(TL because the
+.code ?
+character is a valid constituent of a symbol token.
+The syntax
+.code a?.b
+is possible, and means
+.codn "(qref a? b)" .
+
+When number tokens are involved in Referencing Dot syntax, whitespace
+is required between the dot and a digit, to avoid confusion
+with floating-point.  The ambiguous uses are diagnosed as syntax errors:
 
 .verb
   (a.4)   ;; error: cramped floating-point literal
   (a .4)  ;; good: a followed by 0.4
+  (a. 4)  ;; permitted: denotes (qref a 4).
 .brev
+
+White is allowed between the dot and the following expression, so
+that long chains can be split across lines.
+The following expressions are equivalent:
+
+.verb
+  obj.
+  parent.
+  (find-key :foo).?
+  (cromulate).
+  (dice)
+
+  obj.parent.(find-key :foo).?(cromulate).(dice)
+.brev
+
+Note that this is different from a convention commonly seen
+in the usage of numerous mainstream object-oriented languages,
+similar to:
+
+.verb
+  obj
+  .parent.
+  .?find_key('foo')
+  .cromulate()
+  .dice()
+.brev
+
+Rationale: there cannot be optional whitespace before the dot, because
+that situation denotes valid syntax: the Unbound Referencing
+dot described in the following section. The following
+two expressions have different structure and meaning:
+
+.verb
+  (a. b. c.)  <-->  (qref a b c)
+  (.a .b .c)  <-->  ((uref a) (uref b) (uref c))
+.brev
+
+The former is the same as
+.code "(a.b.c)"
+and denotes
+.code "(qref a b c)"
+whereas the latter denotes
+.codn "((uref a) (uref b) (uref c))" .
 
 .NP* Unbound Referencing Dot
 
 Closely related to the referencing dot syntax is the unbound
 referencing dot. This is a dot which is flanked by an expression on the right,
-without any intervening whitespace, but is not preceded by an expression
-Rather, it is preceded by whitespace,
-or some punctuation such as
+without any intervening whitespace, and is not immediately preceded by an
+expression. The unbound referencing dot must be preceded by whitespace
+or else punctuation such as
 .codn [ ,
 .code (
 or
