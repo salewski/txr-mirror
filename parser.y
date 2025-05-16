@@ -2157,8 +2157,8 @@ void yybadtoken(parser_t *parser, int tok, val context)
   case LITCHAR: problem = lit("string literal character"); break;
   case SPLICE:  problem = lit("*"); break;
   case JSPLICE: problem = lit("~*"); break;
-  case CONSDOT:
-  case LAMBDOT: problem = lit("consing dot"); break;
+  case CONSDOT: problem = lit("consing dot"); break;
+  case LAMBDOT: problem = lit("lambda dot"); break;
   case DOTDOT: problem = lit(".."); break;
   case OLD_DOTDOT:     problem = lit(".."); break;
   case UREFDOT:        problem = lit("referencing dot"); break;

@@ -12253,11 +12253,12 @@ even though the unprefixed character sequence
 .code 1.E3
 is otherwise a floating-point constant.
 
-.NP* Consing Dot
+.NP* Lambda Dot
 
 Unlike other major Lisp dialects, \*(TL allows a consing dot with no forms
-preceding it. This construct simply denotes the form which follows the dot.
-That is to say, the parser implements the following transformation:
+preceding it. This construct simply denotes the form which follows the dot,
+and is called the Lambda Dot.  That is to say, the parser implements the
+following transformation:
 
 .verb
   (. expr) -> expr
@@ -12294,6 +12295,9 @@ or an atom
 .meta sym
 as
 .codn "(. sym)" .
+
+Note: it is due to its use in parameter lists that it is given the name
+Lambda Dot.
 
 This notation is implemented for the square brackets, according to this
 transformation:
