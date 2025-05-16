@@ -611,3 +611,5 @@
     (buf-set-length b 3 #xdeadbeef) 2 b #b'ffefef'
     (buf-set-length b 4 #x-deadbeef) 3 b #b'ffefefef'
     (buf-set-length b 7 #x-deadbeef) 4 b #b'ffefefefdeadbe'))
+
+(test (make-buf 16 #b'') #b'00000000000000000000000000000000')

@@ -133,8 +133,15 @@ static void prepare_pattern(mem_t **ppat, mem_t **pfree, mem_t pbuf[SIZEOF_PTR],
   case BUF:
     {
       struct buf *pb = buf_handle(pat, self);
-      *ppat = pb->data;
-      *plen = c_unum(pb->len, self);
+      ucnum l = c_unum(pb->len, self);
+
+      if (l > 0) {
+        *ppat = pb->data;
+        *plen = l;
+      } else {
+        *ppat = pbuf;
+        *plen = 1;
+      }
     }
     break;
   default:
