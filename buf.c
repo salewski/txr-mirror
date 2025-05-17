@@ -1849,7 +1849,7 @@ val buf_not(val buf)
 
 val buf_trunc(val buf, val bits)
 {
-  val self = lit("buf-not");
+  val self = lit("buf-trunc");
   cnum b = c_num(bits, self);
   struct buf *bh = buf_handle(buf, self);
   ucnum l = c_unum(bh->len, self);
