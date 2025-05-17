@@ -196,3 +196,7 @@
   (a + b + c) (+ a b c)
   (a + b + c + d) (+ a b c d)
   (a * b * c + d * e + e * f * g) (+ (* a b c) (* d e) (* e f g)))
+
+(mtest-ifx
+  (~ a) (lognot a)
+  (~ a | ~ b) (logior (lognot a) (lognot b)))

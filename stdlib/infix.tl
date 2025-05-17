@@ -104,6 +104,7 @@
 
 (new (ifx-oper 35 '-) arity :prefix assoc :right)
 (new (ifx-oper 35 '+) arity :prefix assoc :right)
+(new (ifx-oper 35 '~) arity :prefix assoc :right lispsym 'lognot)
 
 (new (ifx-oper 40 '*))
 (new (ifx-oper 40 '/))

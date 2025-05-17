@@ -55486,7 +55486,7 @@ mathfn \f[4]=\f[],prefix,0,right
 \f[4]&\f[],infix,7,left
 \f[4]<< >>\f[],infix,8,left
 \f[4]+ -\f[],infix,9,left
-\f[4]+ -\f[],prefix,10,right
+\f[4]+ - ~\f[],prefix,10,right
 \f[4]* / %\f[],infix,11,left
 \f[4]**\f[],infix,12,right
 \f[4]++ --\f[],prefix,13,right
@@ -55604,13 +55604,14 @@ that only a single evaluation takes place:
 
   a || b   ->  (or a b)
   a && b   ->  (and a b)
-  ! a      ->  (not a)
+     ! a   ->  (not a)
 
   a != b   ->  (/= a b)
 
   a | b    ->  (logior a b)
   a ~ b    ->  (logxor a b)
   a & b    ->  (logand a b)
+    ~ b    ->  (lognot b)
 
   a % b    ->  (mod a b)
   a // b   ->  (floor a b)
