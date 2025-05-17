@@ -28943,7 +28943,7 @@ The
 function returns a value of type
 .codn cptr .
 
-.NP Arithmetic Conventions of Buffers
+.NP* Arithmetic Conventions of Buffers
 
 Buffers support a limited number of functions for dealing
 with buffers as if they were integers. Buffers may be
@@ -51866,6 +51866,11 @@ method of the
 .code a
 object decides how to handle zero.
 
+Some functions in the Math Library support arguments of type
+.code buf
+(buffers). For each function in this category, buffer support is
+noted.
+
 .coNP Functions @, + @ - and @ *
 .synb
 .mets (+ << number *)
@@ -52771,7 +52776,7 @@ The
 function tests
 .meta number
 for equivalence to zero. The argument must be
-a number or character. It returns
+a number, character, range or buffer. It returns
 .code t
 for the integer value
 .code 0
@@ -52796,6 +52801,15 @@ returns
 .code t
 if both of the range endpoints individually satisfy
 .codn zerop .
+
+If
+.meta number
+is an object of type
+.code buf
+then
+.code zerop
+behaves like
+.codn buf-zero-p  .
 
 The
 .code nzerop
@@ -54067,6 +54081,24 @@ is equivalent to the expression
 .codn "(logand (logand a b) c)" ,
 which features two two-argument cases.
 
+The operands may be buffers. If any operand is a buffer, the other
+operands must also be buffers. Operations on buffers are performed as
+if by the functions
+.codn buf-and ,
+.code buf-or
+and
+.codn buf-xor .
+
+When
+.code logand
+or
+.code logior
+are given three or more operands which are buffers,
+the operands are left-associatively reduced through operations identical to
+.code buf-and
+and
+.codn buf-or .
+
 .coNP Function @ logtest
 .synb
 .mets (logtest < int1 << int2 )
@@ -54084,6 +54116,10 @@ common. The following equivalence holds:
 .verb
   (logtest a b) <--> (not (zerop (logand a b)))
 .brev
+
+If one operand is a buffer, the other one must be.
+The operation is then performed as if via
+.codn buf-test .
 
 .coNP Functions @ lognot and @ logtrunc
 .synb
@@ -54140,6 +54176,14 @@ The return value of
 .code logtrunc
 is always a nonnegative integer.
 
+If
+.meta value
+is a buffer, the operation is performed as if via
+.code buf-not
+and
+.codn buf-trunc ,
+respectively.
+
 .coNP Function @ sign-extend
 .synb
 .mets (sign-extend < value << bits )
@@ -54160,6 +54204,11 @@ calculated and returned.
 If the bits
 .meta bits
 argument is zero or negative the value returned is zero.
+
+This operation does not support a
+.meta value
+argument of type
+.codn buf .
 
 .TP* Examples:
 
@@ -54214,6 +54263,17 @@ the bitwise representations of these values are
 .code ...111100
 and
 .codn ...11110 .
+
+The
+.meta value
+argument may be a buffer. In that case, the operation is performed
+as if by the
+.code buf-fash
+function.
+
+Note: the
+.code buf-ash
+function does not have a counterpart in the Math Library.
 
 .coNP Function @ bit
 .synb
@@ -54270,6 +54330,11 @@ since the infinite bit two's complement representation of
 is
 .codn ...11110 .
 
+If
+.meta value
+is a buffer, the operation is performed as if via
+.codn buf-bit .
+
 .coNP Function @ mask
 .synb
 .mets (mask << integer *)
@@ -54322,6 +54387,12 @@ In other words, the following equivalences hold:
   (mask a b c ...) <--> (logior (mask a) (mask b) (mask c) ...)
 .brev
 
+Note: there is no counterpart of the
+.code mask
+function which produces an object of type
+.code buf
+instead of an integer.
+
 .coNP Function @ bitset
 .synb
 .mets (bitset << integer )
@@ -54344,7 +54415,10 @@ is returned.
 A negative integer is treated as an infinite-bit two's complement
 representation.
 
-The argument may be a character.
+The argument may be a character or a buffer. The later is treated
+as if via the
+.code buf-bitset
+function.
 
 If
 .meta integer
@@ -54406,6 +54480,10 @@ two's complement bitfield 01 denotes 1, and 10 denotes -2.
 
 The argument may be a character.
 
+The argument may also be a buffer, in which case the operation is
+performed as if by
+.codn buf-binary-width .
+
 .coNP Function @ logcount
 .synb
 .mets (logcount << integer )
@@ -54424,6 +54502,10 @@ is negative, it returns the count of zero bits instead. If
 is zero, the value returned is zero.
 
 The argument may be a character.
+
+The argument may also be a buffer, in which case the operation is
+performed as if by
+.codn buf-count-ones .
 
 .coNP Macros @ set-mask and @ clear-mask
 .synb

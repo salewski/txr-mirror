@@ -49,6 +49,7 @@
 #include "eval.h"
 #include "itypes.h"
 #include "struct.h"
+#include "buf.h"
 #include "txr.h"
 #include "psquare.h"
 #include "autoload.h"
@@ -1806,6 +1807,8 @@ val zerop(val num)
     return tnil(num == chr(0));
   case RNG:
     return and2(zerop(from(num)), zerop(to(num)));
+  case BUF:
+    return buf_zero_p(num);
   case COBJ:
     return do_unary_method(self, self, num);
   default:
@@ -1830,6 +1833,8 @@ val nzerop(val num)
     return tnil(num != chr(0));
   case RNG:
     return tnil(nzerop(from(num)) || nzerop(to(num)));
+  case BUF:
+    return tnil(!buf_zero_p(num));
   case COBJ:
     return tnil(!do_unary_method(self, zerop_s, num));
   default:
@@ -3606,6 +3611,8 @@ val logand(val a, val b)
   case TYPE_PAIR(NUM, COBJ):
   case TYPE_PAIR(BGNUM, COBJ):
     return do_binary_method(self, self, b, a);
+  case TYPE_PAIR(BUF, BUF):
+    return buf_and(a, b);
   default:
     uw_throwf(error_s, lit("~a: non-integral operands ~s ~s"), self, a, b, nao);
   }
@@ -3662,6 +3669,8 @@ val logior(val a, val b)
   case TYPE_PAIR(NUM, COBJ):
   case TYPE_PAIR(BGNUM, COBJ):
     return do_binary_method(self, self, b, a);
+  case TYPE_PAIR(BUF, BUF):
+    return buf_or(b, a);
   default:
     uw_throwf(error_s, lit("~a: non-integral operands ~s ~s"), self, a, b, nao);
   }
@@ -3718,6 +3727,8 @@ val logxor(val a, val b)
   case TYPE_PAIR(NUM, COBJ):
   case TYPE_PAIR(BGNUM, COBJ):
     return do_binary_method(self, self, b, a);
+  case TYPE_PAIR(BUF, BUF):
+    return buf_xor(b, a);
   default:
     uw_throwf(error_s, lit("~a: non-integral operands ~s ~s"), self, a, b, nao);
   }
@@ -3785,8 +3796,13 @@ bad:
 
 val logtest(val a, val b)
 {
-  /* TODO: optimize */
-  return logand(a, b) == zero ? nil : t;
+  switch (TYPE_PAIR(type(a), type(b))) {
+  case TYPE_PAIR(BUF, BUF):
+    return buf_test(a, b);
+  default:
+    /* TODO: optimize */
+    return logand(a, b) == zero ? nil : t;
+  }
 }
 
 static val comp_trunc(val a, val bits)
@@ -3854,6 +3870,8 @@ val lognot(val a, val bits)
     if (mp_comp(mp(a), mp(b)) != MP_OKAY)
       goto bad;
     return normalize(b);
+  case BUF:
+    return buf_not(a);
   case COBJ:
     return do_unary_method(self, self, a);
   default:
@@ -3896,6 +3914,8 @@ val logtrunc(val a, val bits)
     if ((mpe = mp_trunc(mp(a), mp(b), bn)) != MP_OKAY)
       do_mp_error(self, mpe);
     return normalize(b);
+  case BUF:
+    return buf_trunc(a, bits);
   case COBJ:
     return do_binary_method(self, self, a, bits);
   default:
@@ -3971,6 +3991,7 @@ val ash(val a, val bits)
     switch (ta) {
     case NUM:
     case BGNUM:
+    case BUF:
       return a;
     default:
       goto bad3;
@@ -4008,6 +4029,8 @@ val ash(val a, val bits)
           break;
         return normalize(b);
       }
+    case BUF:
+      return buf_fash(a, bits);
     default:
       goto bad3;
     }
@@ -4028,6 +4051,8 @@ val ash(val a, val bits)
           break;
         return normalize(b);
       }
+    case BUF:
+      return buf_fash(a, bits);
     default:
       goto bad3;
     }
@@ -4049,7 +4074,6 @@ val bit(val a, val bit)
 {
   val self = bit_s;
   type_t ta = type(a);
-  cnum bn;
   mp_err mpe = MP_OKAY;
 
   if (ta == COBJ)
@@ -4058,15 +4082,14 @@ val bit(val a, val bit)
   if (!fixnump(bit))
     goto bad;
 
-  bn = c_n(bit);
-
-  if (bn < 0)
-    return nil;
-
   switch (ta) {
   case NUM:
     {
-      cnum an = c_n(a);
+      cnum an;
+      cnum bn = c_n(bit);
+      if (bn < 0)
+        return nil;
+      an = c_n(a);
       if (bn < (SIZEOF_PTR * CHAR_BIT))
         return (an & (convert(cnum, 1) << bn)) ? t : nil;
       return tnil(an < 0);
@@ -4074,12 +4097,14 @@ val bit(val a, val bit)
   case CHR:
     {
       cnum an = c_ch(a);
+      cnum bn = c_n(bit);
       if (bn < (SIZEOF_PTR * CHAR_BIT))
         return (an & (convert(cnum, 1) << bn)) ? t : nil;
       return tnil(an < 0);
     }
   case BGNUM:
     {
+      cnum bn = c_n(bit);
       mpe = mp_bit(mp(a), bn);
 
       switch (mpe) {
@@ -4091,6 +4116,8 @@ val bit(val a, val bit)
         goto bad3;
       }
     }
+  case BUF:
+    return buf_bit(a, bit);
   default:
     goto bad2;
   }
@@ -4186,6 +4213,8 @@ val bitset(val n)
 
       return out;
     }
+  case BUF:
+    return buf_bitset(n);
   case COBJ:
     return do_unary_method(self, self, n);
   default:
@@ -4231,6 +4260,8 @@ val logcount(val n)
         internal_error("problem in bignum arithmetic");
       return unum(co);
     }
+  case BUF:
+    return buf_count_ones(n);
   case COBJ:
     return do_unary_method(self, self, n);
   default:
@@ -4493,6 +4524,8 @@ val width(val obj)
       }
       return unum(count);
     }
+  case BUF:
+    return buf_binary_width(obj);
   case COBJ:
     return do_unary_method(self, self, obj);
   default:
