@@ -40,6 +40,7 @@ static void dir_tables_init(void)
 @(bind ws "[\\t\\n ]")
 @(bind hex "0-9A-Fa-f")
 @(bind at "\\(@[ \\t]*\\)")
+@(bind fmt "\\~\\([\\^<>]\\?[0-9]*\\(,[+\\-0 ]*[0-9]*\\)\\?\\)\\?[asdxXobfepi]:")
 @(bind alpha "A-Za-z_")
 @(bind alpha-noe "A-DF-Za-dfz_")
 @(bind alnum "A-Za-z_0-9")
@@ -155,7 +156,7 @@ syn match txr_ncomment ";.*"@(if txr-p " contained")
 
 syn match txr_hashbang "\%^#!.*"
 
-syn match txr_qat "@at" nextgroup=@{txr-qelem} contained
+syn match txr_qat "@at\(@fmt\)\?" nextgroup=@{txr-qelem} contained
 syn match txr_dot "\." contained
 syn match txr_ident "[@alnum@glyph]*[@alpha@glyph^][@alnum@glyph^]*" contained
 syn match txr_braced_ident "\(#\?:\)\?[[@alnum@glyph^/]\+" contained
