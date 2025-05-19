@@ -1912,7 +1912,7 @@ static val tx_subst_vars(val spec, val bindings, val filter)
                         tostringp(str)));
 
           if (modifiers) {
-            spec = cons(format_field(str, modifiers, filter,
+            spec = cons(format_field(str, nil, modifiers, filter,
                                      pa_123_2(func_n3(txeval), spec, bindings)),
                         rest(spec));
           } else {

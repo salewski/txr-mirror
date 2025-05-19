@@ -3426,7 +3426,9 @@ WLL expanded into multiple string literal objects.
 Quasiliterals are similar to string literals, except that they may
 contain variable references denoted by the usual
 .code @
-syntax. The quasiliteral
+syntax.  Quasiliterals are a feature of \*(TL.
+
+The quasiliteral
 represents a string formed by substituting the values of those variables
 into the literal template. If
 .code a
@@ -3452,12 +3454,100 @@ Instead, there is a
 .code \e@
 escape for encoding a literal
 .code @
-character.  Quasiliterals support the full output variable
+character.  Quasiliterals support the full Output Variable
 syntax. Expressions within variable substitutions follow the evaluation rules
 of \*(TL.  This hasn't always been the case: see the COMPATIBILITY section.
 
 Quasiliterals can be split into multiple lines in the same way as ordinary
 string literals.
+
+Quasiliterals have the following feature not found in Output Variable syntax.
+The
+.code @
+character may be immediately followed by a character sequence
+which specifies a formatting directive understood by the \*(TL
+.code format
+function. The directive is introduced by the
+.code ~
+(tilde)
+character, and terminated by
+.code :
+(colon) which serves only as a delimiter, not constituting part the directive.
+If this optional syntax is specified, the formatting directive is applied to
+the substituted element as if by the
+.code fmt
+function. When the element is a sequence, the conversion is separately applied
+to each element of the sequence, before catenation with the separator string
+specified in the braces.
+
+Examples:
+
+.verb
+  @(bind a 1.23)
+  @(bind b `--> @~8,3f:a <<-`)
+.brev
+
+Here,
+.code b
+receives the string
+.strn "-->    1.230 <<-" .
+The
+.code format
+conversion
+.code "~8,3f"
+is applied to the value of
+.code a
+and the resulting field is then substituted into the quasistring template.
+
+.verb
+  @(bind a (1 2 3 4))
+  @(bind b `--> @~8,3f:a <<-`)
+.brev
+
+Here,
+.code b
+receives the value
+.str "-->    1.000    2.000   -3.000    4.000 <<-"
+since the conversion is distributed over the elements of the list
+.codn b .
+Note that the field width of 8
+is applied to the elements individually.
+
+The following example shows the effect, on a list value, of the combination the
+.code format
+conversion, separator string, field width:
+
+.verb
+  @(bind a (1 2 -3 4))
+  @(bind b `--> @~0,3f:{a "," -40} <<-`)
+.brev
+
+Here,
+.code b
+receives
+.strn "-->                 1.000,2.000,-3.000,4.000 <<-" .
+The values are individually formatted using
+.str "0,3f"
+showing three digits after the decimal point. The resulting
+fields are combined with the
+.str ","
+separator, and the combined result is right-aligned in a 40-character-wide
+field.
+
+It is a syntax error if the formatting directive refers to a nonexistent
+directive letter, or its width and precision fields aren't well-formed.
+Furthermore, the following
+.meta format
+formatting directive features are not supported in quasiliterals;
+if specified, they are treated as invalid syntax.
+The width and precision may not be given as
+.code *
+which in the
+.code format
+family of functions indicates that the value comes from the
+next available argument. The
+.code !
+directive for controlling indentation is likewise unavailable.
 
 .SS* Quasiword List Literals
 

@@ -300,6 +300,7 @@ REQWS   [\t ]+
 NL      (\n|\r|\r\n)
 HEX     [0-9A-Fa-f]
 OCT     [0-7]
+FMT     ~([\^<>]?[0-9]*(,[+\-0 ]*[0-9]*)?)?[asdxXobfepi]:
 
 REGOP   [/()|.*?+~&%\[\]\-]
 
@@ -1158,9 +1159,19 @@ NJPUNC  [^(){},:\[\]"~*^ \t\r\n]
   return ERRTOK;
 }
 
-<QSILIT,QWLIT>@/([[({'^,@]|{TOK}) {
+<QSILIT,QWLIT>@{FMT}?/([[({'^,@]|{TOK}) {
   yy_push_state(QSPECIAL, yyscanner);
+  yylval->val = nil;
+  if (yytext[1] == '~') {
+    yytext[strcspn(yytext, ":")] = 0;
+    yylval->val = string_utf8(yytext + 1);
+  }
   return yytext[0];
+}
+
+<QSILIT,QWLIT>@~ {
+  yyerrprepf(yyg, lit("bad format string after @ in quasiliteral"), nao);
+  return ERRTOK;
 }
 
 <QSILIT,QWLIT>@ {

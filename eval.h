@@ -84,7 +84,8 @@ val eval(val form, val env, val ctx_form);
 val eval_intrinsic(val form, val env, val menv);
 val eval_intrinsic_noerr(val form, val env, val *error_p);
 void trace_check(val name);
-val format_field(val string_or_list, val modifier, val filter, val eval_fun);
+val format_field(val string_or_list, val fmstr,
+                 val modifier, val filter, val eval_fun);
 val subst_vars(val forms, val env, val filter);
 val expand_quasi(val quasi_forms, val menv);
 void run_load_hooks(val load_dyn_env);

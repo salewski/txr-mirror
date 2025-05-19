@@ -14796,8 +14796,8 @@ max_reached:
   put_char(chr('"'), out);
 }
 
-static void out_quasi_str_sym(val name, val mods, val rem_args,
-                              val out, struct strm_ctx *ctx)
+static void out_quasi_str_sym(val name, val mods, val fmt,
+                              val rem_args, val out, struct strm_ctx *ctx)
 {
   val next_elem = car(rem_args);
   val next_elem_char = and3(next_elem && !mods, stringp(next_elem),
@@ -14815,6 +14815,10 @@ static void out_quasi_str_sym(val name, val mods, val rem_args,
                           "abcdefghijklmnopqrstuvwxyz"))
      != length(namestr));
   put_char(chr('@'), out);
+  if (fmt) {
+    put_string(fmt, out);
+    put_char(chr(':'), out);
+  }
   if (need_brace)
     put_char(chr('{'), out);
   put_string(namestr, out);
@@ -14857,14 +14861,14 @@ static void out_quasi_str(val args, val out, struct strm_ctx *ctx)
       val sym = car(elem);
       if (sym == var_s)
       {
-        out_quasi_str_sym(second(elem), third(elem), next,
-                          out, ctx);
+        out_quasi_str_sym(second(elem), third(elem),
+                          fourth(elem), next, out, ctx);
       } else {
         put_char(chr('@'), out);
         obj_print_impl(elem, out, nil, ctx);
       }
     } else if (symbolp(elem)) {
-      out_quasi_str_sym(elem, nil, next, out, ctx);
+      out_quasi_str_sym(elem, nil, nil, next, out, ctx);
     } else {
       obj_print_impl(elem, out, nil, ctx);
     }

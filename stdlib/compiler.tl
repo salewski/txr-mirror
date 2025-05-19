@@ -1892,7 +1892,7 @@
         form))
     form))
 
-(defun expand-quasi-mods (obj mods : form)
+(defun expand-quasi-mods (obj mods fmstr : form)
   (let (plist num sep rng-ix scalar-ix-p flex gens)
     (flet ((get-sym (exp)
              (let ((gen (gensym)))
@@ -1944,26 +1944,39 @@
         (when (> mcount 3)
           (compile-error form "too many formatting modifiers"))
         ^(alet ,(nreverse gens)
-            ,(cond
-               (flex ^(sys:fmt-flex ,obj ',plist
-                                    ,*(remq nil (list* num sep
-                                                       (if scalar-ix-p
-                                                         ^(rcons ,rng-ix nil)
-                                                         rng-ix)
-                                                       (nreverse flex)))))
-               (plist ^(sys:fmt-simple ,obj ,num ,sep, rng-ix ',plist))
-               (rng-ix ^(sys:fmt-simple ,obj ,num ,sep, rng-ix))
-               (sep ^(sys:fmt-simple ,obj ,num ,sep))
-               (num ^(sys:fmt-simple ,obj ,num))
-               (t ^(sys:fmt-simple ,obj ,num))))))))
+            ,(if fmstr
+               (cond
+                 (flex ^(sys:fmt-flex-fmstr ,obj ,fmstr ',plist
+                                            ,*(remq nil (list* num sep
+                                                               (if scalar-ix-p
+                                                                 ^(rcons ,rng-ix nil)
+                                                                 rng-ix)
+                                                               (nreverse flex)))))
+                 (plist ^(sys:fmt-simple-fmstr ,obj ,fmstr ,num ,sep, rng-ix ',plist))
+                 (rng-ix ^(sys:fmt-simple-fmstr ,obj ,fmstr ,num ,sep, rng-ix))
+                 (sep ^(sys:fmt-simple-fmstr ,obj ,fmstr ,num ,sep))
+                 (num ^(sys:fmt-simple-fmstr ,obj ,fmstr ,num))
+                 (t ^(sys:fmt-simple-fmstr ,obj ,fmstr ,num)))
+               (cond
+                 (flex ^(sys:fmt-flex ,obj ',plist
+                                      ,*(remq nil (list* num sep
+                                                         (if scalar-ix-p
+                                                           ^(rcons ,rng-ix nil)
+                                                           rng-ix)
+                                                         (nreverse flex)))))
+                 (plist ^(sys:fmt-simple ,obj ,num ,sep, rng-ix ',plist))
+                 (rng-ix ^(sys:fmt-simple ,obj ,num ,sep, rng-ix))
+                 (sep ^(sys:fmt-simple ,obj ,num ,sep))
+                 (num ^(sys:fmt-simple ,obj ,num))
+                 (t ^(sys:fmt-simple ,obj ,num)))))))))
 
 (defun expand-quasi-args (form)
   (append-each ((el (cdr form)))
     (cond
       ((consp el)
        (caseq (car el)
-         (sys:var (mac-param-bind form (t exp : mods) el
-                    (list (expand-quasi-mods exp mods))))
+         (sys:var (mac-param-bind form (t exp : mods fmstr) el
+                    (list (expand-quasi-mods exp mods fmstr))))
          (sys:quasi (expand-quasi-args el))
          (t (list ^(sys:fmt-simple ,el)))))
       ((bindable el)

@@ -3910,6 +3910,13 @@ val fmt(val string, varg args)
   return formatv(nil, string, args);
 }
 
+val fmt1(val string, val arg)
+{
+    args_decl_constsize(args, ARGS_MIN);
+    args_add(args, arg);
+    return fmt(string, args);
+}
+
 static val put_indent(val stream, struct strm_ops *ops, cnum chars)
 {
   while (chars--)

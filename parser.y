@@ -156,7 +156,8 @@ INLINE val expand_form_ver(val form, int ver)
 %type <val> wordslit wordsqlit buflit buflit_items buflit_item not_a_clause
 %type <chr> regchar
 %type <val> byacc_fool
-%type <lineno> '(' '[' '@'
+%type <val> '@'
+%type <lineno> '(' '['
 
 %nonassoc LOW /* used for precedence assertion */
 %right SYMTOK '{' '}'
@@ -879,7 +880,9 @@ o_var : SYMTOK                  { val expr = symhlpr($1, nil);
       ;
 
 q_var : '@' '{' n_expr n_exprs_opt '}'
-                                { $$ = list(var_s, $3, $4, nao);
+                                { $$ = if3($1,
+                                           list(var_s, $3, $4, $1, nao),
+                                           list(var_s, $3, $4, nao));
                                   rl($$, num(parser->lineno)); }
       | '@' '{' error           { $$ = nil;
                                   yybadtok(yychar, lit("variable spec")); }
@@ -1069,10 +1072,9 @@ list : '(' n_exprs ')'          { $$ = rl($2, num($1)); }
      ;
 
 meta : '@' n_expr               { if (consp($2))
-                                    $$ = rl(cons(expr_s, cons($2, nil)), num($1));
+                                    $$ = rl(cons(expr_s, cons($2, nil)), $2);
                                   else
-                                    $$ = rl(cons(var_s, cons($2, nil)),
-                                            num($1)); }
+                                    $$ = rl(cons(var_s, cons($2, nil)), $2); }
      | '@' error                { $$ = nil;
                                   yybadtok(yychar, lit("meta expression")); }
      ;
@@ -1420,10 +1422,13 @@ quasi_item : litchars           { $$ = $1; }
            | METANUM            { $$ = cons(var_s, cons($1, nil));
                                   rl($$, num(parser->lineno)); }
            | '@' n_expr         { if (integerp($2) || symbolp($2))
-                                    $$ = rlcp_tree(cons(var_s, cons($2, nil)),
-                                                   $2);
+                                  { $$ = rlcp_tree(if3($1,
+                                                       list(var_s, $2,
+                                                            nil, $1, nao),
+                                                       list(var_s, $2, nao)),
+                                                   $2); }
                                   else
-                                    $$ = $2; }
+                                  { $$ = $2; } }
            ;
 
 litchars : LITCHAR              { $$ = mkstring(one, chr($1)); }

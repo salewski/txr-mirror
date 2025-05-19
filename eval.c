@@ -2983,17 +2983,17 @@ static val op_handler_bind(val form, val env)
   return result;
 }
 
-static val fmt_tostring(val obj)
+static val fmt_tostring(val obj, val fmstr)
 {
   return if3(stringp(obj),
-             obj,
+             if3(fmstr, fmt1(fmstr, obj), obj),
              if3(if3(opt_compat && opt_compat <= 174,
                      listp(obj), seqp(obj)),
                  obj,
-                 tostringp(obj)));
+                 if3(fmstr, fmt1(fmstr, obj), tostringp(obj))));
 }
 
-static val fmt_cat(val obj, val sep)
+static val fmt_cat(val obj, val sep, val fmstr)
 {
   val self = lit("quasistring formatting");
 
@@ -3005,20 +3005,21 @@ static val fmt_cat(val obj, val sep)
   case BUF:
     if (!opt_compat || opt_compat > 294)
       return if3(null_or_missing_p(sep),
-                 fmt_cat(tostringp(obj), sep),
+                 fmt_cat(tostringp(obj), sep, fmstr),
                  buf_str_sep(obj, sep, self));
     /* fallthrough */
   default:
     return if3(if3(opt_compat && opt_compat <= 174, listp(obj), seqp(obj)),
-               cat_str(mapcar(func_n1(tostringp), obj),
+               cat_str(mapcar(if3(fmstr,
+                                  pa_12_2(func_n2(fmt1), fmstr),
+                                  func_n1(tostringp)), obj),
                        default_arg(sep, lit(" "))),
                tostringp(obj));
   }
 }
 
-static val do_format_field(val obj, val n, val sep,
-                           val range_ix, val plist,
-                           val filter)
+static val do_format_field(val obj, val n, val sep, val fmstr,
+                           val range_ix, val plist, val filter)
 {
   val str;
 
@@ -3032,7 +3033,7 @@ static val do_format_field(val obj, val n, val sep,
               range_ix, nao);
   }
 
-  str = fmt_cat(obj, sep);
+  str = fmt_cat(obj, sep, fmstr);
 
   {
     val filter_sym = getplist(plist, filter_k);
@@ -3072,7 +3073,7 @@ static val do_format_field(val obj, val n, val sep,
   }
 }
 
-val format_field(val obj, val modifier, val filter, val eval_fun)
+val format_field(val obj, val fmstr, val modifier, val filter, val eval_fun)
 {
   val n = zero, sep = nil;
   val plist = nil;
@@ -3114,15 +3115,28 @@ val format_field(val obj, val modifier, val filter, val eval_fun)
     }
   }
 
-  return do_format_field(obj, n, sep, range_ix, plist, filter);
+  return do_format_field(obj, n, sep, fmstr, range_ix, plist, filter);
 }
 
 static val fmt_simple(val obj, val n, val sep,
-                          val range_ix, val plist)
+                      val range_ix, val plist)
 {
-  return do_format_field(fmt_tostring(obj),
+  return do_format_field(fmt_tostring(obj, nil),
                          default_arg(n, zero),
                          sep,
+                         nil,
+                         default_null_arg(range_ix),
+                         default_null_arg(plist),
+                         nil);
+}
+
+static val fmt_simple_fmstr(val obj, val fmstr, val n, val sep,
+                            val range_ix, val plist)
+{
+  return do_format_field(fmt_tostring(obj, fmstr),
+                         default_arg(n, zero),
+                         sep,
+                         fmstr,
                          default_null_arg(range_ix),
                          default_null_arg(plist),
                          nil);
@@ -3149,7 +3163,37 @@ static val fmt_flex(val obj, val plist, varg args)
     }
   }
 
-  return do_format_field(fmt_tostring(obj), n, sep, range_ix, plist, nil);
+  return do_format_field(fmt_tostring(obj, nil), n, sep,
+                         nil, range_ix, plist, nil);
+}
+
+static val fmt_flex_fmstr(val obj, val fmstr, varg args)
+{
+  cnum ix = 0;
+  val n = zero, sep = nil;
+  val range_ix = nil;
+  val plist = nil;
+
+  if (args_more(args, ix))
+    plist = args_get(args, &ix);
+
+  while (args_more(args, ix)) {
+    val arg = args_get(args, &ix);
+
+    if (integerp(arg)) {
+      n = arg;
+    } else if (stringp(arg)) {
+      sep = arg;
+    } else if (rangep(arg)) {
+      if (to(arg))
+        range_ix = arg;
+      else
+        range_ix = from(arg);
+    }
+  }
+
+  return do_format_field(fmt_tostring(obj, fmstr), n, sep,
+                         fmstr, range_ix, plist, nil);
 }
 
 val subst_vars(val forms, val env, val filter)
@@ -3165,19 +3209,20 @@ val subst_vars(val forms, val env, val filter)
       if (sym == var_s) {
         val expr = second(form);
         val modifiers = third(form);
+        val fmstr = fourth(form);
         val str = eval(expr, env, form);
 
         /* If the object is a sequence, we let format_field deal with the
            conversion to text, because the modifiers influence how
            it is done. */
-        str = fmt_tostring(str);
+        str = fmt_tostring(str, fmstr);
 
         if (modifiers) {
-          forms = cons(format_field(str, modifiers, filter,
+          forms = cons(format_field(str, fmstr, modifiers, filter,
                                     pa_123_1(func_n3(eval), env, form)),
                        rest(forms));
         } else {
-          str = fmt_cat(str, nil);
+          str = fmt_cat(str, nil, fmstr);
           forms = cons(filter_string_tree(filter, str), rest(forms));
         }
 
@@ -7886,7 +7931,9 @@ void eval_init(void)
   reg_fun(intern(lit("display-width"), user_package), func_n1(display_width));
 
   reg_fun(intern(lit("fmt-simple"), system_package), func_n5o(fmt_simple, 1));
+  reg_fun(intern(lit("fmt-simple-fmstr"), system_package), func_n6o(fmt_simple_fmstr, 1));
   reg_fun(intern(lit("fmt-flex"), system_package), func_n2v(fmt_flex));
+  reg_fun(intern(lit("fmt-flex-fmstr"), system_package), func_n2v(fmt_flex_fmstr));
   reg_fun(intern(lit("fmt-join"), system_package), join_f);
   reg_fun(intern(lit("join"), user_package), join_f);
   reg_fun(intern(lit("join-with"), user_package), func_n1v(join_with));

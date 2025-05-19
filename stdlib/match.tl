@@ -1110,6 +1110,10 @@
                          ^@(with ,npos (+ ,end (len ,txt)))
                          ^@(with ,sym (sub-str ,str ,pos ,end))
                          (quasi-match vlist rest (cons sym vars) str npos))))
+               ;; `@~<fmt>:{var whatever}@...` (new binding, unsupported <fmt>)
+               (((@(eq 'sys:var) @sym @nil @nil . @nil) . @nil)
+                (compile-error *match-form*
+                               "variable ~s: format string not supported" sym))
                ;; `@{var whatever}@...`(new binding, unsupported modifiers)
                (((@(eq 'sys:var) @sym @mods . @nil) . @nil)
                 (compile-error *match-form*
