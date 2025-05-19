@@ -6676,7 +6676,7 @@ yyreduce:
 
 /* Line 1806 of yacc.c  */
 #line 1424 "parser.y"
-    { if (integerp((yyvsp[(2) - (2)].val)) || symbolp((yyvsp[(2) - (2)].val)))
+    { if (integerp((yyvsp[(2) - (2)].val)) || symbolp((yyvsp[(2) - (2)].val)) || (yyvsp[(1) - (2)].val))
                                   { (yyval.val) = rlcp_tree(if3((yyvsp[(1) - (2)].val),
                                                        list(var_s, (yyvsp[(2) - (2)].val),
                                                             nil, (yyvsp[(1) - (2)].val), nao),

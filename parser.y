@@ -1421,7 +1421,7 @@ quasi_item : litchars           { $$ = $1; }
            | q_var              { $$ = $1; }
            | METANUM            { $$ = cons(var_s, cons($1, nil));
                                   rl($$, num(parser->lineno)); }
-           | '@' n_expr         { if (integerp($2) || symbolp($2))
+           | '@' n_expr         { if (integerp($2) || symbolp($2) || $1)
                                   { $$ = rlcp_tree(if3($1,
                                                        list(var_s, $2,
                                                             nil, $1, nao),
