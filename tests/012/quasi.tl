@@ -58,6 +58,12 @@
     `<<@~8,3a:s>>` "<<     abc>>"
     `<<@~8,3a:{s ":"}>>` "<< : : : : :a:b:c>>"))
 
+(symacrolet ((n (sqrt 2)))
+  (mtest
+    `@~8,4f:(sqrt 2)` "  1.4142"
+    `@~8,4f:n` "  1.4142"))
+
+
 (compile-only
   (eval-only
     (compile-file (base-name *load-path*) "temp.tlo")

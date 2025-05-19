@@ -4129,9 +4129,13 @@ val expand_quasi(val quasi_forms, val menv)
         val mods = third(form);
         val param_ex = expand(param, menv);
         val mods_ex = expand_var_mods(mods, menv);
+        val fmt = fourth(form);
 
         if (param_ex != param || mods_ex != mods)
-          form_ex = rlcp(list(sym, param_ex, mods_ex, nao), form);
+          form_ex = rlcp(if3(fmt,
+                             list(sym, param_ex, mods_ex, fmt, nao),
+                             list(sym, param_ex, mods_ex, nao)),
+                         form);
       } else {
         if (comp_184)
           form_ex = expand(form, menv);
