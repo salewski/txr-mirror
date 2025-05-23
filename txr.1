@@ -66882,11 +66882,20 @@ Output operations and byte operations are not supported.
 .desc
 The
 .code make-string-byte-input-stream
-function produces an input stream object. Byte read operations on
-this stream object read successive byte values obtained by encoding
+function produces an input stream object. The
+.code get-byte
+operations on this stream type reads successive byte values obtained by
+encoding
 .meta string
-into UTF-8. Character read operations are not supported, and neither
-are output operations.
+into UTF-8. The
+.code get-char
+operation is also supported, via decoding UTF-8 characters
+from the byte sequence. Both
+.code unget-byte
+and
+.code unget-char
+are supported.
+Output and positioning operations are not supported.
 
 .coNP Function @ make-strlist-input-stream
 .synb
@@ -67488,6 +67497,30 @@ first consume the pushed back characters. When those
 are exhausted, then pushed back bytes are consumed and decoded
 as UTF-8. After pushed back bytes are exhausted, bytes are
 read from the buffered stream in the usual way.
+.RE
+
+String byte input streams, created by
+.codn make-string-byte-input-stream ,
+make the following guarantees:
+.RS
+.IP 1.
+Only as many bytes may be pushed back as have been read
+from the stream.
+.IP 2.
+When a character is pushed back, it is converted to a UTF-8
+byte sequence. The byte sequence is then pushed back, in
+reverse order, so that a subsequent
+.code get-char
+operator can recover the same character via UTF-8 decoding.
+If there isn't room to push back all of the bytes,
+an exception of type
+.code file-error
+is thrown thrown.
+.IP 3.
+Since push-back is byte-based, rather than a separate mechanism
+for characters and bytes, as in the case of file streams,
+mixtures of getting and ungetting bytes and characters
+are supported.
 .RE
 
 .coNP Functions @, put-string @, put-line @ put-char and @ put-byte

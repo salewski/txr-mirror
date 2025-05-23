@@ -2081,6 +2081,12 @@ struct byte_input {
   unsigned char *buf;
   size_t size;
   size_t index;
+  utf8_decoder_t ud;
+};
+
+struct byte_input_ungetch {
+  unsigned char buf[8];
+  unsigned char *ptr;
 };
 
 static void byte_in_stream_destroy(val stream)
@@ -2090,6 +2096,53 @@ static void byte_in_stream_destroy(val stream)
   free(bi->buf);
   bi->buf = 0;
   free(bi);
+}
+
+static int byte_in_get_char_callback(mem_t *ctx)
+{
+  struct byte_input *bi = coerce(struct byte_input *, ctx);
+  return (bi->index < bi->size) ? bi->buf[bi->index++] : EOF;
+}
+
+static val byte_in_get_char(val stream)
+{
+  struct byte_input *bi = coerce(struct byte_input *, stream->co.handle);
+  wint_t wch =  utf8_decode(&bi->ud, byte_in_get_char_callback,
+                            coerce(mem_t *, bi));
+  int ch;
+
+  while ((ch = utf8_getc(&bi->ud)) != EOF)
+    if (bi->index > 0)
+      bi->buf[--bi->index] = ch;
+
+  return (wch != WEOF) ? chr(wch) : nil;
+}
+
+static int byte_in_unget_char_callback(int ch, mem_t *ctx)
+{
+  struct byte_input_ungetch *bu = coerce(struct byte_input_ungetch *, ctx);
+  return (bu->ptr > bu->buf) ? *--bu->ptr = ch, 1 : 0;
+}
+
+static val byte_in_unget_char(val stream, val ch)
+{
+  struct byte_input *bi = coerce(struct byte_input *, stream->co.handle);
+  struct byte_input_ungetch bu;
+  unsigned char *bend = bu.buf + sizeof bu.buf;
+
+  bu.ptr = bend;
+
+  (void) utf8_encode(c_chr(ch), byte_in_unget_char_callback, coerce(mem_t *, &bu));
+
+  if (convert(size_t, bend - bu.ptr) > bi->index)
+    uw_throwf(file_error_s,
+              lit("unget-char: cannot push past beginning of byte stream"),
+              nao);
+
+  while (bu.ptr < bend)
+    bi->buf[--bi->index] = *bu.ptr++;
+
+  return ch;
 }
 
 static val byte_in_get_byte(val stream)
@@ -2133,10 +2186,13 @@ static struct strm_ops byte_in_ops =
                               cobj_eq_hash_op,
                               0),
                 wli("byte-input-stream"),
-                0, 0, 0, 0, 0,
+                0, 0, 0, 0,
+                byte_in_get_char,
                 byte_in_get_byte,
+                byte_in_unget_char,
+                byte_in_unget_byte,
                 0,
-                byte_in_unget_byte, 0, 0,
+                generic_fill_buf,
                 0, 0, 0, 0, 0, 0,
                 byte_in_get_error,
                 byte_in_get_error_str,
@@ -2153,6 +2209,7 @@ val make_string_byte_input_stream(val string)
     strm_base_init(&bi->a);
     bi->buf = utf8_dup_to_buf(wstring, &bi->size, 0);
     bi->index = 0;
+    utf8_decoder_init(&bi->ud);
     return cobj(coerce(mem_t *, bi), stream_cls, &byte_in_ops.cobj_ops);
   }
 }

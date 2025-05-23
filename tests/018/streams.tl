@@ -59,3 +59,16 @@
   (unget-byte #x81) #x81
   (unget-byte #xe3) #xe3
   (get-char) #\x3042)
+
+(with-in-string-byte-stream (s "ABCD")
+  (mtest
+    (unget-byte 3 s) :error
+    (get-char s) #\A
+    (get-byte s) 66
+    (get-char s) #\C
+    (unget-char #\x3042 s) #\x3042
+    (get-char s) #\x3042
+    (unget-char #\x3042 s) #\x3042
+    (get-byte s) #xe3
+    (get-char s) #\xdc81
+    (unget-char #\x3042 s) :error))
