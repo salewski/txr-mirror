@@ -375,6 +375,27 @@ wint_t utf8_decode(utf8_decoder_t *ud, int (*get)(mem_t *ctx), mem_t *ctx)
   }
 }
 
+int utf8_getc(utf8_decoder_t *ud)
+{
+  if (ud->tail == ud->head) {
+    return EOF;
+  } else {
+    int ch = ud->buf[ud->back];
+    ud->tail = ud->back = (ud->tail + 1) % 8;
+    return ch;
+  }
+}
+
+int utf8_ungetc(utf8_decoder_t *ud, int ch)
+{
+  unsigned ntail = (ud->tail + 7) % 8;
+  if (ntail == ud->head)
+    return EOF;
+  ud->back = ud->tail = ntail;
+  ud->buf[ud->tail] = ch;
+  return ch;
+}
+
 FILE *w_fopen(const wchar_t *wname, const wchar_t *wmode)
 {
   char *name = utf8_dup_to(wname);

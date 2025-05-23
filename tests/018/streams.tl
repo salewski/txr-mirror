@@ -1,0 +1,61 @@
+(load "../common")
+
+(push-after-load
+  (each ((file '#"test-file"))
+    (remove-path file)))
+
+(file-put-buf "test-file" #b'e38182e38182e38182')
+
+(with-stream (s (open-file "test-file"))
+  (mtest
+    (true s) t
+    (get-byte s) #xe3
+    (get-byte s) #x81
+    (unget-byte #x81 s) #x81
+    (unget-byte #xe3 s) #xe3
+    (get-char s) #\あ))
+
+(with-stream (s (open-file "test-file"))
+  (mtest
+    (true s) t
+    (get-byte s) #xe3
+    (get-char s) #\xdc81
+    (get-byte s) #x82))
+
+(file-put-buf "test-file" #b'e38122e38182e38182')
+
+(with-stream (s (open-file "test-file"))
+  (let ((b (make-buf 256)))
+    (mtest
+      (true s) t
+      (get-char s) #\xdce3
+      (get-byte s) #x81
+      (fill-buf-adjust b 0 s) 7
+      b #b'22e38182e38182')))
+
+(with-stream (s (open-file "test-file"))
+  (mtest
+    (true s) t
+    (unget-char #\a s) #\a
+    (get-byte s) :error
+    (unget-byte 42 s) :error
+    (get-char s) #\a
+    (unget-byte 42 s) 42
+    (get-byte s) 42
+    (get-byte s) #xe3))
+
+(with-stream (s (open-file "test-file"))
+  (mtest
+    (true s) t
+    (unget-char #\a s) #\a
+    (unget-byte 42 s) :error
+    (get-char s) #\a
+    (unget-byte 42 s) 42
+    (get-byte s) 42
+    (get-byte s) #xe3))
+
+(mtest
+  (unget-byte #x82) #x82
+  (unget-byte #x81) #x81
+  (unget-byte #xe3) #xe3
+  (get-char) #\x3042)

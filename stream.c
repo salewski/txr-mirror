@@ -511,9 +511,7 @@ val make_null_stream(void)
   return cobj(coerce(mem_t *, n), stream_cls, &null_ops.cobj_ops);
 }
 
-#if CONFIG_STDIO_STRICT
 enum stdio_op { stdio_none, stdio_read, stdio_write };
-#endif
 
 struct stdio_handle {
   struct strm_base a;
@@ -530,9 +528,7 @@ struct stdio_handle {
   unsigned is_rotated : 8; /* used by tail */
   unsigned is_real_time : 8;
   unsigned is_byte_oriented : 8;
-#if CONFIG_STDIO_STRICT
   enum stdio_op last_op;
-#endif
 #if HAVE_SOCKETS
   val family;
   val type;
@@ -658,10 +654,10 @@ static int se_fflush(FILE *f)
   return ret;
 }
 
-#if CONFIG_STDIO_STRICT
 static void stdio_switch(struct stdio_handle *h, enum stdio_op op)
 {
   if (h->last_op != op) {
+#if CONFIG_STDIO_STRICT
     if (h->f) {
       switch (h->last_op) {
       case stdio_read:
@@ -674,13 +670,12 @@ static void stdio_switch(struct stdio_handle *h, enum stdio_op op)
         break;
       }
     }
-
+#endif
+    if (h->last_op != stdio_none)
+      utf8_decoder_init(&h->ud);
     h->last_op = op;
   }
 }
-#else
-#define stdio_switch(X, Y) ((void) 0)
-#endif
 
 static int stdio_put_char_callback(int ch, mem_t *f)
 {
@@ -915,13 +910,24 @@ static val stdio_get_byte(val stream)
 {
   struct stdio_handle *h = coerce(struct stdio_handle *, stream->co.handle);
 
-  stdio_switch(h, stdio_read);
+  if (h->unget_c) {
+    uw_throwf(file_error_s,
+              lit("get-byte: ~s: pushed-back characters prevent byte reads"),
+              stream, nao);
+  } else {
+    int ch = utf8_getc(&h->ud);
 
-  if (h->f) {
-    int ch = se_getc(h->f);
-    return (ch != EOF) ? num(ch) : stdio_maybe_read_error(stream);
+    if (ch != EOF)
+      return num_fast(ch);
+
+    stdio_switch(h, stdio_read);
+
+    if (h->f) {
+      int ch = se_getc(h->f);
+      return (ch != EOF) ? num(ch) : stdio_maybe_read_error(stream);
+    }
+    return stdio_maybe_read_error(stream);
   }
-  return stdio_maybe_read_error(stream);
 }
 
 static val stdio_unget_char(val stream, val ch)
@@ -934,11 +940,18 @@ static val stdio_unget_char(val stream, val ch)
 static val stdio_unget_byte(val stream, int byte)
 {
   struct stdio_handle *h = coerce(struct stdio_handle *, stream->co.handle);
-
-  errno = 0;
-  return h->f != 0 && ungetc(byte, coerce(FILE *, h->f)) != EOF
-         ? num_fast(byte)
-         : stdio_maybe_error(stream, lit("writing"));
+  if (h->unget_c) {
+    uw_throwf(file_error_s,
+              lit("unget-byte: ~s: previously pushed chars are in the way"),
+              stream, nao);
+  } else {
+    int uch = utf8_ungetc(&h->ud, byte);
+    return (uch == EOF)
+           ? uw_throwf(file_error_s,
+                       lit("unget-byte: ~s: out of space pushing ~s"),
+                       stream, num_fast(byte), nao)
+           : num_fast(byte);
+  }
 }
 
 static ucnum stdio_put_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
@@ -963,17 +976,24 @@ static ucnum stdio_fill_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
 {
   val self = lit("fill-buf");
   struct stdio_handle *h = coerce(struct stdio_handle *, stream->co.handle);
+  int ch;
   if (convert(size_t, len) != len || len > INT_PTR_MAX)
     uw_throwf(error_s, lit("~a: buffer too large"), self, nao);
   if (pos >= len)
     return len;
-  errno = 0;
-  if (h->f != 0) {
-    cnum nread = fread(ptr + pos, 1, len - pos, h->f);
-    if (nread > 0)
-      return pos + nread;
+
+  while (pos < len  && (ch = utf8_getc(&h->ud)) != EOF)
+    ptr[pos++] = ch;
+
+  if (pos < len) {
+    errno = 0;
+    if (h->f != 0) {
+      cnum nread = fread(ptr + pos, 1, len - pos, h->f);
+      if (nread > 0)
+        return pos + nread;
+    }
+    stdio_maybe_read_error(stream);
   }
-  stdio_maybe_read_error(stream);
   return pos;
 }
 

@@ -67441,9 +67441,10 @@ The number of characters that may be pushed back by
 .code unget-char
 is not limited.
 
-Pushing both a byte and a character, in either order, is also unsupported.
-Pushing a byte and then reading a character, or pushing a character and
-reading a byte, are unsupported mixtures of operations.
+Streams may also not support pushing back mixtures of bytes
+and characters, and reading a character when pushed-back bytes
+are present, or reading a byte when pushed-back characters are
+present.
 
 If the stream is binary, then pushing back a byte decrements its position,
 except if the position is already zero. At that point, the position becomes
@@ -67452,6 +67453,42 @@ indeterminate.
 The behavior of pushing back immediately after a
 .code seek-stream
 positioning operation is unspecified.
+
+The position reported by
+.code seek-stream
+when it is invoked with a
+.meta whence
+argument value of
+.code :from-current
+is not required to take into account pushed-back bytes or characters.
+
+Uncompressed file streams, tail streams, pipe streams and socket streams make
+the following guarantees:
+.RS
+.IP 1.
+The stream has room for 7 (seven) pushed-back bytes, which are
+shared with the UTF-8 decoder. When, during the most recent
+character-reading operation, the decoder has encountered invalid
+bytes, it may leave up to three bytes in the push-back buffer. This
+worst case occurs when a four-byte sequence is read whose last
+byte is invalid. In this situation, the application has space for
+four bytes of pushback. A character-reading
+operation which returns a code point not lying in the
+range U+DC00 to U+DCFF deposits no bytes into the pushback buffer.
+.IP 2.
+Characters may be pushed back even when one or more pushed back
+bytes are present. Character pushback is unlimited.
+.IP 3.
+Bytes may not be pushed back when one or more characters have been
+pushed back.
+.IP 4.
+Character-reading operations such as
+.code get-char
+first consume the pushed back characters. When those
+are exhausted, then pushed back bytes are consumed and decoded
+as UTF-8. After pushed back bytes are exhausted, bytes are
+read from the buffered stream in the usual way.
+.RE
 
 .coNP Functions @, put-string @, put-line @ put-char and @ put-byte
 .synb
