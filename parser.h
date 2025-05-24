@@ -70,6 +70,16 @@ struct parser {
   int read_bad_json;
   int read_json_int;
 };
+
+struct shadow_context {
+  struct strm_ops *orig_ops;
+  val stream;
+  unsigned char *buf;
+  size_t size, index;
+  struct yy_buffer_state *bs;
+  scanner_t *scanner;
+};
+
 #endif
 
 enum prime_parser { prime_lisp, prime_interactive, prime_regex, prime_json };
@@ -115,8 +125,11 @@ void parser_resolve_circ(parser_t *);
 void parser_circ_def(parser_t *, val num, val expr);
 val parser_circ_ref(parser_t *, val num);
 void scrub_scanner(scanner_t *, int yy_char, wchar_t *lexeme);
+#ifdef SPACE
 int scanner_has_buffered_bytes(scanner_t *);
-unsigned char *scanner_get_buffered_bytes(scanner_t *, size_t *);
+void scanner_get_buffered_bytes(struct shadow_context *, scanner_t *);
+void scanner_free_buffered_bytes(struct shadow_context *);
+#endif
 int parse_once(val self, val stream, val name);
 int parse(parser_t *parser, val name, enum prime_parser);
 val source_loc(val form);

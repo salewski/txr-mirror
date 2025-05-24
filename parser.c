@@ -96,13 +96,6 @@ static struct shadow_ops_map {
   struct strm_ops *from, *to;
 } shadow_tab[SHADOW_TAB_SIZE];
 
-struct shadow_context {
-  struct strm_ops *orig_ops;
-  val stream;
-  unsigned char *buf;
-  size_t size, index;
-};
-
 struct shadow_ungetch {
   unsigned char buf[8];
   unsigned char *ptr;
@@ -2117,7 +2110,8 @@ static struct strm_ops *shadow_detach(val stream)
   if (sc) {
     s->shadow_obj = 0;
     stream->co.ops = coerce(struct cobj_ops *, ops = sc->orig_ops);
-    free (sc);
+    scanner_free_buffered_bytes(sc);
+    free(sc);
   }
 
   return ops;
@@ -2321,12 +2315,12 @@ void parser_shadow_stream_attach(val self, val target_stream)
   if (!s->shadow_obj) {
     val parser = gethash(stream_parser_hash, target_stream);
     parser_t *p = parser ? coerce(parser_t *, cobj_handle(self, parser, parser_cls)) : 0;
-    scanner_t *sc = p ? p->scanner : 0;
+    scanner_t *yyscan = p ? p->scanner : 0;
     struct strm_ops *shad_ops = 0;
-    struct shadow_context *shad = 0;
+    struct shadow_context *sc = 0;
     int i;
 
-    if (!p || !sc || !scanner_has_buffered_bytes(sc))
+    if (!p || !yyscan || !scanner_has_buffered_bytes(yyscan))
       return;
 
     for (i = 0; i < SHADOW_TAB_SIZE; i++) {
@@ -2348,13 +2342,12 @@ void parser_shadow_stream_attach(val self, val target_stream)
       customize_shad_ops(shad_ops, ops);
     }
 
-    shad = coerce(struct shadow_context *, chk_malloc(sizeof *shad));
-    shad->orig_ops = ops;
-    shad->stream = target_stream;
-    shad->buf = scanner_get_buffered_bytes(sc, &shad->size);
-    shad->index = 0;
+    sc = coerce(struct shadow_context *, chk_malloc(sizeof *sc));
+    sc->orig_ops = ops;
+    sc->stream = target_stream;
+    scanner_get_buffered_bytes(sc, yyscan);
 
-    s->shadow_obj = coerce(mem_t *, shad);
+    s->shadow_obj = coerce(mem_t *, sc);
     target_stream->co.ops = coerce(struct cobj_ops *, shad_ops);
   }
 }
