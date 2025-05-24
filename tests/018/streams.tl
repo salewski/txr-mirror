@@ -77,3 +77,10 @@
   (mtest
     (get-json s) #(1.0)
     (get-string s) "[foo]"))
+
+(with-in-string-byte-stream (s "[1]foo:(1 2 3)x")
+  (mtest
+    (get-json s) #(1.0)
+    (read-until-match #/:/ s t) "foo:"
+    (iread s) (1 2 3)
+    (get-char s) #\x))

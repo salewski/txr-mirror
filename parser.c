@@ -268,7 +268,7 @@ void prime_parser(parser_t *p, val name, enum prime_parser prim)
 void prime_parser_post(parser_t *p, enum prime_parser prim)
 {
   p->eof = (p->recent_tok.yy_char == 0);
-  if (prim == prime_interactive)
+  if (prim == prime_interactive || prim == prime_json)
     p->recent_tok.yy_char = 0;
 }
 
