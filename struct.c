@@ -34,6 +34,7 @@
 #include <limits.h>
 #include <signal.h>
 #include <assert.h>
+#include <wchar.h>
 #include "config.h"
 #include "alloca.h"
 #include "lib.h"
@@ -41,6 +42,8 @@
 #include "eval.h"
 #include "signal.h"
 #include "unwind.h"
+#include "utf8.h"
+#define STREAM_IMPL
 #include "stream.h"
 #include "gc.h"
 #include "args.h"

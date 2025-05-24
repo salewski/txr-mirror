@@ -33,6 +33,7 @@
 #include <string.h>
 #include <limits.h>
 #include <signal.h>
+#include <wchar.h>
 #include "config.h"
 #include "alloca.h"
 #if HAVE_UNISTD_H
@@ -44,6 +45,8 @@
 #include "txr.h"
 #include "signal.h"
 #include "unwind.h"
+#include "utf8.h"
+#define STREAM_IMPL
 #include "stream.h"
 #include "eval.h"
 #include "itypes.h"

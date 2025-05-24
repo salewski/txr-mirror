@@ -68,8 +68,9 @@
 #include "unwind.h"
 #include "args.h"
 #include "sysif.h"
-#include "stream.h"
 #include "utf8.h"
+#define STREAM_IMPL
+#include "stream.h"
 #include "eval.h"
 #include "regex.h"
 #include "txr.h"
@@ -119,7 +120,9 @@ static val shell, shell_arg;
 
 void strm_base_init(struct strm_base *s)
 {
-  static struct strm_base init = { indent_off, 60, 10, 0, 0, 0, 0, 0, nil, 0 };
+  static struct strm_base init = {
+    indent_off, 60, 10, 0, 0, 0, 0, 0, nil, 0, utf8_decoder_initializer
+  };
   *s = init;
 }
 
@@ -518,7 +521,6 @@ struct stdio_handle {
   FILE *f;
   val descr;
   val unget_c;
-  utf8_decoder_t ud;
   val err;
   char *buf;
 #if HAVE_FORK_STUFF
@@ -672,7 +674,7 @@ static void stdio_switch(struct stdio_handle *h, enum stdio_op op)
     }
 #endif
     if (h->last_op != stdio_none)
-      utf8_decoder_init(&h->ud);
+      utf8_decoder_init(&h->a.ud);
     h->last_op = op;
   }
 }
@@ -751,7 +753,7 @@ static val stdio_seek(val stream, val offset, enum strm_whence whence)
       return stdio_ftell(h->f);
     } else {
       if (stdio_fseek(h->f, offset, whence)) {
-        utf8_decoder_init(&h->ud);
+        utf8_decoder_init(&h->a.ud);
         h->unget_c = nil;
         return t;
       }
@@ -897,7 +899,7 @@ static val stdio_get_char(val stream)
       if (ch == 0)
         ch = 0xDC00;
     } else {
-        ch = utf8_decode(&h->ud, stdio_get_char_callback,
+        ch = utf8_decode(&h->a.ud, stdio_get_char_callback,
                          coerce(mem_t *, h->f));
     }
 
@@ -915,7 +917,7 @@ static val stdio_get_byte(val stream)
               lit("get-byte: ~s: pushed-back characters prevent byte reads"),
               stream, nao);
   } else {
-    int ch = utf8_getc(&h->ud);
+    int ch = utf8_getc(&h->a.ud);
 
     if (ch != EOF)
       return num_fast(ch);
@@ -945,7 +947,7 @@ static val stdio_unget_byte(val stream, int byte)
               lit("unget-byte: ~s: previously pushed chars are in the way"),
               stream, nao);
   } else {
-    int uch = utf8_ungetc(&h->ud, byte);
+    int uch = utf8_ungetc(&h->a.ud, byte);
     return (uch == EOF)
            ? uw_throwf(file_error_s,
                        lit("unget-byte: ~s: out of space pushing ~s"),
@@ -982,7 +984,7 @@ static ucnum stdio_fill_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
   if (pos >= len)
     return len;
 
-  while (pos < len  && (ch = utf8_getc(&h->ud)) != EOF)
+  while (pos < len  && (ch = utf8_getc(&h->a.ud)) != EOF)
     ptr[pos++] = ch;
 
   if (pos < len) {
@@ -1312,7 +1314,7 @@ static void tail_strategy(val stream, unsigned long *state)
       return;
     }
 
-    utf8_decoder_init(&h->ud);
+    utf8_decoder_init(&h->a.ud);
   }
 }
 
@@ -1750,7 +1752,6 @@ static val make_stdio_stream_common(FILE *f, val descr, struct cobj_ops *ops)
   h->f = f;
   h->descr = descr;
   h->unget_c = nil;
-  utf8_decoder_init(&h->ud);
   h->err = nil;
   h->buf = 0;
   h->pid = 0;
@@ -2081,7 +2082,6 @@ struct byte_input {
   unsigned char *buf;
   size_t size;
   size_t index;
-  utf8_decoder_t ud;
 };
 
 struct byte_input_ungetch {
@@ -2107,11 +2107,11 @@ static int byte_in_get_char_callback(mem_t *ctx)
 static val byte_in_get_char(val stream)
 {
   struct byte_input *bi = coerce(struct byte_input *, stream->co.handle);
-  wint_t wch =  utf8_decode(&bi->ud, byte_in_get_char_callback,
+  wint_t wch =  utf8_decode(&bi->a.ud, byte_in_get_char_callback,
                             coerce(mem_t *, bi));
   int ch;
 
-  while ((ch = utf8_getc(&bi->ud)) != EOF)
+  while ((ch = utf8_getc(&bi->a.ud)) != EOF)
     if (bi->index > 0)
       bi->buf[--bi->index] = ch;
 
@@ -2209,7 +2209,6 @@ val make_string_byte_input_stream(val string)
     strm_base_init(&bi->a);
     bi->buf = utf8_dup_to_buf(wstring, &bi->size, 0);
     bi->index = 0;
-    utf8_decoder_init(&bi->ud);
     return cobj(coerce(mem_t *, bi), stream_cls, &byte_in_ops.cobj_ops);
   }
 }
@@ -2356,7 +2355,6 @@ struct string_out {
   wchar_t *buf;
   size_t size;
   size_t fill;
-  utf8_decoder_t ud;
   unsigned char byte_buf[4];
   int head, tail;
 };
@@ -2392,13 +2390,13 @@ static val string_out_byte_flush(struct string_out *so, val stream)
   val result = nil;
 
   if (so->tail < so->head) {
-    wint_t ch = utf8_decode(&so->ud, string_out_byte_callback,
+    wint_t ch = utf8_decode(&so->a.ud, string_out_byte_callback,
                             coerce(mem_t *, so));
     int remaining = so->head - so->tail;
     if (remaining != 0)
       memmove(so->byte_buf, so->byte_buf + so->tail, remaining);
     so->head = so->tail = remaining;
-    utf8_decoder_init(&so->ud);
+    utf8_decoder_init(&so->a.ud);
     if (ch == WEOF)
       internal_error("unexpected WEOF from utf8_decode");
     result = string_out_put_char(stream, chr(ch));
@@ -2492,7 +2490,6 @@ val make_string_output_stream(void)
   so->buf = chk_wmalloc(so->size);
   so->fill = 0;
   so->buf[0] = 0;
-  utf8_decoder_init(&so->ud);
   so->head = so->tail = 0;
   return cobj(coerce(mem_t *, so), stream_cls, &string_out_ops.cobj_ops);
 }

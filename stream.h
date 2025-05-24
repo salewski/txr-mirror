@@ -26,6 +26,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifdef STREAM_IMPL
+
 enum strm_whence {
   strm_start = SEEK_SET,
   strm_cur = SEEK_CUR,
@@ -58,6 +60,7 @@ struct strm_base {
   cnum max_depth;
   val close_result;
   struct strm_ctx *ctx;
+  utf8_decoder_t ud;
 };
 
 struct strm_ops {
@@ -128,12 +131,6 @@ struct stdio_mode {
 #define stdio_mode_init_r     { 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, { { 0 } }, -1 }
 #define stdio_mode_init_rpb   { 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, { { 0 } }, -1 }
 
-#define std_input (deref(lookup_var_l(nil, stdin_s)))
-#define std_output (deref(lookup_var_l(nil, stdout_s)))
-#define std_debug (deref(lookup_var_l(nil, stddebug_s)))
-#define std_error (deref(lookup_var_l(nil, stderr_s)))
-#define std_null (deref(lookup_var_l(nil, stdnull_s)))
-
 enum json_fmt {
   json_fmt_default,
   json_fmt_standard
@@ -143,6 +140,14 @@ struct json_opts {
   enum json_fmt fmt : 4;
   unsigned type : 1;
 };
+
+#endif
+
+#define std_input (deref(lookup_var_l(nil, stdin_s)))
+#define std_output (deref(lookup_var_l(nil, stdout_s)))
+#define std_debug (deref(lookup_var_l(nil, stddebug_s)))
+#define std_error (deref(lookup_var_l(nil, stderr_s)))
+#define std_null (deref(lookup_var_l(nil, stdnull_s)))
 
 loc lookup_var_l(val env, val sym);
 
@@ -173,6 +178,8 @@ extern wchar_t path_var_sep_char;
 
 extern val top_stderr;
 
+#ifdef STREAM_IMPL
+
 extern struct cobj_class *stream_cls, *stdio_stream_cls;
 
 void strm_base_init(struct strm_base *s);
@@ -196,6 +203,9 @@ val make_stdio_stream(FILE *, val descr);
 val make_tail_stream(FILE *, val descr);
 val pipe_close_status_helper(val stream, val throw_on_error,
                              int status, val self);
+
+#endif
+
 val stream_fd(val stream);
 #if HAVE_SOCKETS
 val make_sock_stream(FILE *f, val family, val type);

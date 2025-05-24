@@ -34,6 +34,7 @@
 #include <stdarg.h>
 #include <signal.h>
 #include <stdio.h>
+#include <wchar.h>
 #include "config.h"
 #if HAVE_ZLIB
 #include <zlib.h>
@@ -44,9 +45,10 @@
 #include "signal.h"
 #include "unwind.h"
 #include "eval.h"
+#include "utf8.h"
+#define STREAM_IMPL
 #include "stream.h"
 #include "arith.h"
-#include "utf8.h"
 #include "txr.h"
 #include "buf.h"
 

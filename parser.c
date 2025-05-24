@@ -55,6 +55,7 @@
 #include "utf8.h"
 #include "hash.h"
 #include "eval.h"
+#define STREAM_IMPL
 #include "stream.h"
 #if HAVE_ZLIB
 #include "gzio.h"

@@ -57,9 +57,10 @@
 #include "signal.h"
 #include "unwind.h"
 #include "args.h"
+#define STREAM_IMPL
+#include "utf8.h"
 #include "stream.h"
 #include "strudel.h"
-#include "utf8.h"
 #include "filter.h"
 #include "eval.h"
 #include "vm.h"

@@ -40,6 +40,8 @@
 #include "parser.h"
 #include "signal.h"
 #include "unwind.h"
+#include "utf8.h"
+#define STREAM_IMPL
 #include "stream.h"
 #include "gc.h"
 #include "eval.h"
