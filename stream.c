@@ -121,7 +121,7 @@ static val shell, shell_arg;
 void strm_base_init(struct strm_base *s)
 {
   static struct strm_base init = {
-    indent_off, 60, 10, 0, 0, 0, 0, 0, nil, 0, utf8_decoder_initializer
+    indent_off, 60, 10, 0, 0, 0, 0, 0, nil, 0, 0, utf8_decoder_initializer
   };
   *s = init;
 }
@@ -379,13 +379,13 @@ static ucnum generic_put_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
   return i;
 }
 
-static ucnum generic_fill_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
+ucnum generic_fill_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
 {
   val self = lit("fill-buf");
-  struct strm_ops *ops = coerce(struct strm_ops *, stream->co.ops);
   ucnum i;
 
   for (i = pos; i < len; i++) {
+    struct strm_ops *ops = coerce(struct strm_ops *, stream->co.ops);
     val byte = ops->get_byte(stream);
     if (!byte)
       break;
@@ -832,7 +832,6 @@ static val stdio_get_fd(val stream)
 
 val generic_get_line(val stream)
 {
-  struct strm_ops *ops = coerce(struct strm_ops *, stream->co.ops);
   const size_t min_size = 512;
   size_t size = 0;
   size_t fill = 0;
@@ -842,6 +841,7 @@ val generic_get_line(val stream)
   uw_simple_catch_begin;
 
   for (;;) {
+    struct strm_ops *ops = coerce(struct strm_ops *, stream->co.ops);
     val chr = ops->get_char(stream);
     wint_t ch = chr ? convert(wint_t, c_chr(chr)) : WEOF;
 

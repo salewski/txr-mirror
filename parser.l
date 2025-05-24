@@ -28,6 +28,7 @@
 
 %{
 
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
@@ -1552,6 +1553,24 @@ void scrub_scanner(scanner_t *yyg, int yy_char, wchar_t *lexeme)
     rtok->yy_char = 0;
     rtok->yy_lval.lexeme = 0;
   }
+}
+
+int scanner_has_buffered_bytes(scanner_t *yyg)
+{
+  YY_BUFFER_STATE bs = YY_CURRENT_BUFFER;
+  return bs ? (bs->yy_ch_buf + yyg->yy_n_chars - yyg->yy_c_buf_p) > 0 : 0;
+}
+
+unsigned char *scanner_get_buffered_bytes(scanner_t *yyg, size_t *psize)
+{
+  YY_BUFFER_STATE bs = YY_CURRENT_BUFFER;
+  ptrdiff_t size = bs->yy_ch_buf + yyg->yy_n_chars - yyg->yy_c_buf_p;
+  unsigned char *ret = chk_copy_obj(coerce(mem_t *, yyg->yy_c_buf_p),
+                                    convert(size_t, size));
+  ret[0] = yyg->yy_hold_char;
+  *psize = size;
+  yy_flush_buffer(bs, yyg);
+  return ret;
 }
 
 void parser_l_init(void)

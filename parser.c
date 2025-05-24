@@ -75,6 +75,8 @@
 #include "txr.h"
 #include "linenoise/linenoise.h"
 
+#define SHADOW_TAB_SIZE 16
+
 val parser_s, unique_s, circref_s;
 val listener_hist_len_s, listener_multi_line_p_s, listener_sel_inclusive_p_s;
 val listener_pprint_s, listener_greedy_eval_s, listener_auto_compound_s;
@@ -89,6 +91,22 @@ static lino_t *lino_ctx;
 static int repl_level = 0;
 
 static val stream_parser_hash, catch_all, catch_error;
+
+static struct shadow_ops_map {
+  struct strm_ops *from, *to;
+} shadow_tab[SHADOW_TAB_SIZE];
+
+struct shadow_context {
+  struct strm_ops *orig_ops;
+  val stream;
+  unsigned char *buf;
+  size_t size, index;
+};
+
+struct shadow_ungetch {
+  unsigned char buf[8];
+  unsigned char *ptr;
+};
 
 static void yy_tok_mark(struct yy_token *tok)
 {
@@ -749,6 +767,7 @@ static val lisp_parse_impl(val self, enum prime_parser prime,
     parse(pi, if3(std_error != std_null, name, null_string), prime);
     mut(parser);
     gc_state(gc);
+    parser_shadow_stream_attach(self, input_stream);
 
     if (pi->syntax_tree == nao && pi->errors == 0 && !pi->eof)
       continue;
@@ -2089,6 +2108,257 @@ static val me_json(val form, val menv)
   return cdr(form);
 }
 
+static struct strm_ops *shadow_detach(val stream)
+{
+  struct strm_base *s = coerce(struct strm_base *, stream->co.handle);
+  struct strm_ops *ops = coerce(struct strm_ops *, stream->co.ops);
+  struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
+
+  if (sc) {
+    s->shadow_obj = 0;
+    stream->co.ops = coerce(struct cobj_ops *, ops = sc->orig_ops);
+    free (sc);
+  }
+
+  return ops;
+}
+
+static void shadow_destroy_op(val stream)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  ops->cobj_ops.destroy(stream);
+}
+
+static void shadow_mark_op(val stream)
+{
+  struct strm_base *s = coerce(struct strm_base *, stream->co.handle);
+  struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
+  sc->orig_ops->cobj_ops.mark(stream);
+}
+
+static val shadow_put_string(val stream, val str)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->put_string(stream, str);
+}
+
+static val shadow_put_char(val stream, val ch)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->put_char(stream, ch);
+}
+
+static val shadow_put_byte(val stream, int byte)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->put_byte(stream, byte);
+}
+
+static int shadow_get_char_callback(mem_t *ctx)
+{
+  struct strm_base *s = coerce(struct strm_base *, ctx);
+  struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
+  if (sc->index < sc->size) {
+      return sc->buf[sc->index++];
+  } else {
+    val byte = sc->orig_ops->get_byte(sc->stream);
+    return byte ? c_n(byte) : EOF;
+  }
+}
+
+static val shadow_get_char(val stream)
+{
+  struct strm_base *s = coerce(struct strm_base *, stream->co.handle);
+  wint_t wch = utf8_decode(&s->ud, shadow_get_char_callback,
+                            coerce(mem_t *, s));
+  struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
+  struct strm_ops *ops = sc->index < sc->size
+                         ? coerce(struct strm_ops *, stream->co.ops)
+                         : shadow_detach(stream);
+  int ch;
+
+  if (ops->unget_byte)
+    while ((ch = utf8_getc(&s->ud)) != EOF)
+      ops->unget_byte(stream, ch);
+
+  return (wch != WEOF) ? chr(wch) : nil;
+}
+
+static int shadow_unget_char_callback(int ch, mem_t *ctx)
+{
+  struct shadow_ungetch *su = coerce(struct shadow_ungetch *, ctx);
+  return (su->ptr > su->buf) ? *--su->ptr = ch, 1 : 0;
+}
+
+static val shadow_unget_char(val stream, val ch)
+
+{
+  struct strm_base *s = coerce(struct strm_base *, stream->co.handle);
+  struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
+  struct shadow_ungetch su;
+  unsigned char *bend = su.buf + sizeof su.buf;
+
+  su.ptr = bend;
+
+  (void) utf8_encode(c_chr(ch), shadow_unget_char_callback, coerce(mem_t *, &su));
+
+  if (convert(size_t, bend - su.ptr) > sc->index)
+    uw_throwf(file_error_s,
+              lit("unget-char: cannot push past beginning of byte stream"),
+              nao);
+
+  while (su.ptr < bend)
+    sc->buf[--sc->index] = *su.ptr++;
+
+  return ch;
+}
+
+static val shadow_get_byte(val stream)
+{
+  struct strm_base *s = coerce(struct strm_base *, stream->co.handle);
+  struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
+
+  if (sc->index < sc->size) {
+    return num(sc->buf[sc->index++]);
+  } else {
+    struct strm_ops *ops = shadow_detach(sc->stream);
+    return ops->get_byte(stream);
+  }
+}
+
+static val shadow_unget_byte(val stream, int byte)
+{
+  struct strm_base *s = coerce(struct strm_base *, stream->co.handle);
+  struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
+
+  if (sc->index == 0)
+    uw_throwf(file_error_s,
+              lit("unget-byte: cannot push past beginning of byte stream"),
+              nao);
+
+  sc->buf[--sc->index] = byte;
+  return num_fast(byte);
+}
+
+static ucnum shadow_put_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->put_buf(stream, ptr, len, pos);
+}
+
+static val shadow_close(val stream, val throw_on_error)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->close(stream, throw_on_error);
+}
+
+static val shadow_flush(val stream)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->flush(stream);
+}
+
+static val shadow_seek(val stream, val off, enum strm_whence whence)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->seek(stream, off, whence);
+}
+
+static val shadow_truncate(val stream, val len)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->truncate(stream, len);
+}
+
+static struct strm_ops shadow_ops_template =
+  strm_ops_init(cobj_ops_init(eq,
+                              stream_print_op,
+                              shadow_destroy_op,
+                              shadow_mark_op,
+                              cobj_eq_hash_op,
+                              0),
+                wli("shadow-stream"),
+                shadow_put_string, shadow_put_char, shadow_put_byte,
+                generic_get_line, shadow_get_char, shadow_get_byte,
+                shadow_unget_char, shadow_unget_byte,
+                shadow_put_buf, generic_fill_buf,
+                shadow_close, shadow_flush, shadow_seek, shadow_truncate,
+                0, 0,
+                0, 0, 0, 0);
+
+static void customize_shad_ops(struct strm_ops *shad_ops,
+                               struct strm_ops *ops)
+{
+  void (**spfn)(void) = coerce(void (**)(void), &ops->put_string);
+  void (**send)(void) = coerce(void (**)(void), &ops->set_sock_peer);
+  void (**dpfn)(void) = coerce(void (**)(void), &shad_ops->put_string);
+
+  while (spfn <= send) {
+    if (*spfn == 0)
+      *dpfn = 0;
+    else if (*dpfn == 0)
+      *dpfn = *spfn;
+    spfn++;
+    dpfn++;
+  }
+}
+
+/*
+ * The purpose of this oddly named shadow stream is to claw back
+ * data which has been read from the stream and placed into a buffer
+ * inside our flex-generated scanner. The shadow stream patches
+ * into the target stream, replacing its operations with its own.
+ * When the shadow stream is done doling out the recovered bytes,
+ * it uninstalls itself via shadow_detach. Output and positioning
+ * operations also trigger a detach.
+ */
+void parser_shadow_stream_attach(val self, val target_stream)
+{
+  struct strm_base *s = coerce(struct strm_base *,
+                               cobj_handle(self, target_stream, stream_cls));
+  struct strm_ops *ops = coerce(struct strm_ops *, target_stream->co.ops);
+
+  if (!s->shadow_obj) {
+    val parser = gethash(stream_parser_hash, target_stream);
+    parser_t *p = parser ? coerce(parser_t *, cobj_handle(self, parser, parser_cls)) : 0;
+    scanner_t *sc = p ? p->scanner : 0;
+    struct strm_ops *shad_ops = 0;
+    struct shadow_context *shad = 0;
+    int i;
+
+    if (!p || !sc || !scanner_has_buffered_bytes(sc))
+      return;
+
+    for (i = 0; i < SHADOW_TAB_SIZE; i++) {
+      if (shadow_tab[i].from == 0)
+        break;
+      if (shadow_tab[i].from == ops) {
+        shad_ops = shadow_tab[i].to;
+        break;
+      }
+    }
+
+    if (i >= SHADOW_TAB_SIZE)
+      internal_error("shadow_tab overflow");
+
+    if (shad_ops == 0) {
+      shad_ops = coerce(struct strm_ops *,
+                        chk_copy_obj(coerce(mem_t *, &shadow_ops_template),
+                                     sizeof shadow_ops_template));
+      customize_shad_ops(shad_ops, ops);
+    }
+
+    shad = coerce(struct shadow_context *, chk_malloc(sizeof *shad));
+    shad->orig_ops = ops;
+    shad->stream = target_stream;
+    shad->buf = scanner_get_buffered_bytes(sc, &shad->size);
+    shad->index = 0;
+
+    s->shadow_obj = coerce(mem_t *, shad);
+    target_stream->co.ops = coerce(struct cobj_ops *, shad_ops);
+  }
+}
+
 void parse_init(void)
 {
   parser_s = intern(lit("parser"), user_package);
@@ -2135,4 +2405,13 @@ void parse_init(void)
   reg_fun(intern(lit("parse-errors"), user_package), func_n1(parse_errors));
   reg_fun(intern(lit("repl"), system_package), func_n4(repl));
   reg_mac(json_s, func_n2(me_json));
+}
+
+void parser_free_all(void)
+{
+  int i;
+  for (i = 0; i < SHADOW_TAB_SIZE; i++) {
+    free(shadow_tab[i].to);
+    shadow_tab[i].to = 0;
+  }
 }

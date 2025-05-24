@@ -60,6 +60,7 @@ struct strm_base {
   cnum max_depth;
   val close_result;
   struct strm_ctx *ctx;
+  mem_t *shadow_obj;
   utf8_decoder_t ud;
 };
 
@@ -196,6 +197,7 @@ val normalize_mode(struct stdio_mode *m, val mode_str,
 val normalize_mode_no_bin(struct stdio_mode *m, val mode_str,
                           struct stdio_mode m_dfl, val self);
 val set_mode_props(const struct stdio_mode m, val stream);
+ucnum generic_fill_buf(val stream, mem_t *ptr, ucnum len, ucnum pos);
 val generic_get_line(val stream);
 val errno_to_string(val err);
 val make_null_stream(void);

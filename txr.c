@@ -419,6 +419,7 @@ static void free_all(void)
     regex_free_all();
     gc_free_all();
     arith_free_all();
+    parser_free_all();
     free(progname);
   }
 }

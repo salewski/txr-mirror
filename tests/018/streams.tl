@@ -72,3 +72,8 @@
     (get-byte s) #xe3
     (get-char s) #\xdc81
     (unget-char #\x3042 s) :error))
+
+(with-in-string-byte-stream (s "[1][foo]")
+  (mtest
+    (get-json s) #(1.0)
+    (get-string s) "[foo]"))
