@@ -2297,7 +2297,7 @@ static struct strm_ops shadow_ops_template =
                               0),
                 wli("shadow-stream"),
                 shadow_put_string, shadow_put_char, shadow_put_byte,
-                generic_get_line, shadow_get_char, shadow_get_byte,
+                generic_get_string, shadow_get_char, shadow_get_byte,
                 shadow_unget_char, shadow_unget_byte,
                 shadow_put_buf, shadow_fill_buf,
                 shadow_close, shadow_flush, shadow_seek, shadow_truncate,

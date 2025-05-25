@@ -1279,7 +1279,7 @@ static struct strm_ops buf_strm_ops =
                 buf_strm_put_string,
                 buf_strm_put_char,
                 buf_strm_put_byte,
-                generic_get_line,
+                generic_get_string,
                 buf_strm_get_char,
                 buf_strm_get_byte,
                 buf_strm_unget_char,

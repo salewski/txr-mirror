@@ -92,7 +92,7 @@ val stdin_s, stdout_s, stddebug_s, stderr_s, stdnull_s;
 val put_string_s, put_char_s, put_byte_s, get_line_s, get_char_s;
 val get_byte_s, unget_char_s, unget_byte_s, put_buf_s, fill_buf_s;
 val flush_s, seek_s, truncate_s, get_prop_s, set_prop_s;
-val get_error_s, get_error_str_s, clear_error_s, get_fd_s;
+val get_error_s, get_error_str_s, clear_error_s, get_fd_s, get_string_s;
 
 val print_flo_precision_s, print_flo_digits_s, print_flo_format_s;
 val pprint_flo_format_s, print_base_s, print_circle_s;
@@ -183,9 +183,13 @@ static NORETURN val unimpl_put_byte(val stream, int byte)
   unimpl(stream, lit("put-byte"));
 }
 
-static NORETURN val unimpl_get_line(val stream)
+static NORETURN val unimpl_get_string(val stream, ucnum limit,
+                                      wint_t stopchar, val self)
 {
-  unimpl(stream, lit("get-line"));
+  (void) limit;
+  (void) stopchar;
+  (void) self;
+  unimpl(stream, self);
 }
 
 static NORETURN val unimpl_get_char(val stream)
@@ -281,9 +285,12 @@ static val null_put_byte(val stream, int byte)
   return nil;
 }
 
-static val null_get_line(val stream)
+static val null_get_string(val stream, ucnum limit, wint_t stopchar, val self)
 {
   (void) stream;
+  (void) limit;
+  (void) stopchar;
+  (void) self;
   return nil;
 }
 
@@ -406,8 +413,8 @@ void fill_stream_ops(struct strm_ops *ops)
     ops->put_char = unimpl_put_char;
   if (!ops->put_byte)
     ops->put_byte = unimpl_put_byte;
-  if (!ops->get_line)
-    ops->get_line = unimpl_get_line;
+  if (!ops->get_string)
+    ops->get_string = unimpl_get_string;
   if (!ops->get_char)
     ops->get_char = unimpl_get_char;
   if (!ops->get_byte)
@@ -497,7 +504,7 @@ static struct strm_ops null_ops =
                               cobj_eq_hash_op,
                               0),
                 wli("null-stream"),
-                null_put_string, null_put_char, null_put_byte, null_get_line,
+                null_put_string, null_put_char, null_put_byte, null_get_string,
                 null_get_char, null_get_byte,
                 unimpl_unget_char, unimpl_unget_byte,
                 unimpl_put_buf, unimpl_fill_buf,
@@ -830,17 +837,20 @@ static val stdio_get_fd(val stream)
   return h->f ? num(fileno(h->f)) : nil;
 }
 
-val generic_get_line(val stream)
+val generic_get_string(val stream, ucnum limit, wint_t stopchar, val self)
 {
   const size_t min_size = 512;
   size_t size = 0;
   size_t fill = 0;
   wchar_t *volatile buf = 0;
   val out = nil;
+  ucnum count = limit;
+
+  (void) self;
 
   uw_simple_catch_begin;
 
-  for (;;) {
+  for (; limit == UINT_PTR_MAX || count > 0; --count) {
     struct strm_ops *ops = coerce(struct strm_ops *, stream->co.ops);
     val chr = ops->get_char(stream);
     wint_t ch = chr ? convert(wint_t, c_chr(chr)) : WEOF;
@@ -855,7 +865,7 @@ val generic_get_line(val stream)
       size = newsize;
     }
 
-    if (ch == '\n' || ch == WEOF) {
+    if (ch == stopchar || ch == WEOF) {
       buf[fill++] = 0;
       break;
     }
@@ -880,6 +890,20 @@ val generic_get_line(val stream)
   uw_catch_end;
 
   return out;
+}
+
+static void get_line_limited_check(val stream, ucnum limit,
+                                   wint_t stopchar, val self)
+{
+  if (limit != UINT_PTR_MAX)
+    uw_throwf(file_error_s,
+              lit("~a: ~s doesn't support count-limited string read"),
+              self, stream, nao);
+
+  if (stopchar != '\n' && stopchar != WEOF)
+    uw_throwf(file_error_s,
+              lit("~a: ~s doesn't read delimited by character ~s"),
+              self, stream, chr(stopchar), nao);
 }
 
 static val stdio_get_char(val stream)
@@ -1123,7 +1147,7 @@ static struct strm_ops stdio_ops =
                 stdio_put_string,
                 stdio_put_char,
                 stdio_put_byte,
-                generic_get_line,
+                generic_get_string,
                 stdio_get_char,
                 stdio_get_byte,
                 stdio_unget_char,
@@ -1314,12 +1338,12 @@ static void tail_strategy(val stream, unsigned long *state)
   }
 }
 
-static val tail_get_line(val stream)
+static val tail_get_string(val stream, ucnum limit, wint_t stopchar, val self)
 {
   unsigned long state = 0;
   val ret;
 
-  while ((ret = generic_get_line(stream)) == nil)
+  while ((ret = generic_get_string(stream, limit, stopchar, self)) == nil)
     tail_strategy(stream, &state);
 
   return ret;
@@ -1358,7 +1382,7 @@ static struct strm_ops tail_ops =
                 stdio_put_string,
                 stdio_put_char,
                 stdio_put_byte,
-                tail_get_line,
+                tail_get_string,
                 tail_get_char,
                 tail_get_byte,
                 stdio_unget_char,
@@ -1440,7 +1464,7 @@ static struct strm_ops pipe_ops =
                 stdio_put_string,
                 stdio_put_char,
                 stdio_put_byte,
-                generic_get_line,
+                generic_get_string,
                 stdio_get_char,
                 stdio_get_byte,
                 stdio_unget_char,
@@ -1866,9 +1890,14 @@ static void dir_mark(val stream)
   gc_mark(h->err);
 }
 
-static val dir_get_line(val stream)
+static val dir_get_string(val stream, ucnum limit, wint_t stopchar, val self)
 {
   struct dir_handle *h = coerce(struct dir_handle *, stream->co.handle);
+
+  get_line_limited_check(stream, limit, stopchar, self);
+
+  (void) limit;
+  (void) stopchar;
 
   if (h->d == 0) {
     return nil;
@@ -1929,7 +1958,7 @@ static struct strm_ops dir_ops =
                               0),
                 wli("dir-stream"),
                 0, 0, 0,
-                dir_get_line,
+                dir_get_string,
                 0, 0, 0, 0, 0, 0,
                 dir_close,
                 0, 0, 0, 0, 0,
@@ -1970,15 +1999,36 @@ static val find_char(val string, val start, val ch)
   return nil;
 }
 
-static val string_in_get_line(val stream)
+static val string_in_get_string(val stream, ucnum limit,
+                                wint_t stopchar, val self)
 {
   struct string_in *s = coerce(struct string_in *, stream->co.handle);
+  (void) self;
 
   if (length_str_gt(s->string, s->pos)) {
-    val nlpos = find_char(s->string, s->pos, chr('\n'));
-    val result = sub_str(s->string, s->pos, nlpos);
-    set(mkloc(s->pos, stream), nlpos ? plus(nlpos, one) : length_str(s->string));
-    return result;
+    if (limit == UINT_PTR_MAX && stopchar != WEOF) {
+      val chpos = find_char(s->string, s->pos, chr(stopchar));
+      val result = sub_str(s->string, s->pos, chpos);
+      set(mkloc(s->pos, stream), chpos ? plus(chpos, one) : length_str(s->string));
+      return result;
+    } else if (limit == UINT_PTR_MAX && stopchar == WEOF) {
+      val result = sub_str(s->string, s->pos, nil);;
+      set(mkloc(s->pos, stream), length_str(s->string));
+      return result;
+    } else if (limit != UINT_PTR_MAX && stopchar == WEOF) {
+      val topos = min2(length_str(s->string), plus(s->pos, unum(limit)));
+      val result = sub_str(s->string, s->pos, topos);
+      set(mkloc(s->pos, stream), topos);
+      return result;
+    } else {
+      val lpos = min2(length_str(s->string), plus(s->pos, unum(limit)));
+      val chpos = find_char(s->string, s->pos, chr(stopchar));
+      val topos = chpos ? min2(lpos, chpos) : lpos;
+      val nxpos = chpos ? min2(lpos, succ(chpos)) : lpos;
+      val result = sub_str(s->string, s->pos, topos);
+      set(mkloc(s->pos, stream), nxpos);
+      return result;
+    }
   }
 
   return nil;
@@ -2049,7 +2099,7 @@ static struct strm_ops string_in_ops =
                               0),
                 wli("string-input-stream"),
                 0, 0, 0,
-                string_in_get_line,
+                string_in_get_string,
                 string_in_get_char,
                 0,
                 string_in_unget_char,
@@ -2242,9 +2292,12 @@ static void strlist_in_stream_mark(val stream)
   gc_mark(s->list);
 }
 
-static val strlist_in_get_line(val stream)
+static val strlist_in_get_string(val stream, ucnum limit,
+                                 wint_t stopchar, val self)
 {
   struct strlist_in *s = coerce(struct strlist_in *, stream->co.handle);
+
+  get_line_limited_check(stream, limit, stopchar, self);
 
   if (s->string) {
     val result = sub_str(s->string, s->pos, t);
@@ -2339,7 +2392,7 @@ static struct strm_ops strlist_in_ops =
                               0),
                 wli("strlist-input-stream"),
                 0, 0, 0,
-                strlist_in_get_line,
+                strlist_in_get_string,
                 strlist_in_get_char,
                 0,
                 strlist_in_unget_char,
@@ -2662,14 +2715,17 @@ static void cat_stream_print(val stream, val out, val pretty,
   format(out, lit("#<~a ~s>"), name, s->streams, nao);
 }
 
-static val cat_get_line(val stream)
+static val cat_get_string(val stream, ucnum limit, wint_t stopchar, val self)
 {
+  uses_or2;
   struct cat_strm *s = coerce(struct cat_strm *, stream->co.handle);
   val streams = s->streams;
 
   while (streams) {
-    val fs = first(streams);
-    val line = get_line(fs);
+    val fs = or2(first(streams), std_input);
+    struct strm_ops *ops = coerce(struct strm_ops *,
+                                  cobj_ops(self, fs, stream_cls));
+    val line = ops->get_string(fs, limit, stopchar, self);
     if (line)
       return line;
     if ((streams = rest(streams)) != nil) {
@@ -2793,7 +2849,7 @@ static struct strm_ops cat_stream_ops =
                               0),
                 wli("catenated-stream"),
                 0, 0, 0,
-                cat_get_line,
+                cat_get_string,
                 cat_get_char,
                 cat_get_byte,
                 cat_unget_char,
@@ -3037,10 +3093,12 @@ static void record_adapter_mark_op(val stream)
   record_adapter_base_mark(rb);
 }
 
-static val record_adapter_get_line(val stream)
+static val record_adapter_get_string(val stream, ucnum limit,
+                                     wint_t stopchar, val self)
 {
   struct record_adapter_base *rb = coerce(struct record_adapter_base *,
                                          stream->co.handle);
+  get_line_limited_check(stream, limit, stopchar, self);
   return read_until_match(rb->regex, rb->db.target_stream, rb->include_match);
 }
 
@@ -3053,7 +3111,7 @@ static struct strm_ops record_adapter_ops =
                               0),
                 wli("record-adapter"),
                 delegate_put_string, delegate_put_char, delegate_put_byte,
-                record_adapter_get_line, delegate_get_char, delegate_get_byte,
+                record_adapter_get_string, delegate_get_char, delegate_get_byte,
                 delegate_unget_char, delegate_unget_byte,
                 delegate_put_buf, delegate_fill_buf,
                 delegate_close, delegate_flush, delegate_seek,
@@ -3161,7 +3219,21 @@ val get_line(val stream_in)
   val stream = default_arg_strict(stream_in, std_input);
   struct strm_ops *ops = coerce(struct strm_ops *,
                                 cobj_ops(self, stream, stream_cls));
-  return ops->get_line(stream);
+  return ops->get_string(stream, UINT_PTR_MAX, '\n', self);
+}
+
+val get_delimited_string(val stream_in, val nchars_in, val stop_char_in)
+{
+  val self = lit("get-delimited-string");
+  val stream = default_arg_strict(stream_in, std_input);
+  struct strm_ops *ops = coerce(struct strm_ops *,
+                                cobj_ops(self, stream, stream_cls));
+  val nchars = default_null_arg(nchars_in);
+  val stop_char = default_null_arg(stop_char_in);
+  ucnum nc = if3(nchars, c_unum(nchars, self), UINT_PTR_MAX);
+  wint_t sc = if3(stop_char, convert(wint_t, c_chr(stop_char)), WEOF);
+
+  return ops->get_string(stream, nc, sc, self);
 }
 
 val get_char(val stream_in)
@@ -5769,6 +5841,7 @@ void stream_init(void)
   put_char_s = intern(lit("put-char"), user_package);
   put_byte_s = intern(lit("put-byte"), user_package);
   get_line_s = intern(lit("get-line"), user_package);
+  get_string_s = intern(lit("get-string"), user_package);
   get_char_s = intern(lit("get-char"), user_package);
   get_byte_s = intern(lit("get-byte"), user_package);
   unget_char_s = intern(lit("unget-char"), user_package);
@@ -5839,9 +5912,10 @@ void stream_init(void)
   reg_fun(get_error_str_s, func_n1(get_error_str));
   reg_fun(clear_error_s, func_n1(clear_error));
   reg_fun(get_line_s, func_n1o(get_line, 0));
+  reg_fun(intern(lit("get-delimited-string"), user_package), func_n3o(get_delimited_string, 0));
   reg_fun(get_char_s, func_n1o(get_char, 0));
   reg_fun(get_byte_s, func_n1o(get_byte, 0));
-  reg_fun(intern(lit("get-string"), user_package), func_n3o(get_string, 0));
+  reg_fun(get_string_s, func_n3o(get_string, 0));
   reg_fun(put_string_s, func_n2o(put_string, 1));
   reg_fun(intern(lit("put-line"), user_package), func_n2o(put_line, 0));
   reg_fun(put_char_s, func_n2o(put_char, 1));

@@ -67408,6 +67408,46 @@ longer than
 .metn count ,
 but may be shorter.
 
+.coNP Function @ get-delimited-string
+.synb
+.mets (get-delimited-string >> [ stream >> [ count <> [ stop-char ]]])
+.syne
+.desc
+The
+.code get-delimited-string
+function reads characters from a stream, returning them as a
+string.
+
+If the
+.meta count
+argument is given, it should be a non-negative integer. The function
+stops reading when it has accumulated
+.meta count
+characters. If
+.meta count
+is zero, no characters are read and an empty string is returned.
+
+If the
+.meta stop-char
+argument is given, it should be a character. When the function
+reads that character, it discards it and stops reading.
+
+If both
+.meta count
+and
+.meta stop-char
+are specified, the behavior is determined by whichever terminating
+condition occurs first. In the case when exactly
+.meta count
+characters have been read, and the most recently read character is
+.metn stop-char ,
+the semantics of
+.meta stop-char
+prevails, as if
+.meta count
+were absent: the character is ignored and a string consisting
+of the previous characters is returned.
+
 .coNP Functions @ unget-char and @ unget-byte
 .synb
 .mets (unget-char < char <> [ stream ])
@@ -70954,7 +70994,7 @@ subsets of, or all of, the following methods:
 .codn put-string ,
 .codn put-char ,
 .codn put-byte ,
-.codn get-line ,
+.codn get-string ,
 .codn get-char ,
 .codn get-byte ,
 .codn unget-char ,
@@ -71021,18 +71061,31 @@ description of the
 .code put-byte
 stream I/O function.
 
-.coNP Method @ get-line
+.coNP Method @ get-string
 .synb
-.mets << stream .(get-line)
+.mets << stream .(get-string < count << stop-char )
 .syne
 .desc
 The
-.code get-line
+.code get-string
 method is implemented on a stream interface object.
 It should behave in a manner consistent with the
 description of the
-.code get-line
+.code get-delimited-string
 stream I/O function.
+
+This function is used as the basis for the
+.code get-line
+function also.
+
+All arguments are always passed to this method;
+the parameters are not optional. When
+.meta count
+or
+.meta stop-char
+are understood as not specified, they appear as
+.code nil
+values.
 
 .coNP Method @ get-char
 .synb

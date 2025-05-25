@@ -685,7 +685,7 @@ static_def(struct strm_ops dgram_strm_ops =
                 dgram_put_string,
                 dgram_put_char,
                 dgram_put_byte,
-                generic_get_line,
+                generic_get_string,
                 dgram_get_char,
                 dgram_get_byte,
                 dgram_unget_char,

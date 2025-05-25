@@ -70,7 +70,7 @@ struct strm_ops {
   val (*put_string)(val, val);
   val (*put_char)(val, val);
   val (*put_byte)(val, int);
-  val (*get_line)(val);
+  val (*get_string)(val, ucnum limit, wint_t stopchar, val self);
   val (*get_char)(val);
   val (*get_byte)(val);
   val (*unget_char)(val, val);
@@ -94,12 +94,12 @@ struct strm_ops {
 };
 
 #define strm_ops_init(cobj_init_macro, name, put_string, put_char, put_byte, \
-                      get_line, get_char, get_byte, unget_char, unget_byte,  \
+                      get_string, get_char, get_byte, unget_char, unget_byte,\
                       put_buf, fill_buf,                                     \
                       close, flush, seek, truncate, get_prop, set_prop,      \
                       get_error, get_error_str, clear_error, get_fd)         \
 {                                                                            \
-    cobj_init_macro, name, put_string, put_char, put_byte, get_line,         \
+    cobj_init_macro, name, put_string, put_char, put_byte, get_string,       \
     get_char, get_byte, unget_char, unget_byte, put_buf, fill_buf,           \
     close, flush, seek, truncate, get_prop, set_prop,                        \
     get_error, get_error_str, clear_error, get_fd, 0, 0, 0, 0                \
@@ -164,7 +164,7 @@ extern val stdin_s, stdout_s, stddebug_s, stderr_s, stdnull_s;
 extern val put_string_s, put_char_s, put_byte_s, get_line_s, get_char_s;
 extern val get_byte_s, unget_char_s, unget_byte_s, put_buf_s, fill_buf_s;
 extern val close_s, flush_s, seek_s, truncate_s, get_prop_s, set_prop_s;
-extern val get_error_s, get_error_str_s, clear_error_s, get_fd_s;
+extern val get_error_s, get_error_str_s, clear_error_s, get_fd_s, get_string_s;
 
 extern val print_flo_precision_s, print_flo_digits_s, print_flo_format_s;
 extern val pprint_flo_format_s, print_base_s, print_circle_s;
@@ -198,7 +198,7 @@ val normalize_mode_no_bin(struct stdio_mode *m, val mode_str,
                           struct stdio_mode m_dfl, val self);
 val set_mode_props(const struct stdio_mode m, val stream);
 ucnum generic_fill_buf(val stream, mem_t *ptr, ucnum len, ucnum pos);
-val generic_get_line(val stream);
+val generic_get_string(val stream, ucnum limit, wint_t stopchar, val self);
 val errno_to_string(val err);
 val make_null_stream(void);
 val make_stdio_stream(FILE *, val descr);
@@ -233,6 +233,7 @@ val get_error(val stream);
 val get_error_str(val stream);
 val clear_error(val stream);
 val get_line(val);
+val get_delimited_string(val, val nchars, val stop_char);
 val get_char(val);
 val get_byte(val);
 val get_bytes(val self, val, mem_t *ptr, ucnum len);

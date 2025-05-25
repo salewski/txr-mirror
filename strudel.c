@@ -81,12 +81,14 @@ static val strudel_put_byte(val stream, int byte)
   return funcall2(meth, obj, num_fast(byte));
 }
 
-static val strudel_get_line(val stream)
+static val strudel_get_string(val stream, ucnum limit, wint_t stopchar, val self)
 {
   struct strudel_base *sb = coerce(struct strudel_base *, stream->co.handle);
   val obj = sb->obj;
-  val meth = slot(obj, get_line_s);
-  return funcall1(meth, obj);
+  val meth = slot(obj, get_string_s);
+  return funcall4(meth, obj,
+                  if2(limit != UINT_PTR_MAX, unum(limit)),
+                  if2(stopchar != WEOF, chr(stopchar)), self);
 }
 
 static val strudel_get_char(val stream)
@@ -247,7 +249,7 @@ static struct strm_ops strudel_ops =
                               0),
                 wli("struct-delegate-stream"),
                 strudel_put_string, strudel_put_char, strudel_put_byte,
-                strudel_get_line, strudel_get_char, strudel_get_byte,
+                strudel_get_string, strudel_get_char, strudel_get_byte,
                 strudel_unget_char, strudel_unget_byte,
                 strudel_put_buf, strudel_fill_buf,
                 strudel_close, strudel_flush, strudel_seek,

@@ -84,3 +84,58 @@
     (read-until-match #/:/ s t) "foo:"
     (iread s) (1 2 3)
     (get-char s) #\x))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s 3 #\:) "abc"
+    (get-string s) "d:"))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s 4 #\:) "abcd"
+    (get-string s) ":"))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s 5 #\:) "abcd"
+    (get-string s) ""))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s) "abcd:"
+    (get-string s) ""))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s 3) "abc"
+    (get-string s) "d:"))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s 4) "abcd"
+    (get-string s) ":"))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s 5) "abcd:"
+    (get-string s) ""))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s 6) "abcd:"
+    (get-string s) ""))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s) "abcd:"
+    (get-string s) ""))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s : #\:) "abcd"
+    (get-string s) ""))
+
+(with-in-string-stream (s "abcd:")
+  (mtest
+    (get-delimited-string s : #\a) ""
+    (get-string s) "bcd:"))

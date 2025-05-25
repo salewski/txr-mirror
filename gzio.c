@@ -450,7 +450,7 @@ static struct strm_ops gzio_ops_rd =
                 0,
                 0,
                 0,
-                generic_get_line,
+                generic_get_string,
                 gzio_get_char,
                 gzio_get_byte,
                 gzio_unget_char,
