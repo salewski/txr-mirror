@@ -67408,6 +67408,15 @@ longer than
 .metn count ,
 but may be shorter.
 
+The
+.code get-string
+function does not return
+.code nil
+upon reaching the end of the stream. Even if no character are available, it
+returns an empty string.
+This behavior is different from
+.codn get-delimited-string .
+
 .coNP Function @ get-delimited-string
 .synb
 .mets (get-delimited-string >> [ stream >> [ count <> [ stop-char ]]])
@@ -67418,6 +67427,14 @@ The
 function reads characters from a stream, returning them as a
 string.
 
+If
+.code get-delimited-string
+is not able to read any characters from
+.meta stream
+due to the end-of-stream condition, it returns
+.codn nil .
+
+If
 If the
 .meta count
 argument is given, it should be a non-negative integer. The function
@@ -67425,7 +67442,9 @@ stops reading when it has accumulated
 .meta count
 characters. If
 .meta count
-is zero, no characters are read and an empty string is returned.
+is zero, no characters are read and
+.code nil
+is returned.
 
 If the
 .meta stop-char

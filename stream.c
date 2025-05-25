@@ -4403,25 +4403,19 @@ struct strm_ctx *get_ctx(val stream)
 
 val get_string(val stream_in, val nchars_in, val close_after_p)
 {
+  val self = lit("get-string");
   val stream = default_arg_strict(stream_in, std_input);
-  val strstream = make_string_output_stream();
   val nchars = default_null_arg(nchars_in);
-  val ch;
-
-  if (nchars) {
-    for (; gt(nchars, zero) && (ch = get_char(stream));
-         nchars = minus(nchars, one))
-      put_char(ch, strstream);
-  } else {
-    while ((ch = get_char(stream)))
-      put_char(ch, strstream);
-  }
+  ucnum nc = if3(nchars, c_unum(nchars, self), UINT_PTR_MAX);
+  struct strm_ops *ops = coerce(struct strm_ops *,
+                                cobj_ops(self, stream, stream_cls));
+  val str =  ops->get_string(stream, nc, WEOF, self);
 
   if ((missingp(close_after_p) && (!opt_compat || opt_compat > 102)) ||
       default_arg_strict(close_after_p, t))
     close_stream(stream, t);
 
-  return get_string_from_stream(strstream);
+  return str ? str : null_string;
 }
 
 val open_directory(val path)
