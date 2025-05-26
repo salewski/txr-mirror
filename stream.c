@@ -2612,6 +2612,9 @@ static val string_out_seek(val stream, val off, enum strm_whence whence)
   val self = lit("seek-stream");
   val pos, len = nil;
 
+  if (so->buf == 0)
+    string_out_extracted_error(stream);
+
   while (so->head != so->tail)
     string_out_byte_flush(so, stream);
 
