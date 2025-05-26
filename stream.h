@@ -220,7 +220,11 @@ val make_string_input_stream(val);
 val make_string_byte_input_stream(val);
 val make_strlist_input_stream(val);
 val make_string_output_stream(void);
-val get_string_from_stream(val);
+val get_string_from_stream_common(val, val copy_p_in);
+INLINE val get_string_from_stream(val stream)
+{
+  return get_string_from_stream_common(stream, nil);
+}
 val make_strlist_output_stream(void);
 val get_list_from_stream(val);
 val record_adapter(val regex, val stream, val include_match);

@@ -2067,6 +2067,40 @@ static val string_in_unget_char(val stream, val ch)
   return ch;
 }
 
+static val string_in_seek(val stream, val off, enum strm_whence whence)
+{
+  struct string_in *s = coerce(struct string_in *, stream->co.handle);
+  val self = lit("seek-stream");
+  val pos, len = nil;
+
+  if (off == zero && whence == strm_cur) {
+    return s->pos;
+  } else switch (whence) {
+  case strm_start: default:
+    pos = off;
+    break;
+  case strm_cur:
+    pos = plus(s->pos, off);
+    break;
+  case strm_end:
+    pos = plus(len = length_str(s->string), off);
+    break;
+  }
+
+  if (minusp(pos))
+    uw_throwf(file_error_s,
+              lit("~a: ~s: negative position ~s disallowed"),
+              self, stream, pos, nao);
+
+  if (gt(pos, len ? len : length_str(s->string)))
+    uw_throwf(file_error_s,
+              lit("~a: ~s: position ~s lies beyond string length ~s"),
+              self, stream, pos, len, nao);
+
+  s->pos = pos;
+  return t;
+}
+
 static val string_in_get_prop(val stream, val ind)
 {
   if (ind == name_k) {
@@ -2104,8 +2138,8 @@ static struct strm_ops string_in_ops =
                 0,
                 string_in_unget_char,
                 0, 0, 0, 0, 0,
-                0, /* TODO: seek */
-                0, /* TODO: truncate */
+                string_in_seek,
+                0,
                 string_in_get_prop,
                 0,
                 string_in_get_error,
@@ -2419,8 +2453,7 @@ val make_strlist_input_stream(val list)
 struct string_out {
   struct strm_base a;
   wchar_t *buf;
-  size_t size;
-  size_t fill;
+  size_t size, len, fill;
   unsigned char byte_buf[4];
   int head, tail;
 };
@@ -2501,8 +2534,14 @@ static val string_out_put_string(val stream, val str)
       so->buf = coerce(wchar_t *, chk_grow_vec(coerce(mem_t *, so->buf),
                                                old_size, so->size,
                                                sizeof *so->buf));
-    wmemcpy(so->buf + so->fill, s, len + 1);
-    so->fill += len;
+    wmemcpy(so->buf + so->fill, s, len);
+
+    if (so->fill > so->len)
+      wmemset(so->buf + so->len, ' ', so->fill - so->len);
+
+    if ((so->fill += len) > so->len)
+      so->buf[so->len = so->fill] = 0;
+
     return t;
 oflow:
     uw_throwf(error_s, lit("~a: string output stream overflow"), self, nao);
@@ -2532,6 +2571,76 @@ static val string_out_put_byte(val stream, int ch)
   return t;
 }
 
+static val string_out_truncate(val stream, val len)
+{
+  struct string_out *so = coerce(struct string_out *, stream->co.handle);
+  val self = lit("truncate-stream");
+
+  if (so->buf == 0)
+    string_out_extracted_error(stream);
+
+  if (minusp(len))
+    uw_throwf(file_error_s,
+              lit("~a: ~s: negative length ~s specified"),
+              self, stream, len, nao);
+
+  while (so->head != so->tail)
+    string_out_byte_flush(so, stream);
+
+  {
+    size_t newlen = c_unum(len, self);
+
+    if (newlen > so->len) {
+      size_t fs = so->fill;
+      so->fill = newlen;
+      string_out_put_string(stream, null_string);
+      so->fill = fs;
+    } else {
+      so->len = newlen;
+      so->buf[newlen] = 0;
+      if (so->fill > newlen)
+        so->fill = newlen;
+    }
+  }
+
+  return t;
+}
+
+static val string_out_seek(val stream, val off, enum strm_whence whence)
+{
+  struct string_out *so = coerce(struct string_out *, stream->co.handle);
+  val self = lit("seek-stream");
+  val pos, len = nil;
+
+  while (so->head != so->tail)
+    string_out_byte_flush(so, stream);
+
+  pos = unum(so->fill);
+
+  if (off == zero && whence == strm_cur) {
+    return pos;
+  } else switch (whence) {
+  case strm_start:
+    pos = off;
+    break;
+  case strm_cur:
+    pos = plus(pos, off);
+    break;
+  case strm_end:
+    pos = plus(len = unum(so->len), off);
+    break;
+  }
+
+  if (minusp(pos))
+    uw_throwf(file_error_s,
+              lit("~a: ~s: negative position ~s disallowed"),
+              self, stream, pos, nao);
+
+  so->fill = c_unum(pos, self);
+  string_out_put_string(stream, null_string);
+  return t;
+}
+
 static struct strm_ops string_out_ops =
   strm_ops_init(cobj_ops_init(eq,
                               stream_print_op,
@@ -2544,8 +2653,8 @@ static struct strm_ops string_out_ops =
                 string_out_put_char,
                 string_out_put_byte,
                 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, /* TODO: seek; fill-with-spaces semantics if past end. */
-                0,
+                string_out_seek,
+                string_out_truncate,
                 0, 0, 0, 0, 0, 0);
 
 val make_string_output_stream(void)
@@ -2554,33 +2663,43 @@ val make_string_output_stream(void)
   strm_base_init(&so->a);
   so->size = 128;
   so->buf = chk_wmalloc(so->size);
-  so->fill = 0;
+  so->fill = so->len = 0;
   so->buf[0] = 0;
   so->head = so->tail = 0;
   return cobj(coerce(mem_t *, so), stream_cls, &string_out_ops.cobj_ops);
 }
 
-val get_string_from_stream(val stream)
+val get_string_from_stream_common(val stream, val copy_p_in)
 {
   val self = lit("get-string-from-stream");
+  val copy_p = default_null_arg(copy_p_in);
   struct string_out *so = coerce(struct string_out *,
                                  cobj_handle(self, stream, stream_cls));
 
   if (stream->co.ops == &string_out_ops.cobj_ops) {
     val out = nil;
-    wchar_t *buf;
+    wchar_t *buf = so->buf;
+    size_t waste = so->size - so->len;
 
-    if (!so->buf)
+    if (!buf)
       return out;
 
     while (so->head != so->tail)
       out = string_out_byte_flush(so, stream);
 
-    /* Trim to actual size */
-    buf = coerce(wchar_t *, chk_realloc(coerce(mem_t *, so->buf),
-                                        (so->fill + 1) * sizeof *so->buf));
-    so->buf = 0;
-    out = string_own(buf);
+    if (copy_p) {
+      out = string(buf);
+    } else {
+      /* Trim to actual size if waste is more than 25% of the
+       * actual size, and at least 128 chars
+       */
+      if (waste >= 128 && so->size - so->len > so->len / 4)
+        buf = coerce(wchar_t *, chk_realloc(coerce(mem_t *, so->buf),
+                                            (so->len + 1) * sizeof *so->buf));
+      out = string_own(buf);
+      so->buf = 0;
+    }
+
     return out;
   } else {
     type_assert (stream->co.ops == &string_in_ops.cobj_ops,
@@ -5897,7 +6016,7 @@ void stream_init(void)
   reg_fun(intern(lit("make-string-byte-input-stream"), user_package), func_n1(make_string_byte_input_stream));
   reg_fun(intern(lit("make-strlist-input-stream"), user_package), func_n1(make_strlist_input_stream));
   reg_fun(intern(lit("make-string-output-stream"), user_package), func_n0(make_string_output_stream));
-  reg_fun(intern(lit("get-string-from-stream"), user_package), func_n1(get_string_from_stream));
+  reg_fun(intern(lit("get-string-from-stream"), user_package), func_n2o(get_string_from_stream_common, 1));
   reg_fun(intern(lit("make-strlist-output-stream"), user_package), func_n0(make_strlist_output_stream));
   reg_fun(intern(lit("get-list-from-stream"), user_package), func_n1(get_list_from_stream));
   reg_fun(intern(lit("make-byte-input-stream"), user_package), func_n1(make_byte_input_stream));

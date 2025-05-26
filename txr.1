@@ -66873,7 +66873,17 @@ The
 function produces an input stream object. Character read operations on the
 stream object read successive characters from
 .metn string .
-Output operations and byte operations are not supported.
+
+Output operations and byte input operations are not supported.
+The
+.code truncate-stream
+operation is likewise not supported by string input streams.
+
+String input streams support the
+.code seek-stream
+operation. Seeking to a position beyond the length of
+.metn string ,
+or to a negative position, is not permitted and throws an exception.
 
 .coNP Function @ make-string-byte-input-stream
 .synb
@@ -66922,14 +66932,28 @@ String output streams support both character and byte output operations.
 Bytes are assumed to represent a UTF-8 encoding, and are decoded in order
 to form characters which are stored into the string.
 
+String output streams support the
+.code seek-stream
+and
+.code truncate-stream
+operations. Seeking to a position beyond the current length of
+the accumulated string causes the string to be extended with
+space characters. Likewise, truncating to a length beyond the
+current length causes the same extension.
+Truncation to a length which lies below the current position causes the
+position to be moved to the end of the shortened string, so that subsequent
+output will add characters to the string.
+
 If an incomplete UTF-8 code is output, and a character output operation then
-takes place, that code is assumed to be terminated and is decoded as invalid
-bytes.  The UTF-8 decoding machine is reset and ready for the start of a new
-code.
+takes place, or a truncation or repositioning operation takes place, that code
+is assumed to be terminated and is decoded as invalid bytes.  The UTF-8
+decoding machine is reset and ready for the start of a new code.
 
 The
 .code get-string-from-stream
-function is used to retrieve the accumulated string.
+function is used to retrieve the accumulated string. Depending on
+how that function is invoked, the accumulated string may be removed,
+such that the stream can no longer be manipulated.
 
 If the null character is written to a string output stream, the behavior
 is unspecified. \*(TX strings cannot contain null bytes. The pseudo-null
@@ -66942,13 +66966,14 @@ effective internal representation of the null character in external data.
 
 .coNP Function @ get-string-from-stream
 .synb
-.mets (get-string-from-stream << stream )
+.mets (get-string-from-stream < stream <> [ copy-p ])
 .syne
 .desc
 The
 .meta stream
-argument must be a string output stream. This function finalizes
-the data sent to the stream and retrieves the accumulated character string.
+argument must be a string output stream. The function retrieves
+the data accumulated in the string output stream, returning it
+as a string object.
 
 If a partial UTF-8 code has been written to
 .metn stream ,
@@ -66956,7 +66981,36 @@ and then this
 function is called, the byte stream is considered complete and the partial
 code is decoded as invalid bytes.
 
-After this function is called, further output on the stream is not possible.
+If the
+.meta copy-p
+is specified as true, then the function returns a copy of the data,
+without changing the state of
+.metn string .
+
+If
+.meta copy-p
+is is
+.codn nil ,
+which is the parameter's default value when an argument is omitted,
+then
+.code get-string-from-stream
+removes the data from the
+.meta stream
+object. After this removal, further manipulation of the stream, including
+output, truncation and repositioning operations, is not possible.
+Subsequent calls to
+.code get-string-from-stream
+on
+.meta stream
+return
+.codn nil .
+
+Implementation note: the destructive read-out of the string when
+.meta copy-p
+is given as
+.code nil
+allows the function to directly pass ownership of the data to the
+returned string object, without extra memory allocation or copying.
 
 .coNP Function @ make-strlist-output-stream
 .synb

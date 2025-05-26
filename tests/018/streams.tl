@@ -139,3 +139,58 @@
   (mtest
     (get-delimited-string s : #\a) ""
     (get-string s) "bcd:"))
+
+(with-in-string-stream (s "abcde")
+  (mtest
+    (truncate-stream s 3) :error
+    (seek-stream s 10 :from-start) :error
+    (seek-stream s 6 :from-start) :error
+    (seek-stream s 5 :from-start) t
+    (get-char s) nil
+    (seek-stream s 3 :from-start) t
+    (get-char s) #\d
+    (seek-stream s 0 :from-start) t
+    (seek-stream s 0 :from-current) 0
+    (get-char s) #\a
+    (seek-stream s 0 :from-current) 1
+    (seek-stream s -1 :from-start) :error
+    (get-char s) #\b
+    (seek-stream s 0 :from-current) 2
+    (seek-stream s -2 :from-current) t
+    (seek-stream s 0 :from-current) 0
+    (get-char s) #\a
+    (seek-stream s -2 :from-current) :error
+    (seek-stream s 6 :from-current) :error
+    (seek-stream s -1 :from-end) t
+    (seek-stream s 6 :from-end) :error
+    (seek-stream s 1 :from-end) :error
+    (get-char s) #\e))
+
+(with-out-string-stream (s)
+  (mtest
+    (truncate-stream s 8) t
+    (get-string-from-stream s t) "        "
+    (truncate-stream s 5) t
+    (get-string-from-stream s t) "     "
+    (seek-stream s 8 :from-start) t
+    (get-string-from-stream s t) "        "
+    (seek-stream s -1 :from-start) :error
+    (seek-stream s -10 :from-end) :error
+    (seek-stream s 6 :from-start) t
+    (put-char #\6 s) t
+    (get-string-from-stream s t) "      6 "
+    (seek-stream s -8 :from-end) t
+    (put-char #\0 s) t
+    (get-string-from-stream s t) "0     6 "
+    (seek-stream s 0 :from-current) 1
+    (seek-stream s -1 :from-current) t
+    (put-char #\A s) t
+    (get-string-from-stream s t) "A     6 "
+    (put-string "BCDEF" s) t
+    (get-string-from-stream s t) "ABCDEF6 "
+    (put-string "GHI" s) t
+    (get-string-from-stream s) "ABCDEFGHI"
+    (get-string-from-stream s) nil
+    (truncate-stream s 2) :error
+    (seek-stream s 0 :from-current) :error
+    (put-string "X" s) :error))
