@@ -2264,6 +2264,40 @@ static ucnum byte_in_fill_buf(val stream, mem_t *ptr, ucnum len, ucnum pos)
   }
 }
 
+static val byte_in_seek(val stream, val off, enum strm_whence whence)
+{
+  val self = lit("seek-stream");
+  struct byte_input *bi = coerce(struct byte_input *, stream->co.handle);
+  val pos, len = nil;
+
+  if (off == zero && whence == strm_cur) {
+    return unum(bi->index);
+  } else switch (whence) {
+  case strm_start: default:
+    pos = off;
+    break;
+  case strm_cur:
+    pos = plus(unum(bi->index), off);
+    break;
+  case strm_end:
+    pos = plus(len = unum(bi->size), off);
+    break;
+  }
+
+  if (minusp(pos))
+    uw_throwf(file_error_s,
+              lit("~a: ~s: negative position ~s disallowed"),
+              self, stream, pos, nao);
+
+  if (gt(pos, len ? len : (len = unum(bi->size))))
+    uw_throwf(file_error_s,
+              lit("~a: ~s: position ~s lies beyond buffer length ~s"),
+              self, stream, pos, len, nao);
+
+  bi->index = c_unum(pos, self);
+  return t;
+}
+
 static val byte_in_get_error(val stream)
 {
   struct byte_input *bi = coerce(struct byte_input *, stream->co.handle);
@@ -2290,7 +2324,9 @@ static struct strm_ops byte_in_ops =
                 byte_in_unget_byte,
                 0,
                 byte_in_fill_buf,
-                0, 0, 0, 0, 0, 0,
+                0, 0,
+                byte_in_seek,
+                0, 0, 0,
                 byte_in_get_error,
                 byte_in_get_error_str,
                 0, 0);

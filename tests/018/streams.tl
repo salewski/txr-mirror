@@ -66,12 +66,25 @@
     (get-char s) #\A
     (get-byte s) 66
     (get-char s) #\C
+    (seek-stream s 0 :from-current) 3
     (unget-char #\x3042 s) #\x3042
+    (seek-stream s 0 :from-current) 0
     (get-char s) #\x3042
     (unget-char #\x3042 s) #\x3042
     (get-byte s) #xe3
     (get-char s) #\xdc81
-    (unget-char #\x3042 s) :error))
+    (seek-stream s 0 :from-current) 2
+    (unget-char #\x3042 s) :error
+    (seek-stream s -1 :from-start) :error
+    (seek-stream s 0 :from-start) t
+    (seek-stream s 0 :from-end) t
+    (seek-stream s 0 :from-current) 4
+    (seek-stream s 1 :from-end) :error
+    (seek-stream s -1 :from-end) t
+    (seek-stream s 0 :from-current) 3
+    (seek-stream s -4 :from-end) t
+    (seek-stream s 0 :from-current) 0
+    (seek-stream s -5 :from-end) :error))
 
 (with-in-string-byte-stream (s "[1][foo]")
   (mtest
