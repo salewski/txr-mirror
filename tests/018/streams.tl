@@ -236,3 +236,16 @@
     (seek-stream s 0 :from-current) 0
     (truncate-stream s 0) t
     (get-buf-from-stream s) #b''))
+
+(with-in-buf-stream (s #b'00112233445566778899AABCCCDDEEFF')
+  (let ((b (make-buf 0)))
+    (mtest
+      (fill-buf-adjust b 0 s) 0
+      b #b''
+      (seek-stream s 0 :from-current) 0
+      (buf-set-length b 5) 0
+      (fill-buf-adjust b 0 s) 5
+      b #b'0011223344'
+      (seek-stream s -3 :from-end) t
+      (fill-buf-adjust b 0 s) 3
+      b #b'DDEEFF')))
