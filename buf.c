@@ -1213,15 +1213,19 @@ static val buf_strm_seek(val stream, val offset, enum strm_whence whence)
     npos = plus(s->pos, offset);
     break;
   case strm_end:
-    npos = minus(b->len, offset);
+    npos = plus(b->len, offset);
     break;
   default:
     internal_error("invalid whence value");
   }
 
+
   if (minusp(npos))
-    uw_throwf(error_s, lit("~a: cannot seek to negative position ~s"),
+    uw_throwf(file_error_s, lit("~a: cannot seek to negative position ~s"),
               self, npos, nao);
+
+  if (gt(npos, b->len))
+    buf_set_length(s->buf, npos, zero);
 
   s->pos = npos;
   return t;
@@ -1229,8 +1233,22 @@ static val buf_strm_seek(val stream, val offset, enum strm_whence whence)
 
 static val buf_strm_truncate(val stream, val len)
 {
+  val self = lit("truncate-stream");
   struct buf_strm *s = coerce(struct buf_strm *, stream->co.handle);
-  buf_set_length(s->buf, len, zero);
+  struct buf *b = us_buf_handle(s->buf);
+
+  if (ge(len, s->pos)) {
+    buf_set_length(s->buf, len, zero);
+  } else if (minusp(len)) {
+    uw_throwf(file_error_s, lit("~a: negative length~s specified"),
+              self, len, nao);
+  } else {
+    cnum p = c_num(s->pos, self);
+    cnum l = c_num(len, self);
+    buf_set_length(s->buf, s->pos, zero);
+    memset(b->data + l, 0, p - l);
+  }
+
   return t;
 }
 

@@ -194,3 +194,32 @@
     (truncate-stream s 2) :error
     (seek-stream s 0 :from-current) :error
     (put-string "X" s) :error))
+
+(with-in-buf-stream (s (make-buf 16))
+  (mtest
+    (put-char #\A s) t
+    (get-buf-from-stream s) #b'41000000000000000000000000000000'
+    (put-string "BCD" s) t
+    (get-buf-from-stream s) #b'41424344000000000000000000000000'
+    (truncate-stream s -1) :error
+    (seek-stream s -1 :from-start) :error
+    (seek-stream s 0 :from-start) t
+    (put-char #\X s) t
+    (get-buf-from-stream s) #b'58424344000000000000000000000000'
+    (put-buf #b'AABBCCDDEEFF11' 0 s) 7
+    (get-buf-from-stream s) #b'58AABBCCDDEEFF110000000000000000'
+    (put-buf #b'AABBCCDDEEFF1122' 0 s) 8
+    (get-buf-from-stream s) #b'58AABBCCDDEEFF11AABBCCDDEEFF1122'
+    (truncate-stream s 16) t
+    (get-buf-from-stream s) #b'58AABBCCDDEEFF11AABBCCDDEEFF1122'
+    (truncate-stream s 18) t
+    (get-buf-from-stream s) #b'58AABBCCDDEEFF11AABBCCDDEEFF11220000'
+    (truncate-stream s 8) t
+    (get-buf-from-stream s) #b'58AABBCCDDEEFF110000000000000000'
+    (seek-stream s 0 :from-current) 16
+    (truncate-stream s 0) t
+    (get-buf-from-stream s) #b'00000000000000000000000000000000'
+    (seek-stream s -16 :from-end) t
+    (seek-stream s 0 :from-current) 0
+    (truncate-stream s 0) t
+    (get-buf-from-stream s) #b''))

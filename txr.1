@@ -70441,6 +70441,22 @@ object. The stream is then associated with this object.
 If the argument is omitted, a buffer of length zero is created and associated
 with the stream.
 
+Buffer streams support byte and character input and output.
+
+They support the
+.code seek-stream
+and
+.code truncate-stream
+operations. The latter may make be used to make the buffer
+larger or smaller. Enlargement causes the newly created space to be
+filled with zero bytes.
+When
+.code truncate-stream
+is used to specify a length which is below the current position,
+the buffer is not truncated to that length, but rather to the
+current position. The interval between the truncation length
+and the current position is then obliterated with zeros.
+
 .coNP Function @ get-buf-from-stream
 .synb
 .mets (get-buf-from-stream << buf-stream )
