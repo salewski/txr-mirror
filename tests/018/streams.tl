@@ -249,3 +249,20 @@
       (seek-stream s -3 :from-end) t
       (fill-buf-adjust b 0 s) 3
       b #b'DDEEFF')))
+
+(with-in-buf-stream (s (buf-str "ABCD"))
+  (mtest
+    (seek-stream s 0 :from-start) t
+    (unget-byte 3 s) :error
+    (get-char s) #\A
+    (get-byte s) 66
+    (get-char s) #\C
+    (seek-stream s 0 :from-current) 3
+    (unget-char #\x3042 s) #\x3042
+    (seek-stream s 0 :from-current) 0
+    (get-char s) #\x3042
+    (unget-char #\x3042 s) #\x3042
+    (get-byte s) #xe3
+    (get-char s) #\xdc81
+    (seek-stream s 0 :from-current) 2
+    (unget-char #\x3042 s) :error))
