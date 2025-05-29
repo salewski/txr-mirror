@@ -2162,11 +2162,6 @@ struct byte_input {
   size_t index;
 };
 
-struct byte_input_ungetch {
-  unsigned char buf[8];
-  unsigned char *ptr;
-};
-
 static void byte_in_stream_destroy(val stream)
 {
   struct byte_input *bi = coerce(struct byte_input *, stream->co.handle);
@@ -2196,21 +2191,15 @@ static val byte_in_get_char(val stream)
   return (wch != WEOF) ? chr(wch) : nil;
 }
 
-static int byte_in_unget_char_callback(int ch, mem_t *ctx)
-{
-  struct byte_input_ungetch *bu = coerce(struct byte_input_ungetch *, ctx);
-  return (bu->ptr > bu->buf) ? *--bu->ptr = ch, 1 : 0;
-}
-
 static val byte_in_unget_char(val stream, val ch)
 {
   struct byte_input *bi = coerce(struct byte_input *, stream->co.handle);
-  struct byte_input_ungetch bu;
+  struct utf8_tiny_buf bu;
   unsigned char *bend = bu.buf + sizeof bu.buf;
 
   bu.ptr = bend;
 
-  (void) utf8_encode(c_chr(ch), byte_in_unget_char_callback, coerce(mem_t *, &bu));
+  (void) utf8_encode(c_chr(ch), utf8_tiny_buf_putc, coerce(mem_t *, &bu));
 
   if (convert(size_t, bend - bu.ptr) > bi->index)
     uw_throwf(file_error_s,

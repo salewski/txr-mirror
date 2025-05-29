@@ -275,6 +275,12 @@ int utf8_encode(wchar_t wch, int (*put)(int ch, mem_t *ctx), mem_t *ctx)
             num(wch), nao);
 }
 
+int utf8_tiny_buf_putc(int ch, mem_t *ctx)
+{
+  struct utf8_tiny_buf *bu = coerce(struct utf8_tiny_buf *, ctx);
+  return (bu->ptr > bu->buf) ? *--bu->ptr = ch, 1 : 0;
+}
+
 void utf8_decoder_init(utf8_decoder_t *ud)
 {
   ud->state = utf8_init;

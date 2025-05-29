@@ -98,11 +98,6 @@ static struct shadow_ops_map {
   struct strm_ops *from, *to;
 } shadow_tab[SHADOW_TAB_SIZE];
 
-struct shadow_ungetch {
-  unsigned char buf[8];
-  unsigned char *ptr;
-};
-
 static void yy_tok_mark(struct yy_token *tok)
 {
   gc_conservative_mark(tok->yy_lval.val);
@@ -2180,31 +2175,25 @@ static val shadow_get_char(val stream)
   return (wch != WEOF) ? chr(wch) : nil;
 }
 
-static int shadow_unget_char_callback(int ch, mem_t *ctx)
-{
-  struct shadow_ungetch *su = coerce(struct shadow_ungetch *, ctx);
-  return (su->ptr > su->buf) ? *--su->ptr = ch, 1 : 0;
-}
-
 static val shadow_unget_char(val stream, val ch)
 
 {
   struct strm_base *s = coerce(struct strm_base *, stream->co.handle);
   struct shadow_context *sc = coerce(struct shadow_context *, s->shadow_obj);
-  struct shadow_ungetch su;
-  unsigned char *bend = su.buf + sizeof su.buf;
+  struct utf8_tiny_buf bu;
+  unsigned char *bend = bu.buf + sizeof bu.buf;
 
-  su.ptr = bend;
+  bu.ptr = bend;
 
-  (void) utf8_encode(c_chr(ch), shadow_unget_char_callback, coerce(mem_t *, &su));
+  (void) utf8_encode(c_chr(ch), utf8_tiny_buf_putc, coerce(mem_t *, &bu));
 
-  if (convert(size_t, bend - su.ptr) > sc->index)
+  if (convert(size_t, bend - bu.ptr) > sc->index)
     uw_throwf(file_error_s,
               lit("unget-char: cannot push past beginning of byte stream"),
               nao);
 
-  while (su.ptr < bend)
-    sc->buf[--sc->index] = *su.ptr++;
+  while (bu.ptr < bend)
+    sc->buf[--sc->index] = *bu.ptr++;
 
   return ch;
 }

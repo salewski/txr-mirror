@@ -49,7 +49,13 @@ typedef struct utf8_decoder {
 
 #define utf8_decoder_initializer { utf8_init, 0, 0, 0, 0, 0, 0, { 0 } }
 
+struct utf8_tiny_buf {
+  unsigned char buf[8];
+  unsigned char *ptr;
+};
+
 int utf8_encode(wchar_t, int (*put)(int ch, mem_t *ctx), mem_t *ctx);
+int utf8_tiny_buf_putc(int ch, mem_t *ctx);
 void utf8_decoder_init(utf8_decoder_t *);
 wint_t utf8_decode(utf8_decoder_t *,int (*get)(mem_t *ctx), mem_t *ctx);
 int utf8_getc(utf8_decoder_t *);
