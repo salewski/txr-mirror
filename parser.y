@@ -1462,7 +1462,7 @@ wordsqlit : '`'                  { $$ = nil; }
                                    $$ = rlc(cons(qword, $3), $1); }
           ;
 
-buflit : HASH_B_QUOTE '\''               { $$ = make_buf(zero, nil, nil);
+buflit : HASH_B_QUOTE '\''               { $$ = make_buf_fast(0, 0, 0);
                                            end_of_buflit(scnr); }
        | HASH_B_QUOTE buflit_items '\''  { end_of_buflit(scnr);
                                            buf_trim($2);
@@ -1474,7 +1474,7 @@ buflit : HASH_B_QUOTE '\''               { $$ = make_buf(zero, nil, nil);
 
 buflit_items : buflit_items buflit_item { buf_put_u8($1, length_buf($$), $2);
                                           $$ = $1; }
-             | buflit_item              { $$ = make_buf(zero, nil, num_fast(512));
+             | buflit_item              { $$ = make_buf_fast(0, 0, 512);
                                           buf_put_u8($$, zero, $1); }
              ;
 

@@ -5855,7 +5855,7 @@ val ffi_put(val obj, val type)
 {
   val self = lit("ffi-put");
   struct txr_ffi_type *tft = ffi_type_struct_checked(self, type);
-  val buf = make_buf(num(tft->dynsize(tft, obj, self)), zero, nil);
+  val buf = make_buf_fast(tft->dynsize(tft, obj, self), 0, 0);
   mem_t *dst = buf_get(buf, self);
   tft->put(tft, obj, dst, self);
   return buf;

@@ -26,7 +26,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-val make_buf(val len, val init_val, val alloc_size);
+val make_buf(val len, val init_pat, val alloc_size);
+val make_buf_fast(ucnum len, int init_val, ucnum alloc_size);
 val bufp(val object);
 val make_borrowed_buf(ucnum len, mem_t *data);
 val init_borrowed_buf(obj_t *buf, ucnum len, mem_t *data);

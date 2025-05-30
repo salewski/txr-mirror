@@ -1777,7 +1777,7 @@ void seq_build_init(val self, seq_build_t *bu, val likeobj)
     bu->ops = &sb_str_ops;
     break;
   case BUF:
-    bu->obj = make_buf(zero, zero, num_fast(32));
+    bu->obj = make_buf_fast(0, 0, 32);
     bu->ops = &sb_buf_ops;
     break;
   case COBJ:

@@ -3483,7 +3483,7 @@ val get_line_as_buf(val stream_in)
   val stream = default_arg_strict(stream_in, std_input);
   struct strm_ops *ops = coerce(struct strm_ops *,
                                 cobj_ops(self, stream, stream_cls));
-  val buf = make_buf(zero, nil, num_fast(128));
+  val buf = make_buf_fast(0, 0, 128);
   unsigned char bytes[128];
   size_t count = 0;
 
@@ -5941,7 +5941,7 @@ val iobuf_get(void)
     iobuf_free_list = next;
     return buf;
   } else {
-    return make_buf(num_fast(BUFSIZ), nil, nil);
+    return make_buf_fast(BUFSIZ, 0, BUFSIZ);
   }
 }
 

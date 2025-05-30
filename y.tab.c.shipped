@@ -6807,7 +6807,7 @@ yyreduce:
 
 /* Line 1806 of yacc.c  */
 #line 1465 "parser.y"
-    { (yyval.val) = make_buf(zero, nil, nil);
+    { (yyval.val) = make_buf_fast(0, 0, 0);
                                            end_of_buflit(scnr); }
     break;
 
@@ -6841,7 +6841,7 @@ yyreduce:
 
 /* Line 1806 of yacc.c  */
 #line 1477 "parser.y"
-    { (yyval.val) = make_buf(zero, nil, num_fast(512));
+    { (yyval.val) = make_buf_fast(0, 0, 512);
                                           buf_put_u8((yyval.val), zero, (yyvsp[(1) - (1)].val)); }
     break;
 

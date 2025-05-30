@@ -229,6 +229,20 @@ val make_buf(val len, val init_pat, val alloc_size)
   return obj;
 }
 
+val make_buf_fast(ucnum len, int init_val, ucnum alloc_size)
+{
+  val obj = make_obj();
+  bug_unless (alloc_size != BUF_BORROWED);
+  if (alloc_size == 0)
+    alloc_size = len;
+  obj->b.type = BUF;
+  obj->b.data = chk_malloc(alloc_size);
+  obj->b.len = len;
+  obj->b.size = alloc_size;
+  memset(obj->b.data, init_val, len);
+  return obj;
+}
+
 val bufp(val object)
 {
   return tnil(type(object) == BUF);
@@ -460,7 +474,7 @@ val sub_buf(val buf, val from, val to)
   to = max2(zero, min2(to, len));
 
   if (ge(from, to)) {
-    return make_buf(zero, nil, zero);
+    return make_buf_fast(0, 0, 0);
   } else if (from == zero && to == len) {
     return buf;
   } else {
@@ -591,7 +605,7 @@ val replace_buf(val buf, val items, val from, val to)
 val buf_list(val list)
 {
   val self = lit("buf-list");
-  val buf = make_buf(zero, zero, num_fast(32));
+  val buf = make_buf_fast(0, 0, 32);
   struct buf *b = us_buf_handle(buf);
   seq_iter_t iter;
   val elem;
@@ -1396,7 +1410,7 @@ val make_buf_stream(val buf_opt)
 {
   val self = lit("make-buf-stream");
   val stream;
-  val buf = default_arg(buf_opt, make_buf(zero, zero, num_fast(64)));
+  val buf = default_arg(buf_opt, make_buf_fast(0, 0, 64));
   struct buf_strm *s = coerce(struct buf_strm *, chk_malloc(sizeof *s));
 
   (void) buf_handle(buf, self);
@@ -1755,8 +1769,7 @@ val buf_fash(val buf, val bits)
     ucnum bytes = b / 8;
 
     if (bytes >= len) {
-      val len = unum(bh->len);
-      return make_buf(len, zero, len);
+      return make_buf_fast(bh->len, 0, bh->len);
     } else {
       ucnum r = b % 8;
       unsigned acc = 0;
@@ -1780,8 +1793,7 @@ val buf_fash(val buf, val bits)
     ucnum bytes = (-b) / 8;
 
     if (bytes >= len) {
-      val len = unum(bh->len);
-      return make_buf(len, zero, len);
+      return make_buf_fast(bh->len, 0, bh->len);
     } else {
       ucnum r = (-b) % 8;
       unsigned acc = 0;
@@ -1815,9 +1827,9 @@ val buf_and(val bufa, val bufb)
   ucnum lb = bb->len;
 
   if (la == 0) {
-    return make_buf(unum(bb->len), zero, unum(bb->len));
+    return make_buf_fast(bb->len, 0, bb->len);
   } else if (lb == 0) {
-    return make_buf(unum(ab->len), zero, unum(ab->len));
+    return make_buf_fast(ab->len, 0, ab->len);
   } else if (la < lb) {
     return buf_and(bufb, bufa);
   } else {
@@ -1946,7 +1958,7 @@ val buf_trunc(val buf, val bits)
   ucnum l = bh->len;
 
   if (b <= 0) {
-    return make_buf(zero, nil, zero);
+    return make_buf_fast(0, 0, 0);;
   } else {
     ucnum bytes = (b + 7) / 8;
     val obuf = make_ubuf(bytes);
