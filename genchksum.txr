@@ -113,7 +113,7 @@ val @{s.cname}_stream(val stream, val nbytes, val buf_in)
   val self = lit("@{s.cname}-stream");
   unsigned char *hash;
   val buf = chksum_ensure_buf(self, buf_in,
-                              num_fast(@{s.hashlen}),
+                              @{s.hashlen},
                               &hash, lit(@{s.strname}));
   @{s.cname}_stream_impl(stream, nbytes, hash, self);
   return buf;
@@ -131,11 +131,11 @@ static void @{s.cname}_szmax_upd(@{s.type} *pctx, mem_t *data, ucnum len)
     @{s.update}(pctx, data, len);
 }
 
-static void @{s.cname}_buf(val buf, unsigned char *hash, val self)
+static void @{s.cname}_buf(val buf, unsigned char *hash)
 {
   @{s.type} ctx;
   @{s.init}(&ctx);
-  @{s.cname}_szmax_upd(&ctx, buf->b.data, c_unum(buf->b.len, self));
+  @{s.cname}_szmax_upd(&ctx, buf->b.data, buf->b.len);
   @{s.final}(&ctx, hash);
 }
 
@@ -154,7 +154,7 @@ val @{s.cname}(val obj, val buf_in)
   val self = lit("@{s.cname}");
   unsigned char *hash;
   val buf = chksum_ensure_buf(self, buf_in,
-                              num_fast(@{s.hashlen}),
+                              @{s.hashlen},
                               &hash, lit(@{s.strname}));
   switch (type(obj)) {
   case STR:
@@ -163,7 +163,7 @@ val @{s.cname}(val obj, val buf_in)
     @{s.cname}_str(obj, hash, self);
     return buf;
   case BUF:
-    @{s.cname}_buf(obj, hash, self);
+    @{s.cname}_buf(obj, hash);
     return buf;
   case COBJ:
     if (streamp(obj)) {
@@ -217,7 +217,7 @@ val @{s.cname}_hash(val ctx, val obj)
     }
     break;
   case BUF:
-    @{s.cname}_szmax_upd(pctx, obj->b.data, c_unum(obj->b.len, self));
+    @{s.cname}_szmax_upd(pctx, obj->b.data, obj->b.len);
     break;
   case CHR:
     utf8_encode(c_ch(obj), @{s.cname}_utf8_byte_callback,
@@ -255,7 +255,7 @@ val @{s.cname}_end(val ctx, val buf_in)
   unsigned char *hash;
   @{s.type} *pctx = coerce(@{s.type} *,
                            cobj_handle(self, ctx, @{s.cname}_ctx_cls));
-  val buf = chksum_ensure_buf(self, buf_in, num_fast(@{s.hashlen}),
+  val buf = chksum_ensure_buf(self, buf_in, @{s.hashlen},
                               &hash, lit(@{s.strname}));
   @{s.final}(pctx, hash);
   @{s.init}(pctx);

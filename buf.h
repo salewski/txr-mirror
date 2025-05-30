@@ -28,10 +28,10 @@
 
 val make_buf(val len, val init_val, val alloc_size);
 val bufp(val object);
-val make_borrowed_buf(val len, mem_t *data);
-val init_borrowed_buf(obj_t *buf, val len, mem_t *data);
-val make_owned_buf(val len, mem_t *data);
-val make_duplicate_buf(val len, mem_t *data);
+val make_borrowed_buf(ucnum len, mem_t *data);
+val init_borrowed_buf(obj_t *buf, ucnum len, mem_t *data);
+val make_owned_buf(ucnum len, mem_t *data, val self);
+val make_duplicate_buf(ucnum len, mem_t *data, val self);
 val copy_buf(val buf);
 val buf_trim(val buf);
 val buf_set_length(val obj, val len, val init_val);
@@ -44,7 +44,7 @@ val replace_buf(val buf, val items, val from, val to);
 val buf_list(val list);
 val buf_put_buf(val dbuf, val sbuf, val pos);
 
-void buf_put_bytes(val buf, val pos, mem_t *ptr, cnum size, val self);
+void buf_put_bytes(val buf, val pos, mem_t *ptr, ucnum size, val self);
 
 #if HAVE_I8
 val buf_put_i8(val buf, val pos, val num);
@@ -78,7 +78,7 @@ val buf_put_float(val buf, val pos, val num);
 val buf_put_double(val buf, val pos, val num);
 val buf_put_cptr(val buf, val pos, val cptr);
 
-void buf_get_bytes(val buf, val pos, mem_t *ptr, cnum size, val self);
+void buf_get_bytes(val buf, val pos, mem_t *ptr, ucnum size, val self);
 
 #if HAVE_I8
 val buf_get_i8(val buf, val pos);

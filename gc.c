@@ -414,6 +414,7 @@ tail_call:
   case LIT:
   case BGNUM:
   case FLNUM:
+  case BUF:
     return;
   case CONS:
     mark_obj(obj->c.car);
@@ -472,9 +473,6 @@ tail_call:
   case RNG:
     mark_obj(obj->rn.from);
     mark_obj_tail(obj->rn.to);
-  case BUF:
-    mark_obj(obj->b.len);
-    mark_obj_tail(obj->b.size);
   case TNOD:
     mark_obj(obj->tn.left);
     mark_obj(obj->tn.right);

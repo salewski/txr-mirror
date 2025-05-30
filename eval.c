@@ -6058,7 +6058,8 @@ static val map_common(val self, val fun, varg lists,
                                     if3(over_limit,
                                         chk_malloc(argc * sizeof *iter_array),
                                         alloca(argc * sizeof *iter_array)));
-    val buf = if2(over_limit, make_owned_buf(one, coerce(mem_t *, iter_array)));
+    val buf = if2(over_limit,
+                  make_owned_buf(1, coerce(mem_t *, iter_array), self));
     seq_build_t out = all_zero_init;
     args_decl(args_fun, max(argc, ARGS_MIN));
 

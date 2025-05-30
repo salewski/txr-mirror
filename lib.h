@@ -360,8 +360,8 @@ struct range {
 struct buf {
   obj_common;
   mem_t *data;
-  val len;
-  val size;
+  ucnum len;
+  ucnum size;
 };
 
 struct tnod {
