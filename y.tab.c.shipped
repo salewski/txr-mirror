@@ -6833,7 +6833,7 @@ yyreduce:
 
 /* Line 1806 of yacc.c  */
 #line 1475 "parser.y"
-    { buf_put_u8((yyvsp[(1) - (2)].val), length_buf((yyval.val)), (yyvsp[(2) - (2)].val));
+    { buf_put_u8((yyvsp[(1) - (2)].val), length_buf((yyvsp[(1) - (2)].val)), (yyvsp[(2) - (2)].val));
                                           (yyval.val) = (yyvsp[(1) - (2)].val); }
     break;
 
@@ -6849,7 +6849,7 @@ yyreduce:
 
 /* Line 1806 of yacc.c  */
 #line 1481 "parser.y"
-    { (yyval.val) = num((yyvsp[(1) - (2)].chr) << 4 | (yyvsp[(2) - (2)].chr)); }
+    { (yyval.val) = num_fast((yyvsp[(1) - (2)].chr) << 4 | (yyvsp[(2) - (2)].chr)); }
     break;
 
   case 455:
