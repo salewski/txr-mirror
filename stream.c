@@ -2724,8 +2724,8 @@ val get_string_from_stream_common(val stream, val copy_p_in)
       if (waste >= 128 && so->size - so->len > so->len / 4)
         buf = coerce(wchar_t *, chk_realloc(coerce(mem_t *, so->buf),
                                             (so->len + 1) * sizeof *so->buf));
-      out = string_own(buf);
       so->buf = 0;
+      out = string_own(buf);
     }
 
     return out;
