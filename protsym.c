@@ -44,42 +44,43 @@ extern val be_uint16_s, be_uint32_s, be_uint64_s, bignum_s, bind_s;
 extern val bit_s, bitset_s, blksize_k, blksize_s, block_s;
 extern val block_star_s, blocks_k, blocks_s, bool_s, bstr_d_s;
 extern val bstr_s, bstr_s_s, buf_d_s, buf_s, byte_oriented_k;
-extern val call_s, car_s, carray_s, case_error_s, caseq_s;
-extern val caseq_star_s, caseql_s, caseql_star_s, casequal_s, casequal_star_s;
-extern val cases_s, cat_s, catch_frame_s, catch_s, cbrt_s;
-extern val cdigit_k, cdr_s, ceil1_s, ceil_s, char_s;
-extern val chars_k, child_env_s, choose_s, chr_s, chset_s;
-extern val circref_s, clear_error_s, close_s, closure_s, cobj_s;
-extern val coll_s, collect_each_s, collect_each_star_s, collect_s, colon_k;
-extern val compile_only_s, compiler_let_s, compl_s, compound_s, cond_s;
-extern val cons_s, const_foldable_s, continue_k, continue_s, copy_s;
-extern val copysign_s, cos_s, cosh_s, counter_k, cptr_s;
-extern val cset_s, cspace_k, ctime_k, ctime_nsec_s, ctime_s;
-extern val cur_s, cword_char_k, data_s, day_s, decline_k;
-extern val defex_s, deffilter_s, define_s, defmacro_s, defparm_s;
-extern val defparml_s, defr_warning_s, defsymacro_s, defun_s, defvar_s;
-extern val defvarl_s, derived_s, dev_k, dev_s, digit_k;
-extern val dir_s, dirent_s, div_s, do_s, dohash_s;
-extern val double_s, downcase_k, drem_s, dst_s, dvbind_s;
-extern val dwim_s, each_op_s, each_s, each_star_s, elemtype_s;
-extern val elif_s, else_s, empty_s, enum_s, enumed_s;
-extern val env_k, env_s, eof_s, eol_s, eq_based_k;
-extern val eq_s, eql_based_k, eql_s, equal_based_k, equal_s;
-extern val erf_s, erfc_s, error_s, eval_error_s, eval_only_s;
-extern val evenp_s, exp10_s, exp2_s, exp_s, expm1_s;
-extern val expr_s, expt_s, exptmod_s, fail_s, fbind_s;
-extern val fd_k, fdim_s, ffi_call_desc_s, ffi_closure_s, ffi_type_s;
-extern val file_error_s, fill_buf_s, filter_k, filter_s, filters_s;
-extern val finally_s, finish_k, first_s, fixnum_s, flatten_s;
-extern val flet_s, float_s, floor1_s, floor_s, flush_s;
-extern val fmax_s, fmin_s, for_op_s, for_s, for_star_s;
-extern val force_s, forget_s, form_k, format_s, freeform_s;
-extern val from_current_k, from_end_k, from_list_s, from_start_k, frombase64_k;
-extern val frombase64url_k, fromhtml_k, frompercent_k, fromurl_k, fun_k;
-extern val fun_s, fuzz_s, gamma_s, gap_k, gather_s;
-extern val gc_prot_array_s, ge_s, gen_s, generate_s, gensym_counter_s;
-extern val get_byte_s, get_char_s, get_error_s, get_error_str_s, get_fd_s;
-extern val get_line_s, get_prop_s, gid_k, gid_s, gmtoff_s;
+extern val call_s, car_s, carray_s, case_error_s, case_s;
+extern val case_star_s, caseq_s, caseq_star_s, caseql_s, caseql_star_s;
+extern val casequal_s, casequal_star_s, cases_s, cat_s, catch_frame_s;
+extern val catch_s, cbrt_s, cdigit_k, cdr_s, ceil1_s;
+extern val ceil_s, char_s, chars_k, child_env_s, choose_s;
+extern val chr_s, chset_s, circref_s, clear_error_s, close_s;
+extern val closure_s, cobj_s, coll_s, collect_each_s, collect_each_star_s;
+extern val collect_s, colon_k, compile_only_s, compiler_let_s, compl_s;
+extern val compound_s, cond_s, cons_s, const_foldable_s, continue_k;
+extern val continue_s, copy_s, copysign_s, cos_s, cosh_s;
+extern val counter_k, cptr_s, cset_s, cspace_k, ctime_k;
+extern val ctime_nsec_s, ctime_s, cur_s, cword_char_k, data_s;
+extern val day_s, decline_k, defex_s, deffilter_s, define_s;
+extern val defmacro_s, defparm_s, defparml_s, defr_warning_s, defsymacro_s;
+extern val defun_s, defvar_s, defvarl_s, derived_s, dev_k;
+extern val dev_s, digit_k, dir_s, dirent_s, div_s;
+extern val do_s, dohash_s, double_s, downcase_k, drem_s;
+extern val dst_s, dvbind_s, dwim_s, each_op_s, each_s;
+extern val each_star_s, elemtype_s, elif_s, else_s, empty_s;
+extern val enum_s, enumed_s, env_k, env_s, eof_s;
+extern val eol_s, eq_based_k, eq_s, eql_based_k, eql_s;
+extern val equal_based_k, equal_s, erf_s, erfc_s, error_s;
+extern val eval_error_s, eval_only_s, evenp_s, exp10_s, exp2_s;
+extern val exp_s, expand_hook_s, expander_let_s, expm1_s, expr_s;
+extern val expt_s, exptmod_s, fail_s, fbind_s, fd_k;
+extern val fdim_s, ffi_call_desc_s, ffi_closure_s, ffi_type_s, file_error_s;
+extern val fill_buf_s, filter_k, filter_s, filters_s, finally_s;
+extern val finish_k, first_s, fixnum_s, flatten_s, flet_s;
+extern val float_s, floor1_s, floor_s, flush_s, fmax_s;
+extern val fmin_s, for_op_s, for_s, for_star_s, force_s;
+extern val forget_s, form_k, format_s, freeform_s, from_current_k;
+extern val from_end_k, from_list_s, from_start_k, frombase64_k, frombase64url_k;
+extern val fromhtml_k, frompercent_k, fromurl_k, fun_k, fun_s;
+extern val fuzz_s, gamma_s, gap_k, gather_s, gc_prot_array_s;
+extern val ge_s, gen_s, generate_s, gensym_counter_s, get_byte_s;
+extern val get_char_s, get_error_s, get_error_str_s, get_fd_s, get_line_s;
+extern val get_prop_s, get_string_s, gid_k, gid_s, gmtoff_s;
 extern val greedy_k, gt_s, gun_s, handler_bind_s, hash_construct_s;
 extern val hash_iter_s, hash_lit_s, hash_s, hash_seed_s, hextoint_k;
 extern val hour_s, hypot_s, iapply_s, identity_s, if_s;
@@ -95,80 +96,81 @@ extern val le_int16_s, le_int32_s, le_int64_s, le_s, le_uint16_s;
 extern val le_uint32_s, le_uint64_s, length_lt_s, length_s, less_s;
 extern val let_s, let_star_s, lfilt_k, lgamma_s, line_s;
 extern val lines_k, list_k, list_s, list_star_s, listener_auto_compound_s;
-extern val listener_greedy_eval_s, listener_hist_len_s, listener_multi_line_p_s, listener_pprint_s, listener_sel_inclusive_p_s;
-extern val lists_k, lit_s, load_args_s, load_hooks_s, load_path_s;
-extern val load_recursive_s, load_s, load_search_dirs_s, load_time_lit_s, load_time_s;
-extern val local_s, log10_s, log1p_s, log2_s, log_s;
-extern val logand_s, logb_s, logcount_s, logior_s, lognot1_s;
-extern val lognot_s, logtrunc_s, logxor_s, long_s, longest_k;
-extern val lstr_s, lt_s, mac_env_param_bind_s, mac_param_bind_s, macro_k;
-extern val macro_s, macro_time_s, macrolet_s, make_struct_lit_s, mandatory_k;
-extern val max_s, maxgap_k, maxtimes_k, maybe_s, mdo_s;
-extern val memq_s, memql_s, memqual_s, merge_s, meth_s;
-extern val min_s, mingap_k, mintimes_k, minus_s, minusp_s;
-extern val mod_s, mode_k, mode_s, modlast_s, month_s;
-extern val mtime_k, mtime_nsec_s, mtime_s, mul_s, name_k;
-extern val name_s, named_k, nearbyint_s, neg_s, next_s;
-extern val next_spec_k, nextafter_s, nlink_k, nlink_s, noclose_k;
-extern val none_s, nongreedy_s, not_s, nothrow_k, noval_s;
-extern val null_s, nullify_s, number_s, numeq_s, numeric_error_s;
-extern val oddp_s, oneplus_s, op_s, optional_s, or_s;
-extern val output_s, pack_s, package_alist_s, package_s, panic_s;
-extern val parser_s, path_exists_s, path_not_found_s, path_permission_s, path_s;
-extern val pct_fun_s, pkg_s, plus_s, plusp_s, postinit_k;
-extern val pprint_flo_format_s, print_base_s, print_circle_s, print_flo_digits_s, print_flo_format_s;
-extern val print_flo_precision_s, print_json_format_s, print_json_type_s, print_s, process_error_s;
-extern val prof_s, prog1_s, prog2_s, progn_s, progv_s;
-extern val promise_forced_s, promise_inprogress_s, promise_s, ptr_in_d_s, ptr_in_s;
-extern val ptr_out_d_s, ptr_out_s, ptr_out_s_s, ptr_s, push_s;
-extern val put_buf_s, put_byte_s, put_char_s, put_string_s, qquote_s;
-extern val qref_s, quant_state_s, quasi_s, quasilist_s, query_error_s;
-extern val quote_s, r_atan2_s, r_ceil_s, r_copysign_s, r_drem_s;
-extern val r_expt_s, r_fdim_s, r_floor_s, r_fmax_s, r_fmin_s;
-extern val r_hypot_s, r_jn_s, r_ldexp_s, r_lognot_s, r_logtrunc_s;
-extern val r_mod_s, r_nextafter_s, r_remainder_s, r_round_s, r_scalb_s;
-extern val r_scalbln_s, r_trunc_s, r_yn_s, random_state_s, random_state_var_s;
-extern val random_warmup_s, range_error_s, range_s, rcons_s, rdev_k;
-extern val rdev_s, read_bad_json_s, read_json_int_s, read_unknown_structs_s, real_time_k;
-extern val rebind_s, rec_source_loc_s, recip_s, reflect_k, regex_s;
-extern val remainder_s, rep_s, repeat_s, repeat_spec_k, require_s;
-extern val resolve_k, rest_s, restart_s, return_from_s, return_s;
-extern val rfilt_k, rint_s, rlim_s, round1_s, round_s;
-extern val rplaca_s, rplacd_s, sbit_s, scalb_s, scalbln_s;
-extern val sec_s, seek_s, self_path_s, seq_iter_s, sequence_s;
-extern val set_prop_s, set_s, setq_s, setqf_s, short_s;
-extern val shortest_k, sign_extend_s, significand_s, signum_s, sin_s;
-extern val single_s, sinh_s, size_k, size_s, skip_s;
-extern val slot_s, slotset_s, some_s, space_k, special_s;
-extern val splice_s, sqrt_s, square_s, stack_overflow_s, standard_k;
-extern val stat_s, static_slot_s, static_slot_set_s, stddebug_s, stderr_s;
-extern val stdin_s, stdio_stream_s, stdnull_s, stdout_s, str_d_s;
-extern val str_s, str_s_s, stream_s, string_k, string_s;
-extern val struct_lit_s, struct_s, struct_type_s, switch_s, sym_s;
-extern val symacro_k, symacrolet_s, syntax_error_s, sys_abscond_from_s, sys_apply_s;
-extern val sys_blk_s, sys_catch_s, sys_l1_setq_s, sys_l1_val_s, sys_lisp1_setq_s;
-extern val sys_lisp1_value_s, sys_mark_special_s, sys_qquote_s, sys_splice_s, sys_unquote_s;
-extern val system_error_s, system_package_s, tan_s, tanh_s, text_s;
-extern val tgamma_s, throw_s, time_local_s, time_parse_s, time_s;
-extern val time_string_s, time_utc_s, timeout_error_s, times_k, tlist_k;
-extern val tnode_s, tobase64_k, tobase64url_k, tofloat_k, tofloat_s;
-extern val tohtml_k, tohtml_star_k, toint_k, toint_s, tonumber_k;
-extern val topercent_k, tourl_k, trailer_s, tree_bind_s, tree_case_s;
-extern val tree_construct_s, tree_fun_whitelist_s, tree_iter_s, tree_lit_s, tree_s;
-extern val trunc1_s, trunc_s, truncate_s, try_s, type_error_s;
-extern val ubit_s, uchar_s, uid_k, uid_s, uint16_s;
-extern val uint32_s, uint64_s, uint8_s, uint_s, ulong_s;
-extern val unbound_s, unget_byte_s, unget_char_s, union_s, unique_s;
-extern val unquote_s, until_s, until_star_s, upcase_k, uref_s;
-extern val user_package_s, userdata_k, ushort_s, usr_var_s, uw_protect_s;
-extern val val_s, var_k, var_s, vars_k, vec_list_s;
-extern val vec_s, vecref_s, vector_lit_s, vm_closure_s, vm_desc_s;
-extern val void_s, warning_s, wchar_s, wday_s, weak_and_k;
-extern val weak_keys_k, weak_or_k, weak_vals_k, when_s, while_s;
-extern val while_star_s, whole_k, width_s, wild_s, word_char_k;
-extern val wrap_k, wstr_d_s, wstr_s, wstr_s_s, y0_s;
-extern val y1_s, yday_s, year_s, yn_s, zarray_s;
-extern val zchar_s, zerop_s, zeroplus_s, zone_s;
+extern val listener_auto_infix_s, listener_greedy_eval_s, listener_hist_len_s, listener_multi_line_p_s, listener_pprint_s;
+extern val listener_sel_inclusive_p_s, lists_k, lit_s, load_args_s, load_hooks_s;
+extern val load_path_s, load_recursive_s, load_s, load_search_dirs_s, load_time_lit_s;
+extern val load_time_s, local_s, log10_s, log1p_s, log2_s;
+extern val log_s, logand_s, logb_s, logcount_s, logior_s;
+extern val lognot1_s, lognot_s, logtrunc_s, logxor_s, long_s;
+extern val longest_k, lstr_s, lt_s, mac_env_param_bind_s, mac_param_bind_s;
+extern val macro_k, macro_s, macro_time_s, macrolet_s, make_struct_lit_s;
+extern val mandatory_k, max_s, maxgap_k, maxtimes_k, maybe_s;
+extern val mdo_s, memq_s, memql_s, memqual_s, merge_s;
+extern val meth_s, min_s, mingap_k, mintimes_k, minus_s;
+extern val minusp_s, mod_s, mode_k, mode_s, modlast_s;
+extern val month_s, mtime_k, mtime_nsec_s, mtime_s, mul_s;
+extern val name_k, name_s, named_k, nearbyint_s, neg_s;
+extern val next_s, next_spec_k, nextafter_s, nlink_k, nlink_s;
+extern val noclose_k, noexpand_s, none_s, nongreedy_s, not_s;
+extern val nothrow_k, noval_s, null_s, nullify_s, number_s;
+extern val numeq_s, numeric_error_s, oddp_s, oneplus_s, op_s;
+extern val optional_s, or_s, output_s, pack_s, package_alist_s;
+extern val package_s, panic_s, parser_s, path_exists_s, path_not_found_s;
+extern val path_permission_s, path_s, pct_fun_s, pkg_s, plus_s;
+extern val plusp_s, postinit_k, pprint_flo_format_s, print_base_s, print_circle_s;
+extern val print_flo_digits_s, print_flo_format_s, print_flo_precision_s, print_json_format_s, print_json_type_s;
+extern val print_s, process_error_s, prof_s, prog1_s, prog2_s;
+extern val progn_s, progv_s, promise_forced_s, promise_inprogress_s, promise_s;
+extern val ptr_in_d_s, ptr_in_s, ptr_out_d_s, ptr_out_s, ptr_out_s_s;
+extern val ptr_s, push_s, put_buf_s, put_byte_s, put_char_s;
+extern val put_string_s, qquote_s, qref_s, quant_state_s, quasi_s;
+extern val quasilist_s, query_error_s, quote_s, r_atan2_s, r_ceil_s;
+extern val r_copysign_s, r_drem_s, r_expt_s, r_fdim_s, r_floor_s;
+extern val r_fmax_s, r_fmin_s, r_hypot_s, r_jn_s, r_ldexp_s;
+extern val r_lognot_s, r_logtrunc_s, r_mod_s, r_nextafter_s, r_remainder_s;
+extern val r_round_s, r_scalb_s, r_scalbln_s, r_trunc_s, r_yn_s;
+extern val random_state_s, random_state_var_s, random_warmup_s, range_error_s, range_s;
+extern val rcons_s, rdev_k, rdev_s, read_bad_json_s, read_json_int_s;
+extern val read_unknown_structs_s, real_time_k, rebind_s, rec_source_loc_s, recip_s;
+extern val reflect_k, regex_s, remainder_s, rep_s, repeat_s;
+extern val repeat_spec_k, require_s, resolve_k, rest_s, restart_s;
+extern val return_from_s, return_s, rfilt_k, rint_s, rlim_s;
+extern val round1_s, round_s, rplaca_s, rplacd_s, sbit_s;
+extern val scalb_s, scalbln_s, sec_s, seek_s, self_path_s;
+extern val seq_iter_s, sequence_s, set_prop_s, set_s, setq_s;
+extern val setqf_s, short_s, shortest_k, sign_extend_s, significand_s;
+extern val signum_s, sin_s, single_s, sinh_s, size_k;
+extern val size_s, skip_s, slot_s, slotset_s, some_s;
+extern val space_k, special_s, splice_s, sqrt_s, square_s;
+extern val stack_overflow_s, standard_k, stat_s, static_slot_s, static_slot_set_s;
+extern val stddebug_s, stderr_s, stdin_s, stdio_stream_s, stdnull_s;
+extern val stdout_s, str_d_s, str_s, str_s_s, stream_s;
+extern val string_k, string_s, struct_lit_s, struct_s, struct_type_s;
+extern val switch_s, sym_s, symacro_k, symacrolet_s, syntax_error_s;
+extern val sys_abscond_from_s, sys_apply_s, sys_blk_s, sys_catch_s, sys_l1_setq_s;
+extern val sys_l1_val_s, sys_lisp1_setq_s, sys_lisp1_value_s, sys_mark_special_s, sys_qquote_s;
+extern val sys_splice_s, sys_unquote_s, system_error_s, system_package_s, tan_s;
+extern val tanh_s, text_s, tgamma_s, throw_s, time_local_s;
+extern val time_parse_s, time_s, time_string_s, time_utc_s, timeout_error_s;
+extern val times_k, tlist_k, tnode_s, tobase64_k, tobase64url_k;
+extern val tofloat_k, tofloat_s, tohtml_k, tohtml_star_k, toint_k;
+extern val toint_s, tonumber_k, topercent_k, tourl_k, trailer_s;
+extern val tree_bind_s, tree_case_s, tree_construct_s, tree_fun_whitelist_s, tree_iter_s;
+extern val tree_lit_s, tree_s, trunc1_s, trunc_s, truncate_s;
+extern val try_s, type_error_s, ubit_s, uchar_s, uid_k;
+extern val uid_s, uint16_s, uint32_s, uint64_s, uint8_s;
+extern val uint_s, ulong_s, unbound_s, unget_byte_s, unget_char_s;
+extern val union_s, unique_s, unquote_s, until_s, until_star_s;
+extern val upcase_k, uref_s, user_package_s, userdata_k, ushort_s;
+extern val usr_var_s, uw_protect_s, val_s, var_k, var_s;
+extern val vars_k, vec_list_s, vec_s, vecref_s, vector_lit_s;
+extern val vm_closure_s, vm_desc_s, void_s, warning_s, wchar_s;
+extern val wday_s, weak_and_k, weak_keys_k, weak_or_k, weak_vals_k;
+extern val when_s, while_s, while_star_s, whole_k, width_s;
+extern val wild_s, word_char_k, wrap_k, wstr_d_s, wstr_s;
+extern val wstr_s_s, y0_s, y1_s, yday_s, year_s;
+extern val yn_s, zarray_s, zchar_s, zerop_s, zeroplus_s;
+extern val zone_s;
 
 #if (HAVE_PWUID || HAVE_GRGID)
 extern val passwd_s;
@@ -219,42 +221,43 @@ val *protected_sym[] = {
   &bit_s, &bitset_s, &blksize_k, &blksize_s, &block_s,
   &block_star_s, &blocks_k, &blocks_s, &bool_s, &bstr_d_s,
   &bstr_s, &bstr_s_s, &buf_d_s, &buf_s, &byte_oriented_k,
-  &call_s, &car_s, &carray_s, &case_error_s, &caseq_s,
-  &caseq_star_s, &caseql_s, &caseql_star_s, &casequal_s, &casequal_star_s,
-  &cases_s, &cat_s, &catch_frame_s, &catch_s, &cbrt_s,
-  &cdigit_k, &cdr_s, &ceil1_s, &ceil_s, &char_s,
-  &chars_k, &child_env_s, &choose_s, &chr_s, &chset_s,
-  &circref_s, &clear_error_s, &close_s, &closure_s, &cobj_s,
-  &coll_s, &collect_each_s, &collect_each_star_s, &collect_s, &colon_k,
-  &compile_only_s, &compiler_let_s, &compl_s, &compound_s, &cond_s,
-  &cons_s, &const_foldable_s, &continue_k, &continue_s, &copy_s,
-  &copysign_s, &cos_s, &cosh_s, &counter_k, &cptr_s,
-  &cset_s, &cspace_k, &ctime_k, &ctime_nsec_s, &ctime_s,
-  &cur_s, &cword_char_k, &data_s, &day_s, &decline_k,
-  &defex_s, &deffilter_s, &define_s, &defmacro_s, &defparm_s,
-  &defparml_s, &defr_warning_s, &defsymacro_s, &defun_s, &defvar_s,
-  &defvarl_s, &derived_s, &dev_k, &dev_s, &digit_k,
-  &dir_s, &dirent_s, &div_s, &do_s, &dohash_s,
-  &double_s, &downcase_k, &drem_s, &dst_s, &dvbind_s,
-  &dwim_s, &each_op_s, &each_s, &each_star_s, &elemtype_s,
-  &elif_s, &else_s, &empty_s, &enum_s, &enumed_s,
-  &env_k, &env_s, &eof_s, &eol_s, &eq_based_k,
-  &eq_s, &eql_based_k, &eql_s, &equal_based_k, &equal_s,
-  &erf_s, &erfc_s, &error_s, &eval_error_s, &eval_only_s,
-  &evenp_s, &exp10_s, &exp2_s, &exp_s, &expm1_s,
-  &expr_s, &expt_s, &exptmod_s, &fail_s, &fbind_s,
-  &fd_k, &fdim_s, &ffi_call_desc_s, &ffi_closure_s, &ffi_type_s,
-  &file_error_s, &fill_buf_s, &filter_k, &filter_s, &filters_s,
-  &finally_s, &finish_k, &first_s, &fixnum_s, &flatten_s,
-  &flet_s, &float_s, &floor1_s, &floor_s, &flush_s,
-  &fmax_s, &fmin_s, &for_op_s, &for_s, &for_star_s,
-  &force_s, &forget_s, &form_k, &format_s, &freeform_s,
-  &from_current_k, &from_end_k, &from_list_s, &from_start_k, &frombase64_k,
-  &frombase64url_k, &fromhtml_k, &frompercent_k, &fromurl_k, &fun_k,
-  &fun_s, &fuzz_s, &gamma_s, &gap_k, &gather_s,
-  &gc_prot_array_s, &ge_s, &gen_s, &generate_s, &gensym_counter_s,
-  &get_byte_s, &get_char_s, &get_error_s, &get_error_str_s, &get_fd_s,
-  &get_line_s, &get_prop_s, &gid_k, &gid_s, &gmtoff_s,
+  &call_s, &car_s, &carray_s, &case_error_s, &case_s,
+  &case_star_s, &caseq_s, &caseq_star_s, &caseql_s, &caseql_star_s,
+  &casequal_s, &casequal_star_s, &cases_s, &cat_s, &catch_frame_s,
+  &catch_s, &cbrt_s, &cdigit_k, &cdr_s, &ceil1_s,
+  &ceil_s, &char_s, &chars_k, &child_env_s, &choose_s,
+  &chr_s, &chset_s, &circref_s, &clear_error_s, &close_s,
+  &closure_s, &cobj_s, &coll_s, &collect_each_s, &collect_each_star_s,
+  &collect_s, &colon_k, &compile_only_s, &compiler_let_s, &compl_s,
+  &compound_s, &cond_s, &cons_s, &const_foldable_s, &continue_k,
+  &continue_s, &copy_s, &copysign_s, &cos_s, &cosh_s,
+  &counter_k, &cptr_s, &cset_s, &cspace_k, &ctime_k,
+  &ctime_nsec_s, &ctime_s, &cur_s, &cword_char_k, &data_s,
+  &day_s, &decline_k, &defex_s, &deffilter_s, &define_s,
+  &defmacro_s, &defparm_s, &defparml_s, &defr_warning_s, &defsymacro_s,
+  &defun_s, &defvar_s, &defvarl_s, &derived_s, &dev_k,
+  &dev_s, &digit_k, &dir_s, &dirent_s, &div_s,
+  &do_s, &dohash_s, &double_s, &downcase_k, &drem_s,
+  &dst_s, &dvbind_s, &dwim_s, &each_op_s, &each_s,
+  &each_star_s, &elemtype_s, &elif_s, &else_s, &empty_s,
+  &enum_s, &enumed_s, &env_k, &env_s, &eof_s,
+  &eol_s, &eq_based_k, &eq_s, &eql_based_k, &eql_s,
+  &equal_based_k, &equal_s, &erf_s, &erfc_s, &error_s,
+  &eval_error_s, &eval_only_s, &evenp_s, &exp10_s, &exp2_s,
+  &exp_s, &expand_hook_s, &expander_let_s, &expm1_s, &expr_s,
+  &expt_s, &exptmod_s, &fail_s, &fbind_s, &fd_k,
+  &fdim_s, &ffi_call_desc_s, &ffi_closure_s, &ffi_type_s, &file_error_s,
+  &fill_buf_s, &filter_k, &filter_s, &filters_s, &finally_s,
+  &finish_k, &first_s, &fixnum_s, &flatten_s, &flet_s,
+  &float_s, &floor1_s, &floor_s, &flush_s, &fmax_s,
+  &fmin_s, &for_op_s, &for_s, &for_star_s, &force_s,
+  &forget_s, &form_k, &format_s, &freeform_s, &from_current_k,
+  &from_end_k, &from_list_s, &from_start_k, &frombase64_k, &frombase64url_k,
+  &fromhtml_k, &frompercent_k, &fromurl_k, &fun_k, &fun_s,
+  &fuzz_s, &gamma_s, &gap_k, &gather_s, &gc_prot_array_s,
+  &ge_s, &gen_s, &generate_s, &gensym_counter_s, &get_byte_s,
+  &get_char_s, &get_error_s, &get_error_str_s, &get_fd_s, &get_line_s,
+  &get_prop_s, &get_string_s, &gid_k, &gid_s, &gmtoff_s,
   &greedy_k, &gt_s, &gun_s, &handler_bind_s, &hash_construct_s,
   &hash_iter_s, &hash_lit_s, &hash_s, &hash_seed_s, &hextoint_k,
   &hour_s, &hypot_s, &iapply_s, &identity_s, &if_s,
@@ -270,80 +273,81 @@ val *protected_sym[] = {
   &le_uint32_s, &le_uint64_s, &length_lt_s, &length_s, &less_s,
   &let_s, &let_star_s, &lfilt_k, &lgamma_s, &line_s,
   &lines_k, &list_k, &list_s, &list_star_s, &listener_auto_compound_s,
-  &listener_greedy_eval_s, &listener_hist_len_s, &listener_multi_line_p_s, &listener_pprint_s, &listener_sel_inclusive_p_s,
-  &lists_k, &lit_s, &load_args_s, &load_hooks_s, &load_path_s,
-  &load_recursive_s, &load_s, &load_search_dirs_s, &load_time_lit_s, &load_time_s,
-  &local_s, &log10_s, &log1p_s, &log2_s, &log_s,
-  &logand_s, &logb_s, &logcount_s, &logior_s, &lognot1_s,
-  &lognot_s, &logtrunc_s, &logxor_s, &long_s, &longest_k,
-  &lstr_s, &lt_s, &mac_env_param_bind_s, &mac_param_bind_s, &macro_k,
-  &macro_s, &macro_time_s, &macrolet_s, &make_struct_lit_s, &mandatory_k,
-  &max_s, &maxgap_k, &maxtimes_k, &maybe_s, &mdo_s,
-  &memq_s, &memql_s, &memqual_s, &merge_s, &meth_s,
-  &min_s, &mingap_k, &mintimes_k, &minus_s, &minusp_s,
-  &mod_s, &mode_k, &mode_s, &modlast_s, &month_s,
-  &mtime_k, &mtime_nsec_s, &mtime_s, &mul_s, &name_k,
-  &name_s, &named_k, &nearbyint_s, &neg_s, &next_s,
-  &next_spec_k, &nextafter_s, &nlink_k, &nlink_s, &noclose_k,
-  &none_s, &nongreedy_s, &not_s, &nothrow_k, &noval_s,
-  &null_s, &nullify_s, &number_s, &numeq_s, &numeric_error_s,
-  &oddp_s, &oneplus_s, &op_s, &optional_s, &or_s,
-  &output_s, &pack_s, &package_alist_s, &package_s, &panic_s,
-  &parser_s, &path_exists_s, &path_not_found_s, &path_permission_s, &path_s,
-  &pct_fun_s, &pkg_s, &plus_s, &plusp_s, &postinit_k,
-  &pprint_flo_format_s, &print_base_s, &print_circle_s, &print_flo_digits_s, &print_flo_format_s,
-  &print_flo_precision_s, &print_json_format_s, &print_json_type_s, &print_s, &process_error_s,
-  &prof_s, &prog1_s, &prog2_s, &progn_s, &progv_s,
-  &promise_forced_s, &promise_inprogress_s, &promise_s, &ptr_in_d_s, &ptr_in_s,
-  &ptr_out_d_s, &ptr_out_s, &ptr_out_s_s, &ptr_s, &push_s,
-  &put_buf_s, &put_byte_s, &put_char_s, &put_string_s, &qquote_s,
-  &qref_s, &quant_state_s, &quasi_s, &quasilist_s, &query_error_s,
-  &quote_s, &r_atan2_s, &r_ceil_s, &r_copysign_s, &r_drem_s,
-  &r_expt_s, &r_fdim_s, &r_floor_s, &r_fmax_s, &r_fmin_s,
-  &r_hypot_s, &r_jn_s, &r_ldexp_s, &r_lognot_s, &r_logtrunc_s,
-  &r_mod_s, &r_nextafter_s, &r_remainder_s, &r_round_s, &r_scalb_s,
-  &r_scalbln_s, &r_trunc_s, &r_yn_s, &random_state_s, &random_state_var_s,
-  &random_warmup_s, &range_error_s, &range_s, &rcons_s, &rdev_k,
-  &rdev_s, &read_bad_json_s, &read_json_int_s, &read_unknown_structs_s, &real_time_k,
-  &rebind_s, &rec_source_loc_s, &recip_s, &reflect_k, &regex_s,
-  &remainder_s, &rep_s, &repeat_s, &repeat_spec_k, &require_s,
-  &resolve_k, &rest_s, &restart_s, &return_from_s, &return_s,
-  &rfilt_k, &rint_s, &rlim_s, &round1_s, &round_s,
-  &rplaca_s, &rplacd_s, &sbit_s, &scalb_s, &scalbln_s,
-  &sec_s, &seek_s, &self_path_s, &seq_iter_s, &sequence_s,
-  &set_prop_s, &set_s, &setq_s, &setqf_s, &short_s,
-  &shortest_k, &sign_extend_s, &significand_s, &signum_s, &sin_s,
-  &single_s, &sinh_s, &size_k, &size_s, &skip_s,
-  &slot_s, &slotset_s, &some_s, &space_k, &special_s,
-  &splice_s, &sqrt_s, &square_s, &stack_overflow_s, &standard_k,
-  &stat_s, &static_slot_s, &static_slot_set_s, &stddebug_s, &stderr_s,
-  &stdin_s, &stdio_stream_s, &stdnull_s, &stdout_s, &str_d_s,
-  &str_s, &str_s_s, &stream_s, &string_k, &string_s,
-  &struct_lit_s, &struct_s, &struct_type_s, &switch_s, &sym_s,
-  &symacro_k, &symacrolet_s, &syntax_error_s, &sys_abscond_from_s, &sys_apply_s,
-  &sys_blk_s, &sys_catch_s, &sys_l1_setq_s, &sys_l1_val_s, &sys_lisp1_setq_s,
-  &sys_lisp1_value_s, &sys_mark_special_s, &sys_qquote_s, &sys_splice_s, &sys_unquote_s,
-  &system_error_s, &system_package_s, &tan_s, &tanh_s, &text_s,
-  &tgamma_s, &throw_s, &time_local_s, &time_parse_s, &time_s,
-  &time_string_s, &time_utc_s, &timeout_error_s, &times_k, &tlist_k,
-  &tnode_s, &tobase64_k, &tobase64url_k, &tofloat_k, &tofloat_s,
-  &tohtml_k, &tohtml_star_k, &toint_k, &toint_s, &tonumber_k,
-  &topercent_k, &tourl_k, &trailer_s, &tree_bind_s, &tree_case_s,
-  &tree_construct_s, &tree_fun_whitelist_s, &tree_iter_s, &tree_lit_s, &tree_s,
-  &trunc1_s, &trunc_s, &truncate_s, &try_s, &type_error_s,
-  &ubit_s, &uchar_s, &uid_k, &uid_s, &uint16_s,
-  &uint32_s, &uint64_s, &uint8_s, &uint_s, &ulong_s,
-  &unbound_s, &unget_byte_s, &unget_char_s, &union_s, &unique_s,
-  &unquote_s, &until_s, &until_star_s, &upcase_k, &uref_s,
-  &user_package_s, &userdata_k, &ushort_s, &usr_var_s, &uw_protect_s,
-  &val_s, &var_k, &var_s, &vars_k, &vec_list_s,
-  &vec_s, &vecref_s, &vector_lit_s, &vm_closure_s, &vm_desc_s,
-  &void_s, &warning_s, &wchar_s, &wday_s, &weak_and_k,
-  &weak_keys_k, &weak_or_k, &weak_vals_k, &when_s, &while_s,
-  &while_star_s, &whole_k, &width_s, &wild_s, &word_char_k,
-  &wrap_k, &wstr_d_s, &wstr_s, &wstr_s_s, &y0_s,
-  &y1_s, &yday_s, &year_s, &yn_s, &zarray_s,
-  &zchar_s, &zerop_s, &zeroplus_s, &zone_s,
+  &listener_auto_infix_s, &listener_greedy_eval_s, &listener_hist_len_s, &listener_multi_line_p_s, &listener_pprint_s,
+  &listener_sel_inclusive_p_s, &lists_k, &lit_s, &load_args_s, &load_hooks_s,
+  &load_path_s, &load_recursive_s, &load_s, &load_search_dirs_s, &load_time_lit_s,
+  &load_time_s, &local_s, &log10_s, &log1p_s, &log2_s,
+  &log_s, &logand_s, &logb_s, &logcount_s, &logior_s,
+  &lognot1_s, &lognot_s, &logtrunc_s, &logxor_s, &long_s,
+  &longest_k, &lstr_s, &lt_s, &mac_env_param_bind_s, &mac_param_bind_s,
+  &macro_k, &macro_s, &macro_time_s, &macrolet_s, &make_struct_lit_s,
+  &mandatory_k, &max_s, &maxgap_k, &maxtimes_k, &maybe_s,
+  &mdo_s, &memq_s, &memql_s, &memqual_s, &merge_s,
+  &meth_s, &min_s, &mingap_k, &mintimes_k, &minus_s,
+  &minusp_s, &mod_s, &mode_k, &mode_s, &modlast_s,
+  &month_s, &mtime_k, &mtime_nsec_s, &mtime_s, &mul_s,
+  &name_k, &name_s, &named_k, &nearbyint_s, &neg_s,
+  &next_s, &next_spec_k, &nextafter_s, &nlink_k, &nlink_s,
+  &noclose_k, &noexpand_s, &none_s, &nongreedy_s, &not_s,
+  &nothrow_k, &noval_s, &null_s, &nullify_s, &number_s,
+  &numeq_s, &numeric_error_s, &oddp_s, &oneplus_s, &op_s,
+  &optional_s, &or_s, &output_s, &pack_s, &package_alist_s,
+  &package_s, &panic_s, &parser_s, &path_exists_s, &path_not_found_s,
+  &path_permission_s, &path_s, &pct_fun_s, &pkg_s, &plus_s,
+  &plusp_s, &postinit_k, &pprint_flo_format_s, &print_base_s, &print_circle_s,
+  &print_flo_digits_s, &print_flo_format_s, &print_flo_precision_s, &print_json_format_s, &print_json_type_s,
+  &print_s, &process_error_s, &prof_s, &prog1_s, &prog2_s,
+  &progn_s, &progv_s, &promise_forced_s, &promise_inprogress_s, &promise_s,
+  &ptr_in_d_s, &ptr_in_s, &ptr_out_d_s, &ptr_out_s, &ptr_out_s_s,
+  &ptr_s, &push_s, &put_buf_s, &put_byte_s, &put_char_s,
+  &put_string_s, &qquote_s, &qref_s, &quant_state_s, &quasi_s,
+  &quasilist_s, &query_error_s, &quote_s, &r_atan2_s, &r_ceil_s,
+  &r_copysign_s, &r_drem_s, &r_expt_s, &r_fdim_s, &r_floor_s,
+  &r_fmax_s, &r_fmin_s, &r_hypot_s, &r_jn_s, &r_ldexp_s,
+  &r_lognot_s, &r_logtrunc_s, &r_mod_s, &r_nextafter_s, &r_remainder_s,
+  &r_round_s, &r_scalb_s, &r_scalbln_s, &r_trunc_s, &r_yn_s,
+  &random_state_s, &random_state_var_s, &random_warmup_s, &range_error_s, &range_s,
+  &rcons_s, &rdev_k, &rdev_s, &read_bad_json_s, &read_json_int_s,
+  &read_unknown_structs_s, &real_time_k, &rebind_s, &rec_source_loc_s, &recip_s,
+  &reflect_k, &regex_s, &remainder_s, &rep_s, &repeat_s,
+  &repeat_spec_k, &require_s, &resolve_k, &rest_s, &restart_s,
+  &return_from_s, &return_s, &rfilt_k, &rint_s, &rlim_s,
+  &round1_s, &round_s, &rplaca_s, &rplacd_s, &sbit_s,
+  &scalb_s, &scalbln_s, &sec_s, &seek_s, &self_path_s,
+  &seq_iter_s, &sequence_s, &set_prop_s, &set_s, &setq_s,
+  &setqf_s, &short_s, &shortest_k, &sign_extend_s, &significand_s,
+  &signum_s, &sin_s, &single_s, &sinh_s, &size_k,
+  &size_s, &skip_s, &slot_s, &slotset_s, &some_s,
+  &space_k, &special_s, &splice_s, &sqrt_s, &square_s,
+  &stack_overflow_s, &standard_k, &stat_s, &static_slot_s, &static_slot_set_s,
+  &stddebug_s, &stderr_s, &stdin_s, &stdio_stream_s, &stdnull_s,
+  &stdout_s, &str_d_s, &str_s, &str_s_s, &stream_s,
+  &string_k, &string_s, &struct_lit_s, &struct_s, &struct_type_s,
+  &switch_s, &sym_s, &symacro_k, &symacrolet_s, &syntax_error_s,
+  &sys_abscond_from_s, &sys_apply_s, &sys_blk_s, &sys_catch_s, &sys_l1_setq_s,
+  &sys_l1_val_s, &sys_lisp1_setq_s, &sys_lisp1_value_s, &sys_mark_special_s, &sys_qquote_s,
+  &sys_splice_s, &sys_unquote_s, &system_error_s, &system_package_s, &tan_s,
+  &tanh_s, &text_s, &tgamma_s, &throw_s, &time_local_s,
+  &time_parse_s, &time_s, &time_string_s, &time_utc_s, &timeout_error_s,
+  &times_k, &tlist_k, &tnode_s, &tobase64_k, &tobase64url_k,
+  &tofloat_k, &tofloat_s, &tohtml_k, &tohtml_star_k, &toint_k,
+  &toint_s, &tonumber_k, &topercent_k, &tourl_k, &trailer_s,
+  &tree_bind_s, &tree_case_s, &tree_construct_s, &tree_fun_whitelist_s, &tree_iter_s,
+  &tree_lit_s, &tree_s, &trunc1_s, &trunc_s, &truncate_s,
+  &try_s, &type_error_s, &ubit_s, &uchar_s, &uid_k,
+  &uid_s, &uint16_s, &uint32_s, &uint64_s, &uint8_s,
+  &uint_s, &ulong_s, &unbound_s, &unget_byte_s, &unget_char_s,
+  &union_s, &unique_s, &unquote_s, &until_s, &until_star_s,
+  &upcase_k, &uref_s, &user_package_s, &userdata_k, &ushort_s,
+  &usr_var_s, &uw_protect_s, &val_s, &var_k, &var_s,
+  &vars_k, &vec_list_s, &vec_s, &vecref_s, &vector_lit_s,
+  &vm_closure_s, &vm_desc_s, &void_s, &warning_s, &wchar_s,
+  &wday_s, &weak_and_k, &weak_keys_k, &weak_or_k, &weak_vals_k,
+  &when_s, &while_s, &while_star_s, &whole_k, &width_s,
+  &wild_s, &word_char_k, &wrap_k, &wstr_d_s, &wstr_s,
+  &wstr_s_s, &y0_s, &y1_s, &yday_s, &year_s,
+  &yn_s, &zarray_s, &zchar_s, &zerop_s, &zeroplus_s,
+  &zone_s,
 
 #if (HAVE_PWUID || HAVE_GRGID)
   &passwd_s,
