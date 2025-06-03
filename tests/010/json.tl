@@ -236,3 +236,32 @@
     (let ((*print-json-format* :standard))
       (tojson obj t))
     "{\"a\":[1,2,3],\"b\":{\"c\":\"d\",\"f\":false,\"g\":[4,5,6],\"e\":true}}"))
+
+(mtest
+  (get-json "''") :error
+  (get-json "'abc'") :error
+  (get-json "\"\\'\"") :error
+  (get-json "'a\\\"\\'bc'") :error
+  (get-json "['']") :error
+  (get-json "['abc']") :error
+  (get-json "'") :error
+  (get-json "'\\'") :error
+  (get-json "'abc") :error
+  (get-json "'abc\\'") :error
+  (get-json "[']") :error
+  (get-json "['abc]") :error)
+
+(let ((*read-bad-json* t))
+  (mtest
+    (get-json "''") ""
+    (get-json "'abc'") "abc"
+    (get-json "\"\\'\"") "'"
+    (get-json "'a\\\"\\'bc'") "a\"'bc"
+    (get-json "['']") #("")
+    (get-json "['abc']") #("abc")
+    (get-json "'") :error
+    (get-json "'\\'") :error
+    (get-json "'abc") :error
+    (get-json "'abc\\'") :error
+    (get-json "[']") :error
+    (get-json "['abc]") :error))

@@ -168,6 +168,7 @@ void parser_common_init(parser_t *p)
   }
   p->tok_idx = 0;
   p->rec_source_loc = !nilp(cdr(rec_source_loc_var));
+  p->json_quote_char = 0;
   p->read_unknown_structs = !nilp(cdr(read_unknown_structs_var));
   p->read_bad_json = !nilp(cdr(read_bad_json_var));
   p->read_json_int = !nilp(cdr(read_json_int));

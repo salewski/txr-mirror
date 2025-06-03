@@ -88446,19 +88446,26 @@ syntax of JSON data, which are ordinarily syntax errors.
 
 If the value of this variable is true, then the last element in a JSON
 array or the last element pair in a JSON object may be followed by spurious
-trailing comma, which is ignored.
+trailing comma, which is ignored. Moreover, JSON strings may be delimited
+not only by double quotes, but also by single quotes.
 
 Note: in the future, the variable may be extended to enable other instances of
 tolerance in the area of JSON parsing.
 
-.TP* Example:
+.TP* Examples:
 
 .verb
   (get-json "{ 3:4, }") -> ;; syntax error
 
+  (get-json "'abc'") -> ;; syntax error
+
   (let ((*read-bad-json* t))
     (get-json "{ 3:4, }"))
   --> #H(() (3.0 4.0))
+
+  (let ((*read-bad-json* t))
+    (get-json "'abc'")
+  --> "abc"
 .brev
 
 .coNP Special Variable @ *read-json-int*

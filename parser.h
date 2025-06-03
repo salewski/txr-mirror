@@ -66,6 +66,7 @@ struct parser {
   struct yy_token tok_pushback[4];
   int tok_idx;
   int rec_source_loc;
+  int json_quote_char;
   int read_unknown_structs;
   int read_bad_json;
   int read_json_int;

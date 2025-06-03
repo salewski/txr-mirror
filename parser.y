@@ -969,7 +969,14 @@ json : HASH_J json_val          { $$ = list(json_s, quote_s, $2, nao);
 json_val : NUMBER               { $$ = $1; }
          | JSKW                 { $$ = $1; }
          | '"' '"'              { $$ = null_string; }
+         | '\'' '\''            { if (!parser->read_bad_json)
+                                    yyerr("single quotes are invalid JSON");
+                                  $$ = null_string; }
          | '"' litchars '"'     { $$ = $2;
+                                  rl($$, num(parser->lineno)); }
+         | '\'' litchars '\''   { if (!parser->read_bad_json)
+                                    yyerr("single quotes are invalid JSON");
+                                  $$ = $2;
                                   rl($$, num(parser->lineno)); }
          | '[' ']'              { $$ = vector(zero, nil); }
          | '[' json_vals
@@ -1001,6 +1008,11 @@ json_val : NUMBER               { $$ = $1; }
          | HASH_N_HASH          { $$ = parser_circ_ref(parser, $1); }
          | '"' error            { $$ = nil;
                                   yybadtok(yychar, lit("JSON string")); }
+         | '\'' error           { $$ = nil;
+                                  if (!parser->read_bad_json)
+                                    yyerr("single quotes are invalid JSON");
+                                  else
+                                    yybadtok(yychar, lit("JSON string")); }
          | '[' error            { $$ = nil;
                                   yybadtok(yychar, lit("JSON array")); }
          | '{' error            { $$ = nil;

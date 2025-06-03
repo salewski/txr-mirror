@@ -317,8 +317,8 @@ UANYN   {ASCN}|{U2}{U}|{U3}{U}{U}|{U4}{U}{U}{U}
 UONLY   {U2}{U}|{U3}{U}{U}|{U4}{U}{U}{U}
 
 JNUM    -?(0|{DIG19}{DIG}*)([.]{DIG}+)?{EXP}?
-JPUNC   [(){},:\[\]"~*^]
-NJPUNC  [^(){},:\[\]"~*^ \t\r\n]
+JPUNC   [(){},:\[\]"'~*^]
+NJPUNC  [^(){},:\[\]"'~*^ \t\r\n]
 
 %x      SPECIAL BRACED NESTED REGEX SREGEX STRLIT CHRLIT
 %x      QSILIT QSPECIAL WLIT QWLIT BUFLIT
@@ -1184,12 +1184,23 @@ NJPUNC  [^(){},:\[\]"~*^ \t\r\n]
   return ' ';
 }
 
-<JLIT>\" {
-  yy_pop_state(yyscanner);
-  return yytext[0];
+<JLIT>["'] {
+  if (yytext[0] == yyextra->json_quote_char) {
+    yy_pop_state(yyscanner);
+    return yytext[0];
+  } else {
+    yylval->chr = char_esc(yytext[0]);
+    return LITCHAR;
+  }
 }
 
-<JLIT>[\\][bfnrt"\\/] {
+<JLIT>[\\][bfnrt"'\\/] {
+  if (yytext[1] == '\'' &&
+      !yyextra->read_bad_json &&
+      yyextra->json_quote_char != '\'')
+  {
+    goto bad_json_esc;
+  }
   yylval->chr = char_esc(yytext[1]);
   return LITCHAR;
 }
@@ -1214,6 +1225,7 @@ NJPUNC  [^(){},:\[\]"~*^ \t\r\n]
 }
 
 <JLIT>[\\]. {
+bad_json_esc:
   yyerrorf(yyg, lit("unrecognized JSON escape: \\~a"), chr(yytext[1]), nao);
 }
 
@@ -1320,7 +1332,12 @@ NJPUNC  [^(){},:\[\]"~*^ \t\r\n]
 
 <JSON>\" {
   yy_push_state(JLIT, yyscanner);
-  return yytext[0];
+  return yyextra->json_quote_char = yytext[0];
+}
+
+<JSON>\' {
+  yy_push_state(JLIT, yyscanner);
+  return yyextra->json_quote_char = yytext[0];
 }
 
 <JSON>~[*] {
