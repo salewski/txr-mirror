@@ -1769,6 +1769,8 @@ val repl(val bindings, val in_stream, val out_stream, val env)
 
     uw_push_handler(&uw_handler, cons(warning_s, nil), rw_f);
 
+    clear_error(in_stream);
+
     line_w = linenoise(ls, c_str(prompt, self));
 
     uw_pop_frame(&uw_handler);
