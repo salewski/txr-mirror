@@ -98472,6 +98472,33 @@ and then this is treated by auto infix mode as
 ultimately expanding to
 .codn "(+ (- x) y))" .
 
+.coNP Special Variable @ *listener-ignore-eof*
+.desc
+The special variable
+.code *listener-ignore-eof*
+controls what happens when the
+.key Ctrl-D
+key is issued to quit, or the input device indicates a true
+EOF condition.
+Under the default value of the variable, which is
+.codn nil ,
+the listener will quit.
+
+If the variable is given an integer value, and if that value
+is positive, then the listener will ignore that many
+consecutive EOF indications. Then if one more EOF indication
+is given without an intervening command, the listener
+will quit.
+
+If a zero or negative integer value is given, the behavior is
+the same as the default
+.code nil
+value: quit on EOF.
+
+If any non-integer value is given other than
+.codn nil ,
+then the listener will not quit on EOF.
+
 .coNP Special Variable @ *doc-url*
 .desc
 The special variable
