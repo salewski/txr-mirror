@@ -30047,6 +30047,43 @@ is omitted, it defaults to
 
 The stream is required to support byte input.
 
+.coNP Function @ get-buf
+.synb
+.mets (get-buf >> [ stream >> [ bytes <> [ skip ]]])
+.syne
+.desc
+The
+.code get-buf
+function reads bytes from a
+.metn stream ,
+returning them as a new buffer object.
+
+If
+.meta stream
+is omitted, it defaults to
+.codn *stdin* .
+
+If
+.meta bytes
+is specified, it indicates the maximum number of bytes to read.
+The returned buffer shall have a length no greater than
+.metn bytes ,
+but may have a greater allocation size. If
+.meta bytes
+is unspecified, then as many bytes as possible are read from
+the stream, returned in a buffer as large a possible.
+
+If
+.meta skip
+is specified, the operation will first skip that many
+bytes from the current position in the stream. If the stream
+supports the
+.code seek-stream
+operation, then that operation is used to perform the skip, otherwise
+.meta skip
+bytes are read from the stream and discarded.
+
+
 .coNP Functions @ file-get-buf and @ command-get-buf
 .synb
 .mets (file-get-buf < name >> [ max-bytes

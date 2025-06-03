@@ -3507,6 +3507,57 @@ val get_line_as_buf(val stream_in)
   return buf;
 }
 
+val get_buf(val stream_in, val bytes_in, val seek_in)
+{
+  val self = lit("get-buf");
+  val stream = default_arg_strict(stream_in, std_input);
+  struct strm_ops *ops = coerce(struct strm_ops *,
+                                cobj_ops(self, stream, stream_cls));
+  ucnum bytes = if3(null_or_missing_p(bytes_in),
+                    UINT_PTR_MAX, c_unum(bytes_in, self));
+  ucnum seek = if3(null_or_missing_p(seek_in), 0, c_unum(seek_in, self));
+  val buf = make_buf_fast(0, 0, min(bytes, BUFSIZ));
+  val offs = zero;
+
+  bytes = min(UINT_PTR_MAX - 1, bytes);
+
+  if (seek > 0) {
+    if (ops->seek != unimpl_seek) {
+      ops->seek(stream, unum(seek), strm_cur);
+    } else {
+#if CONFIG_SMALL_MEM
+      unsigned char discard[256];
+#else
+      unsigned char discard[4096];
+#endif
+      while (seek > 0) {
+        ucnum readsz = min(sizeof discard, seek);
+        ucnum nread = ops->fill_buf(stream, discard, readsz, 0);
+        if (nread == 0)
+          seek = 0;
+        else
+          seek -= nread;
+      }
+    }
+  }
+
+  while (buf->b.len < bytes) {
+    val rpos = fill_buf_adjust(buf, offs, stream);
+    if (eql(offs, rpos))
+      break;
+    offs = rpos;
+    if (eql(rpos, unum(buf->b.size))) {
+      size_t nsize = buf->b.size + buf->b.size / 2;
+      if (nsize < buf->b.size)
+        nsize = UINT_PTR_MAX;
+      nsize = min(nsize, bytes);
+      buf_set_length(buf, unum(nsize), zero);
+    }
+  }
+
+  return buf;
+}
+
 struct fmt {
   const char *type;
   const char *dec;
@@ -6071,6 +6122,7 @@ void stream_init(void)
   reg_fun(put_buf_s, func_n3o(put_buf, 1));
   reg_fun(fill_buf_s, func_n3o(fill_buf, 1));
   reg_fun(intern(lit("get-line-as-buf"), user_package), func_n1o(get_line_as_buf, 0));
+  reg_fun(intern(lit("get-buf"), user_package), func_n3o(get_buf, 0));
   reg_fun(intern(lit("fill-buf-adjust"), user_package), func_n3o(fill_buf_adjust, 1));
   reg_fun(intern(lit("flush-stream"), user_package), func_n1o(flush_stream, 0));
   reg_fun(intern(lit("seek-stream"), user_package), func_n3(seek_stream));

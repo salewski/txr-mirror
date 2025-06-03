@@ -25,28 +25,6 @@
 ;; ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 ;; POSSIBILITY OF SUCH DAMAGE.
 
-(defun sys:get-buf-common (s bytes seek)
-  (let ((b (make-buf 0 0 (min bytes 4096)))
-        (o 0))
-    (when (plusp seek)
-      (unless (ignerr (seek-stream s seek :from-current))
-        (let* ((b (make-buf (min seek 4096))))
-          (while (plusp seek)
-            (if (< seek 4096)
-              (buf-set-length b seek))
-            (let ((p (fill-buf b 0 s)))
-              (if (zerop p)
-                (return))
-              (dec seek p))))))
-    (while (or (null bytes) (< (len b) bytes))
-      (let ((p (fill-buf-adjust b o s)))
-        (when (= p o)
-          (return))
-        (set o p)
-        (when (eql p (buf-alloc-size b))
-          (buf-set-length b (min (+ p p) bytes)))))
-    b))
-
 (defun sys:maproc-common (cmd-lambda put-expr get-expr)
   (tree-bind (pipe-rd . pipe-wr) (pipe)
     (with-stream (cmd-stdout (open-fileno pipe-wr "w"))
@@ -133,7 +111,7 @@
 
 (defun file-get-buf (name : bytes (seek 0) mopt)
   (with-stream (s (open-file name `rb@(if bytes "u")@mopt`))
-    (sys:get-buf-common s bytes seek)))
+    (get-buf s bytes seek)))
 
 (defun file-put-buf (name buf : (seek 0) mopt)
   (with-stream (s (open-file name `wb@mopt`))
@@ -200,7 +178,7 @@
 
 (defun command-get-buf (cmd : bytes (skip 0))
   (with-stream (s (open-command cmd (if bytes "rbu" "rb")))
-    (sys:get-buf-common s bytes skip)))
+    (get-buf s bytes skip)))
 
 (defun command-put-buf (cmd buf : mopt)
   (with-stream (s (open-command cmd `wb@mopt`))
@@ -245,12 +223,12 @@
 (defun map-command-buf (command buf : (pos 0) bytes (skip 0) mopt)
   (sys:maproc-common (lambda () (open-command command `w@mopt`))
                      (lambda (strm) (put-buf buf pos strm))
-                     (lambda (strm) (sys:get-buf-common strm bytes skip))))
+                     (lambda (strm) (get-buf strm bytes skip))))
 
 (defun map-process-buf (program args buf : (pos 0) bytes (skip 0) mopt)
   (sys:maproc-common (lambda () (open-process program `w@mopt` args))
                      (lambda (strm) (put-buf buf pos strm))
-                     (lambda (strm) (sys:get-buf-common strm bytes skip))))
+                     (lambda (strm) (get-buf strm bytes skip))))
 
 (defmacro close-lazy-streams (. body)
   ^(let ((sys:*lazy-streams*))
