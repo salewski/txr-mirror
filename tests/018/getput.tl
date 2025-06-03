@@ -39,3 +39,9 @@
   (map-process-str "tr" '#"[a-z] [A-Z]" "abc") "ABC"
   (map-command-buf "tr '[a-z]' '[A-Z]'" #b'616263') #b'414243'
   (map-process-buf "tr" '#"[a-z] [A-Z]" #b'616263') #b'414243')
+
+(each-prod ((sz 0..10000..1000)
+            (off 0..16000..2000))
+  (mvtest
+    (file-get-buf txr-exe-path sz off)
+    (command-get-buf `cat '@{txr-exe-path}'` sz off)))
