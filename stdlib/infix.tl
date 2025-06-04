@@ -262,7 +262,8 @@
   ((@else) else))
 
 (defmacro funp (env sym)
- ^(or (fboundp ,sym) (lexical-fun-p ,env ,sym)))
+  ^(unless (consp ,sym)
+     (or (fboundp ,sym) (lexical-fun-p ,env ,sym))))
 
 (defun-match detect-infix
   (((@x @y . @rest) @env)
