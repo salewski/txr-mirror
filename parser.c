@@ -1688,7 +1688,7 @@ val repl(val bindings, val in_stream, val out_stream, val env)
   val rw_f = func_f1v(out_stream, repl_warning);
   val saved_dyn_env = set_dyn_env(make_env(nil, nil, dyn_env));
   val brackets = mkstring(num_fast(repl_level), chr('>'));
-  val ignore_eof_count = cdr(ignore_eof);
+  val ignore_eof_count = nil;
   cnum i;
 
   env_vbind(dyn_env, stderr_s, out_stream);
@@ -1721,6 +1721,8 @@ val repl(val bindings, val in_stream, val out_stream, val env)
 
   if (home && !opt_noprofile)
     load_rcfile(home, pexist_s, psafe_s, ppriv_s);
+
+  ignore_eof_count = cdr(ignore_eof);
 
   lino_hist_set_max_len(ls, c_num(cdr(hist_len_var), self));
 
