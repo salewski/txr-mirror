@@ -1688,7 +1688,7 @@ val repl(val bindings, val in_stream, val out_stream, val env)
   val rw_f = func_f1v(out_stream, repl_warning);
   val saved_dyn_env = set_dyn_env(make_env(nil, nil, dyn_env));
   val brackets = mkstring(num_fast(repl_level), chr('>'));
-  val ignore_eof_count = nil;
+  volatile val ignore_eof_count = nil;
   cnum i;
 
   env_vbind(dyn_env, stderr_s, out_stream);
