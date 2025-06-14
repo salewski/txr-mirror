@@ -103,3 +103,10 @@
     (hash-next hi2) (hash-next hi1)
     (hash-next hi1) nil
     (hash-next hi2) nil))
+
+(test (hash-seq 0..6) #H(() (0 0) (1 1) (2 2) (3 3) (4 4) (5 5)))
+
+(mtest
+  (hash-isecp #H() #H()) nil
+  (hash-isecp #H(() (a 1)) #H(() (b 1))) nil
+  (hash-isecp #H(() (a 1) (c 1)) #H(() (b 1) (c 2))) t)

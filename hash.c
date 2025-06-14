@@ -1766,6 +1766,21 @@ val hash_list(val keys, varg hashv_args)
   return hash;
 }
 
+val hash_seq(val keys, struct args *hashv_args)
+{
+  val self = lit("hash-seq");
+  val hash = hashv(hashv_args);
+  seq_iter_t iter;
+  val elem;
+
+  seq_iter_init(self, &iter, keys);
+
+  while (seq_get(&iter, &elem))
+    sethash(hash, elem, elem);
+
+  return hash;
+}
+
 val hash_zip(val keys, val vals, varg hashv_args)
 {
   val self = lit("hash-zip");
@@ -2089,6 +2104,27 @@ val hash_isec(val hash1, val hash2, val joinfun)
   }
 }
 
+val hash_isecp(val hash1, val hash2)
+{
+  val self = lit("hash-isecp");
+  struct hash *h1 = coerce(struct hash *, cobj_handle(self, hash1, hash_cls));
+  struct hash *h2 = coerce(struct hash *, cobj_handle(self, hash2, hash_cls));
+
+  {
+    val entry;
+    struct hash_iter hi;
+
+    hash_iter_init(&hi, hash1, self);
+
+    for (entry = hash_iter_next(&hi); entry; entry = hash_iter_next(&hi)) {
+      if (gethash_e(self, hash2, us_car(entry)))
+        return t;
+    }
+
+    return nil;
+  }
+}
+
 val hash_subset(val hash1, val hash2)
 {
   val self = lit("hash-subset");
@@ -2286,6 +2322,7 @@ void hash_init(void)
   reg_fun(intern(lit("hash-map"), user_package), func_n2v(hash_map));
   reg_fun(intern(lit("hash-props"), user_package), func_n0v(hash_props));
   reg_fun(intern(lit("hash-list"), user_package), func_n1v(hash_list));
+  reg_fun(intern(lit("hash-seq"), user_package), func_n1v(hash_seq));
   reg_fun(intern(lit("hash-zip"), user_package), func_n2v(hash_zip));
   reg_fun(intern(lit("gethash"), user_package), func_n3o(gethash_n, 2));
   reg_fun(intern(lit("inhash"), user_package), func_n3o(inhash, 2));
@@ -2311,6 +2348,7 @@ void hash_init(void)
   reg_fun(intern(lit("hash-diff"), user_package), func_n2(hash_diff));
   reg_fun(intern(lit("hash-symdiff"), user_package), func_n2(hash_symdiff));
   reg_fun(intern(lit("hash-isec"), user_package), func_n3o(hash_isec, 2));
+  reg_fun(intern(lit("hash-isecp"), user_package), func_n2(hash_isecp));
   reg_fun(intern(lit("hash-subset"), user_package), func_n2(hash_subset));
   reg_fun(intern(lit("hash-proper-subset"), user_package), func_n2(hash_proper_subset));
   reg_fun(intern(lit("group-by"), user_package), func_n2v(group_by));

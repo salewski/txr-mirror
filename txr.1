@@ -60657,14 +60657,17 @@ is a key, and whose
 .code cdr
 is the value.
 
-.coNP Function @ hash-list
+.coNP Functions @ hash-list and @ hash-seq
 .synb
 .mets (hash-list < key-list << hash-arg *)
+.mets (hash-seq < key-seq << hash-arg *)
 .syne
 .desc
 The
 .code hash-list
-function constructs a hash as if by a call to
+and
+.code hash-seq
+functions construct a hash as if by a call to
 .mono
 .meti [apply hash << hash-args ],
 .onom
@@ -60676,9 +60679,25 @@ variadic arguments.
 
 The hash is then populated with keys taken from
 .meta key-list
+or
+.meta key-seq
 and returned.
 
 The value associated with each key is that key itself.
+
+The
+.code hash-list
+function traverses
+.code key-list
+using the
+.code cdr
+function and accesses key values using
+.codn car ,
+whereas the
+.code hash-seq
+function uses abstract iteration as if using functions in the
+.code iter-begin
+family.
 
 .coNP Function @ hash-zip
 .synb
@@ -61717,10 +61736,14 @@ or
 .mets (hash-diff < hash1 << hash2 )
 .mets (hash-symdiff < hash1 << hash2 )
 .mets (hash-isec < hash1 < hash2 <> [ joinfun ])
+.mets (hash-isecp < hash1 << hash2 )
 .syne
 .desc
 These functions perform basic set operations on hash tables in a nondestructive
-way, returning a new hash table without altering the inputs. The arguments
+way, returning a new hash table without altering the inputs. Except in the
+case of the
+.code hash-isecp
+function, the arguments
 .meta hash1
 and
 .meta hash2
@@ -61873,6 +61896,24 @@ and
 .metn hash2 ,
 it is called with two arguments: the respective data items. The return
 value is then used as the data item in the intersection hash.
+
+The
+.code hash-isecp
+function performs an intersection test without computing the intersection. If
+any key of
+.meta hash1
+is found in
+.meta hash2
+then the function returns
+.codn t ,
+otherwise
+.codn nil .
+For the purposes of
+.codn hash-isecp ,
+.meta hash1
+and
+.meta hash2
+do not have to be compatible hashes.
 
 .coNP Functions @ hash-subset and @ hash-proper-subset
 .synb
