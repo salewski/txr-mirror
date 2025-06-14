@@ -39339,19 +39339,15 @@ function, the requirement was specified to preserve the original
 order of items from
 .meta iter1
 that survive into the output sequence.
-This requirement is not documented for the
+This requirement does not apply to the
 .code diff
-function, but is de facto
-honored by the implementation for at as long as the
-.code set-diff
-synonym continues to be available.
-The
+function. The
 .code set-diff
 function doesn't support hash tables and is inefficient for vectors and
 strings.
 
-Note: these functions are not efficient for the processing of hash tables,
-even when both inputs are hashes, the
+Note: these functions are not required to be efficient for the processing of
+hash tables, even when both inputs are hashes, the
 .meta keyfun
 argument is
 .codn car ,
