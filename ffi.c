@@ -201,7 +201,6 @@ struct txr_ffi_type {
   val self;
   ffi_kind_t kind;
   ffi_type *ft;
-  ffi_type **elements;
   val lt;
   val syntax;
   val eltype;
@@ -284,8 +283,6 @@ static void ffi_type_struct_destroy_op(val obj)
   struct txr_ffi_type *tft = ffi_type_struct(obj);
 
 #if HAVE_LIBFFI
-  free(tft->elements);
-  tft->elements = 0;
   free(tft->ft);
   tft->ft = 0;
 #endif
@@ -3674,16 +3671,13 @@ static void ffi_struct_calcft(struct txr_ffi_type *tft)
 {
   cnum nmemb = tft->nelem;
   ffi_type *ft = coerce(ffi_type *, chk_calloc(1, sizeof *ft));
-  ffi_type **elem = coerce(ffi_type **, chk_calloc(nmemb + 1, sizeof *elem));
   cnum i, e, po;
 
   tft->ft = ft;
-  tft->elements = elem;
 
   ft->type = FFI_TYPE_STRUCT;
   ft->size = tft->size;
   ft->alignment = tft->align;
-  ft->elements = tft->elements;
 
   for (i = e = po = 0; i < nmemb; i++)
   {
@@ -3694,7 +3688,6 @@ static void ffi_struct_calcft(struct txr_ffi_type *tft)
       po = memb->offs;
       if (mtft->calcft)
         mtft->calcft(mtft);
-      elem[e++] = mtft->ft;
     }
   }
 }
@@ -3715,39 +3708,21 @@ static void ffi_union_calcft(struct txr_ffi_type *tft)
       most_aligned = mtft;
   }
 
-  {
-    ucnum units = tft->size / most_aligned->size, u;
-    ffi_type **elem = coerce(ffi_type **, chk_calloc(units + 1, sizeof *elem));
-    for (u = 0; u < units; u++)
-      elem[i] = most_aligned->ft;
-    tft->elements = elem;
-  }
-
   tft->ft = ft;
   ft->type = FFI_TYPE_STRUCT;
   ft->size = tft->size;
   ft->alignment = tft->align;
-  ft->elements = tft->elements;
 }
 
 static void ffi_array_calcft(struct txr_ffi_type *tft)
 {
-  cnum nmemb = tft->nelem;
   ffi_type *ft = coerce(ffi_type *, chk_calloc(1, sizeof *ft));
-  ffi_type **elem = coerce(ffi_type **, chk_calloc(nmemb + 1, sizeof *elem));
-  struct txr_ffi_type *etft = ffi_type_struct(tft->eltype);
-  cnum i;
 
   tft->ft = ft;
-  tft->elements = elem;
 
   ft->type = FFI_TYPE_STRUCT;
   ft->size = tft->size;
   ft->alignment = tft->align;
-  ft->elements = tft->elements;
-
-  for (i = 0; i < nmemb; i++)
-    elem[i] = etft->ft;
 }
 
 #endif
@@ -3784,7 +3759,6 @@ static val make_ffi_type_struct(val syntax, val lisp_type,
     }
 #if HAVE_LIBFFI
     free(tft->ft);
-    free(tft->elements);
 #endif
     free(tft->memb);
     memset(tft, 0, sizeof *tft);
@@ -3973,7 +3947,6 @@ static val make_ffi_type_union(val syntax, val use_existing, val self)
     }
 #if HAVE_LIBFFI
     free(tft->ft);
-    free(tft->elements);
 #endif
     free(tft->memb);
     memset(tft, 0, sizeof *tft);
