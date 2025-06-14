@@ -283,7 +283,11 @@
     (with-spy me flag spy spy-expr body 'push-closure-spy 'pop-closure-spy))
 
   (defmacro with-access-spy (me flag spy spy-expr . body)
-    (with-spy me flag spy spy-expr body 'push-access-spy 'pop-access-spy)))
+    (with-spy me flag spy spy-expr body 'push-access-spy 'pop-access-spy))
+
+  (defmacro ntp (exp)
+    ^(let ((*tail-pos* nil))
+       ,exp)))
 
 (defvarl %gcall-op% (relate '(apply usr:apply call) '(gapply gapply gcall)))
 
@@ -325,6 +329,10 @@
 (defvar *load-time*)
 
 (defvar *top-level*)
+
+(defvar *tail-pos*)
+
+(defvar *tail-fun*)
 
 ;; 0 - no optimization
 ;; 1 - constant folding, algebraics.
@@ -556,7 +564,7 @@
                    (bind bind.loc)
                    (spec me.(get-dreg sym))
                    (t me.(get-sidx sym))))
-           (vfrag me.(compile (if bind vloc oreg) env value)))
+           (vfrag (ntp me.(compile (if bind vloc oreg) env value))))
       (when bind
         (set vfrag.vbin bind
              vfrag.alt-oreg oreg)
@@ -588,13 +596,13 @@
                       vfrag.ffuns))))
         (t (each ((spy me.access-spies))
              spy.(assigned bind sym))
-          me.(compile oreg env ^(sys:setq ,sym ,val)))))))
+          (ntp me.(compile oreg env ^(sys:setq ,sym ,val))))))))
 
 (defmeth compiler comp-setqf (me oreg env form)
   (mac-param-bind form (t sym val) form
     (if env.(lookup-fun sym)
       (compile-error form "assignment to lexical function binding")
-      (let ((vfrag me.(compile oreg env val))
+      (let ((vfrag (ntp me.(compile oreg env val)))
             (fname me.(get-dreg sym))
             (rplcd me.(get-sidx 'usr:rplacd))
             (treg me.(alloc-treg)))
@@ -645,7 +653,7 @@
      (let* ((te-oreg me.(maybe-alloc-treg oreg))
             (lelse (gensym "l"))
             (lskip (gensym "l"))
-            (te-frag me.(compile te-oreg env test))
+            (te-frag (ntp me.(compile te-oreg env test)))
             (th-frag me.(compile oreg env then))
             (el-frag me.(compile oreg env else)))
        me.(maybe-free-treg te-oreg oreg)
@@ -664,7 +672,7 @@
     ((@test @then)
      (let* ((lskip (gensym "l"))
             (te-oreg me.(maybe-alloc-treg oreg))
-            (te-frag me.(compile te-oreg env test))
+            (te-frag (ntp me.(compile te-oreg env test)))
             (th-frag me.(compile oreg env then)))
        me.(maybe-free-treg te-oreg oreg)
        (new (frag oreg
@@ -677,7 +685,7 @@
                   (uni te-frag.fvars th-frag.fvars)
                   (uni te-frag.ffuns th-frag.ffuns)))))
     ((@test)
-     (let ((te-frag me.(compile oreg env test)))
+     (let ((te-frag (ntp me.(compile oreg env test))))
        (new (frag oreg
                   ^(,*te-frag.code
                      (mov ,oreg nil))
@@ -701,8 +709,8 @@
              (ri-oreg me.(alloc-treg))
              (lelse (gensym "l"))
              (lskip (gensym "l"))
-             (le-frag me.(compile le-oreg env left))
-             (ri-frag me.(compile ri-oreg env right))
+             (le-frag (ntp me.(compile le-oreg env left)))
+             (ri-frag (ntp me.(compile ri-oreg env right)))
              (th-frag me.(compile oreg env then))
              (el-frag me.(compile oreg env else)))
         me.(free-treg le-oreg)
@@ -740,7 +748,7 @@
            (lend (gensym "l"))
            (clabels (mapcar (ret (gensym "l")) cases))
            (treg me.(maybe-alloc-treg oreg))
-           (ifrag me.(compile treg env idx-form))
+           (ifrag (ntp me.(compile treg env idx-form)))
            (seen (unless shared (hash :eql-based)))
            last-cfrag
            (cfrags (collect-each ((cs cases)
@@ -776,7 +784,8 @@
 
 (defmeth compiler comp-unwind-protect (me oreg env form)
   (mac-param-bind form (t prot-form . cleanup-body) form
-    (let* ((treg me.(alloc-treg))
+    (let* ((*tail-pos* nil)
+           (treg me.(alloc-treg))
            (pfrag me.(compile oreg env prot-form))
            (cfrag me.(comp-progn treg env cleanup-body))
            (lclean (gensym "l")))
@@ -806,7 +815,7 @@
            (binfo (unless star
                     (cdar nenv.(extend-block name))))
            (treg (if star me.(maybe-alloc-treg oreg)))
-           (nfrag (if star me.(compile treg env name)))
+           (nfrag (if star (ntp me.(compile treg env name))))
            (nreg (if star nfrag.oreg me.(get-dreg name)))
            (bfrag me.(comp-progn oreg (or nenv env) body))
            (lskip (gensym "l")))
@@ -832,7 +841,8 @@
 
 (defmeth compiler comp-return-from (me oreg env form)
   (mac-param-bind form (op name : value) form
-    (let* ((nreg (if (null name)
+    (let* ((*tail-pos* (if (equal name *tail-fun*) *tail-pos* nil))
+           (nreg (if (null name)
                    nil
                    me.(get-dreg name)))
            (opcode (if (eq op 'return-from) 'ret 'abscsr))
@@ -870,7 +880,8 @@
                  (safe-constantp try-expr)))
       me.(compile oreg env try-expr)
       (with-gensyms (ex-sym-var ex-args-var)
-        (let* ((nenv (new env up env co me))
+        (let* ((*tail-pos* nil)
+               (nenv (new env up env co me))
                (esvb nenv.(extend-var ex-sym-var))
                (eavb nenv.(extend-var ex-args-var))
                (tfrag me.(compile oreg nenv try-expr))
@@ -994,7 +1005,7 @@
                            (push sym allsyms)
                            (cond
                              ((special-var-p sym)
-                              (let ((frag me.(compile treg fenv form))
+                              (let ((frag (ntp me.(compile treg fenv form)))
                                     (dreg me.(get-dreg sym)))
                                 (pend frag.code)
                                 (add ^(bindv ,frag.oreg ,dreg))
@@ -1008,7 +1019,7 @@
                                (let* ((loc (if seq
                                              nenv.(get-loc)
                                              nenv.(lookup-var sym).loc))
-                                      (frag me.(compile loc fenv form)))
+                                      (frag (ntp me.(compile loc fenv form))))
                                  (when seq
                                    nenv.(extend-var* sym loc))
                                  (pend frag.code)
@@ -1049,9 +1060,9 @@
              (ffrags (collect-each ((fi fis))
                        (tree-bind (sym : form) fi
                          (let* ((bind nenv.(lookup-fun sym))
-                                (frag me.(compile bind.loc
-                                                  (if rec nenv eenv)
-                                                  form)))
+                                (frag (ntp me.(compile bind.loc
+                                                       (if rec nenv eenv)
+                                                       form))))
                            (set bind.pars frag.pars)
                            (list bind
                                  (new (frag frag.oreg
@@ -1116,7 +1127,7 @@
                    (opt-pars (collect-each ((op pars.opt))
                                (tree-bind (var-sym : init-form have-sym) op
                                  (let* ((loc nenv.(get-loc))
-                                        (ifrag me.(compile loc nenv init-form)))
+                                        (ifrag (ntp me.(compile loc nenv init-form))))
                                    (set fvars (uni fvars
                                                    (diff ifrag.fvars allsyms)))
                                    (push var-sym allsyms)
@@ -1217,12 +1228,14 @@
       (cond
         (fbin (new (frag fbin.loc nil nil (list arg))))
         ((and (consp arg) (eq (car arg) 'lambda))
-         me.(compile oreg env arg))
+         (ntp me.(compile oreg env arg)))
         (t (new (frag oreg ^((getf ,oreg ,me.(get-sidx arg)))
                       nil (list arg))))))))
 
 (defmeth compiler comp-progn (me oreg env args)
   (let* (ffuns fvars
+         (tp *tail-pos*)
+         (*tail-pos* nil)
          (lead-forms (butlastn 1 args))
          (last-form (nthlast 1 args))
          (eff-lead-forms (remove-if [orf constantp symbolp] lead-forms))
@@ -1234,8 +1247,10 @@
                  (each ((form forms)
                         (n (range 1)))
                    (let ((islast (eql n nargs)))
-                     (let ((frag me.(compile (if islast oreg oreg-discard)
-                                             env form)))
+                     (let ((frag (if islast
+                                     (let ((*tail-pos* tp))
+                                       me.(compile oreg env form))
+                                     me.(compile oreg-discard env form))))
                        (when islast
                          (set lastfrag frag))
                        (set fvars (uni fvars frag.fvars))
@@ -1250,6 +1265,8 @@
     ((t arg) me.(compile oreg env arg))
     ((t . args)
      (let* (ffuns fvars
+            (tp *tail-pos*)
+            (*tail-pos* nil)
             (nargs (len args))
             (lout (gensym "l"))
             (treg me.(maybe-alloc-treg oreg))
@@ -1257,7 +1274,10 @@
                     (each ((form args)
                            (n (range 1)))
                       (let ((islast (eql n nargs)))
-                        (let ((frag me.(compile treg env form)))
+                        (let ((frag (if islast
+                                      (let ((*tail-pos* tp))
+                                        me.(compile treg env form))
+                                      me.(compile treg env form))))
                           (pend frag.code
                                 (maybe-mov treg frag.oreg))
                           (unless islast
@@ -1272,7 +1292,8 @@
 
 (defmeth compiler comp-prog1 (me oreg env form)
   (tree-case form
-    ((t fi . re) (let* ((igreg me.(alloc-treg))
+    ((t fi . re) (let* ((*tail-pos* nil)
+                        (igreg me.(alloc-treg))
                         (fireg me.(maybe-alloc-treg oreg))
                         (fi-frag me.(compile fireg env fi))
                         (re-frag me.(comp-progn igreg env
@@ -1293,7 +1314,8 @@
     ((t syms vals)
      me.(comp-progn oreg env ^(progn ,syms ,vals nil)))
     ((t syms vals . body)
-     (let* ((denv (new env up env co me))
+     (let* ((*tail-pos* nil)
+            (denv (new env up env co me))
             (sreg me.(alloc-treg))
             (vreg me.(alloc-treg))
             (sfrag me.(compile sreg env syms))
@@ -1537,9 +1559,9 @@
            (*load-time* nil)
            (tfrag (progn
                     (inc me.loop-nest)
-                    (if test-p me.(compile treg env test))))
+                    (if test-p (ntp me.(compile treg env test)))))
            (rfrag me.(comp-progn oreg env rets))
-           (nfrag me.(comp-progn treg env incs))
+           (nfrag (ntp me.(comp-progn treg env incs)))
            (bfrag (prog1
                     me.(comp-progn treg env body)
                     (dec me.loop-nest)))
@@ -1562,8 +1584,8 @@
                    ,*(if test-p
                        ^(,lskip
                          ,*rfrag.code)))
-                   [reduce-left uni frags nil .fvars]
-                   [reduce-left uni frags nil .ffuns])))))
+                  [reduce-left uni frags nil .fvars]
+                  [reduce-left uni frags nil .ffuns])))))
 
 (defmeth compiler comp-tree-bind (me oreg env form)
   (tree-bind (op params obj . body) form
@@ -2402,6 +2424,7 @@
         (*dedup* (or *dedup* (hash)))
         (*load-time* nil)
         (*top-level* t)
+        (*tail-pos* nil)
         (*opt-level* (or *opt-level* 0)))
     (let* ((oreg co.(alloc-treg))
            (xexp (if expanded-p
