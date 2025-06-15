@@ -1066,7 +1066,7 @@
         nenv.(extend-fun lfun))
       (let* (ffuns fvars
              (ffrags (collect-each ((fi fis))
-                       (tree-bind (sym : form) fi
+                       (tree-bind (sym form) fi
                          (let* ((bind nenv.(lookup-fun sym))
                                 (*tail-fun* (if rec
                                               (new tail-fun-info
