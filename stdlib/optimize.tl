@@ -442,6 +442,8 @@
         (set bb.recalc t)
         (cdr insns))
       ;; wasteful moves
+      (((mov @reg @reg) . @nil)
+       (cdr insns))
       (((mov @reg0 @nil) (mov @reg0 @nil) . @nil)
        (cdr insns))
       (((mov @reg0 @reg1) (mov @reg1 @reg0) . @rest)
