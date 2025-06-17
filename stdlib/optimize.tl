@@ -573,7 +573,7 @@
       ;; apply to gapply
       (@(require @(with ((getf @(as treg (t @tn)) @idx) . @rest)
                         @(scan @(or @(with @(as apl ((apply @dest @treg . @args)
-                                              . @arest))
+                                                     . @arest))
                                            li [bb.li-hash (car apl)])
                                     @(require (@insn . @nil)
                                               (find treg insn))))
