@@ -475,7 +475,7 @@
                   (set ybl.insns ^(,ybl.label ,(car insns) ,*(cdr yinsns)))
                   (pushnew ybl bb.rescan)
                   (set bb.recalc t)
-                  (set bb.links (list ybl xbl))
+                  (set bl.links (list ybl xbl))
                   ^((if (t ,reg) ,xbl.label)))
                 (t insns))))
            (@nil insns))))
