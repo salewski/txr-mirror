@@ -246,7 +246,7 @@
                    ((swtch @reg . @nil)
                     (refs li insn reg))
                    ((block @reg @nreg . @nil)
-                    (refs li insn reg nreg))
+                    (def-ref li insn reg nreg))
                    ((@(or ret abscsr) @nreg @reg)
                     (refs li insn reg nreg))
                    ((catch @esreg @eareg @syreg @descreg . @nil)
