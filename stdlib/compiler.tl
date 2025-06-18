@@ -1840,6 +1840,7 @@
             (while* (and (>= olev 6)
                          (neql nblocks (set nblocks bb.(num-blocks))))
               bb.(calc-liveness)
+              bb.(identify-cycle-members)
               bb.(peephole)
               bb.(link-graph)
               bb.(thread-jumps)
