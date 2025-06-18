@@ -815,6 +815,7 @@ NOINLINE static void vm_block(struct vm *vm, vm_word_t insn)
   uw_block_begin (vm_get(vm->dspl, blname), result);
   uw_blk.bl.cont_bottom = coerce(mem_t *, vm + 1);
   result = vm_execute(vm);
+  exitpt = vm->ip;
   uw_block_end;
 
   vm_set(vm->dspl, outreg, result);
