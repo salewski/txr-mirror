@@ -179,8 +179,7 @@
          (set bl.nojoin t)))
       (when (and nxbl link-next)
         (set bl.next nxbl)
-        (if nxbl
-          (set nxbl.prev bl))
+        (set nxbl.prev bl)
         (pushnew nxbl bl.links))
       (each ((nx bl.links))
         (pushnew bl nx.rlinks)))))
