@@ -1605,17 +1605,14 @@
              (args (butlastn 0 (cdr form)))
              (dot-arg (nthlast 0 form))
              (lat (sys:lambda-apply-transform lamb args dot-arg nil)))
-        (match (@(or alet let) @temps (let* @sets . @code)) lat
+        (match (@(or alet let) @temps (let* @sets . @nil)) lat
           (let* ((xsets (mapcar (tb ((sym val))
                                    ^(sys:setq-in-env ,sym ,val ,tenv))
                                 sets))
-                 (sfrag me.(comp-let oreg env ^(let ,temps ,*xsets)))
-                 (cfrag me.(compile oreg tenv (expand ^(progn ,*code)))))
-            (set me.tjmp-occurs t)
-            (new (frag cfrag.oreg
-                       (append sfrag.code cfrag.code ^((tjmp ,tfn.label)))
-                       (uni sfrag.fvars cfrag.fvars)
-                       (uni sfrag.ffuns cfrag.ffuns)))))))))
+                 (sfrag me.(comp-let oreg env ^(let ,temps ,*xsets))))
+            (set me.tjmp-occurs t
+                 sfrag.code (append sfrag.code ^((tjmp ,tfn.label))))
+            sfrag))))))
 
 (defmeth compiler comp-for (me oreg env form)
   (mac-param-bind form (t inits (: (test nil test-p) . rets) incs . body) form
