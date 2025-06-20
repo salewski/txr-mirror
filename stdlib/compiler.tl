@@ -252,7 +252,8 @@
   (defmacro compile-in-toplevel (me . body)
     (with-gensyms (saved-tregs saved-treg-cntr)
       ^(let* ((,saved-tregs (qref ,me tregs))
-              (,saved-treg-cntr (qref ,me treg-cntr)))
+              (,saved-treg-cntr (qref ,me treg-cntr))
+              (*tail-pos* nil))
          (unwind-protect
            (progn
              (set (qref ,me tregs) nil
