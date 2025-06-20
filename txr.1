@@ -95824,7 +95824,10 @@ are translated into calls to more efficient two-argument internal functions.
 .IP 2
 Blocks which can be easily confirmed not to be used as exit points are removed.
 Variable frames in which no lexically captured variables are bound, and no
-dynamic variables are bound, are eliminated.
+dynamic variables are bound, are eliminated. Self tail-calls are optimized,
+which is also controlled by the
+.code opt-tail-calls
+option.
 .IP 3
 Lambda expressions and calls to combinator functions such as
 .code chain
@@ -96084,12 +96087,13 @@ and not to propagate compiled versions of the macros which produced it.
 .mets (defstruct compile-opts ()
 .mets \ \ shadow-fun shadow-var shadow-cross unused
 .mets \ \ log-level constant-throws)
+.mets \ \ opt-tail-calls)
 .syne
 .desc
 The
 .code compile-opts
 structure represents compiler options: its slots are variables which affect
-compiler behavior.
+compiler behavior, including diagnostics and code generation.
 The compiler expects the special variable
 .code *compile-opts*
 to hold a
@@ -96097,9 +96101,6 @@ to hold a
 structure. It is recommended to manipulate options using the
 .code with-compile-opts
 macro.
-
-Currently, all of the options are diagnostic. In the future, there may be other
-kinds of options.
 
 Diagnostic options which are Boolean take on the values
 .codn nil ,
@@ -96123,6 +96124,20 @@ values mean that the diagnostic controlled by the option will be emitted as a wa
 The
 .code :error
 value indicates that the diagnostic will be an error.
+
+Boolean code generation options are three-valued, taking on the symbols
+.codn t ,
+.code nil
+and
+.code :
+(colon). The
+.code :
+value indicates that the compiler decides whether the option is on or off,
+in a way specific to that option. The
+.code t
+and
+.code nil
+values specify it directly, overriding any such logic.
 
 The slots of
 .code compile-opts
@@ -96189,6 +96204,20 @@ by default. Controls whether the compiler issues diagnostics when
 it encounters a constant expression, whose evaluation throws
 an exception, such as
 .codn "(/ 0 0)" .
+.coIP opt-tail-calls
+Code generation option, controlling whether the compiler optimizes tail calls.
+The default behavior, requested by the default value
+.code :
+is to turn on the optimization when the
+.code *opt-level*
+is at least 2. Optimizing tail calls means that when a function calls itself
+by name, and the call occurs in a tail position, the call is translated to an
+assignment of the parameter values from the call arguments, and a backwards
+jump to the start of the function.  All argument defaulting works as usual. If
+the tail call requires default values for optional arguments, those expressions
+are evaluated, even if they were previously evaluated on entry into the
+function. Most contexts where the function returns the value of the self
+call are tail positions.
 .RE
 
 .coNP Special Variable @ *compile-opts*

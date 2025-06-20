@@ -31,12 +31,11 @@
   usr:shadow-cross
   usr:unused
   usr:constant-throws
-  usr:log-level)
+  usr:log-level
+  usr:opt-tail-calls)
 
-(defsymacro %warning-syms% '(shadow-fun shadow-var shadow-cross
-                             unused log-level constant-throws))
-
-(defvar usr:*compile-opts* (new compile-opts unused t constant-throws t))
+(defvar usr:*compile-opts* (new compile-opts unused t constant-throws t
+                                             opt-tail-calls :))
 
 (defmacro when-opt (compile-opt . forms)
   (with-gensyms (optval)
