@@ -135,7 +135,7 @@
   ^(rewrite (lambda (,sym)
               (match-case ,sym
                 ,*cases))
-            ,list))
+            ,list nil))
 
 (defmeth basic-blocks link-graph (bb : first-time)
   (unless first-time
@@ -868,13 +868,15 @@
         (each ((cl clist))
           cl.(apply-treg-compacting-map map))))))
 
-(defun rewrite (fun list)
-  (build
-    (while* list
-      (let ((nlist [fun list]))
-        (if (eq list nlist)
-          (if list (add (pop list)))
-          (set list nlist))))))
+(defun rewrite (fun list out)
+  (let ((nlist [fun list]))
+    (if (eq list nlist)
+      (if list
+        (push (pop list) out))
+      (set list nlist))
+   (if list
+     (rewrite fun list out)
+     (nreverse out))))
 
 (defun dedup-labels (insns)
   (rewrite-case tail insns
