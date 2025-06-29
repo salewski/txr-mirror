@@ -1089,7 +1089,8 @@
 
 (defmeth compiler comp-fbind (me oreg env form)
   (mac-param-bind form (sym fis . body) form
-    (let* ((lexfuns [mapcar car fis])
+    (let* ((tfn *tail-fun*)
+           (lexfuns [mapcar car fis])
            (frsize (len lexfuns))
            (rec (eq sym 'sys:lbind))
            (eenv (unless rec (new env up env co me)))
@@ -1099,6 +1100,8 @@
       (let* (ffuns fvars
              (ffrags (collect-each ((fi fis))
                        (tree-bind (sym form) fi
+                         (if (eq tfn.?name sym)
+                           (zap tfn))
                          (let* ((bind nenv.(lookup-fun sym))
                                 (*tail-fun* (if rec
                                               (new tail-fun-info
@@ -1114,6 +1117,7 @@
                                                     (maybe-mov bind.loc frag.oreg))
                                             frag.fvars
                                             frag.ffuns)))))))
+             (*tail-fun* tfn)
              (bfrag me.(comp-progn oreg nenv body))
              (boreg (if env.(out-of-scope bfrag.oreg) oreg bfrag.oreg)))
         (set ffrags (append-each ((bf ffrags))
