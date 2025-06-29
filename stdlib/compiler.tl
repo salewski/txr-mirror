@@ -1461,7 +1461,7 @@
       (push (cons form nargs) *unchecked-calls*))
 
     (if (and tpos (eq tfn.?name sym))
-      (return-from comp-fun-form me.(comp-tail-call oreg env form)))
+      (return-from comp-fun-form me.(comp-tail-call oreg env form nil)))
 
     (when (null fbin)
       (when (plusp olev)
@@ -1543,7 +1543,10 @@
               cfrag)))))))
 
 (defmeth compiler comp-apply-call (me oreg env form)
-  (let ((olev *opt-level*))
+  (let* ((olev *opt-level*)
+         (tfn *tail-fun*)
+         (tpos *tail-pos*)
+         (*tail-pos* nil))
     (tree-bind (sym . oargs) form
       (let ((args (if (plusp olev)
                     [mapcar (op reduce-constant env) oargs]
@@ -1567,13 +1570,24 @@
                     (fun (cond
                            (more (compile-error form "excess args in fun form"))
                            ((bindable arg)
-                            (let ((fbind env.(lookup-fun arg t)))
-                              me.(comp-call-impl oreg env (if fbind opcode gopcode)
-                                                 (if fbind fbind.loc me.(get-sidx arg))
-                                                 (cdr args) arg)))
+                            (if (and tpos (eq tfn.?name arg))
+                               me.(comp-tail-call oreg env ^(,arg ,*(cdr args))
+                                                  (eq opcode 'apply))
+                              (let ((fbind env.(lookup-fun arg t)))
+                                me.(comp-call-impl oreg env (if fbind opcode gopcode)
+                                                   (if fbind fbind.loc me.(get-sidx arg))
+                                                   (cdr args) arg))))
                            ((and (consp arg) (eq (car arg) 'lambda))
                             me.(comp-fun-form oreg env ^(,sym ,arg ,*(cdr args))))
                            (t :)))
+                    (sys:lisp1-value
+                      (cond
+                        ((bindable arg)
+                         (if (and tpos (eq tfn.?name arg)
+                                  (typep env.(lookup-lisp1 arg) 'fbinding))
+                            me.(comp-tail-call oreg env ^(,arg ,*(cdr args))
+                                               (eq opcode 'apply))
+                            :))))
                     (lambda me.(comp-inline-lambda oreg env opcode
                                                    (car args) (cdr args)))
                     (t :)))
@@ -1623,14 +1637,19 @@
                                                          apply-list-arg
                                                          nil)))))
 
-(defmeth compiler comp-tail-call (me oreg env form)
+(defmeth compiler comp-tail-call (me oreg env form apply-p)
   (let* ((tfn *tail-fun*)
          (tenv (new env up tfn.env lev (succ env.lev) co me)))
     (match (lambda @params . @nil) tfn.lambda
       (let* ((lamb ^(lambda ,params))
-             (args (butlastn 0 (cdr form)))
-             (dot-arg (nthlast 0 form))
-             (lat (sys:lambda-apply-transform lamb args dot-arg nil)))
+             (args (cdr form))
+             (fix-args (butlastn (if apply-p 1 0) args))
+             (dot-arg (if apply-p
+                        (car (last form))
+                        (nthlast 0 form)))
+             (lat (sys:lambda-apply-transform lamb fix-args dot-arg nil)))
+        (unless (or args (not apply-p))
+          (compile-error form "apply requires arguments"))
         (match (@(or alet let) @temps (let* @sets . @nil)) lat
           (let* ((xsets (mapcar (tb ((sym val))
                                    ^(sys:setq-in-env ,sym ,val ,tenv))
