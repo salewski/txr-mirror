@@ -1151,6 +1151,8 @@
         (let* ((*load-time* nil)
                (*top-level* nil)
                (tfn *tail-fun*)
+               (tail-target (and tfn (eq tfn.lambda form)))
+               (*tail-fun* (if tail-target *tail-fun*))
                (tpos nil)
                (tco *compile-opts*.opt-tail-calls)
                (*esc-blocks* nil)
@@ -1161,10 +1163,10 @@
           (when (> pars.nfix %max-lambda-fixed-args%)
             (compile-warning form "~s arguments in a lambda (max is ~s)"
                              pars.nfix %max-lambda-fixed-args%))
-          (when (and (caseq tco
+          (when (and tail-target
+                     (caseq tco
                        (: (>= *opt-level* 2))
-                       ((t) t))
-                     tfn (eq tfn.lambda form))
+                       ((t) t)))
             (set tfn.env nenv
                  tfn.label (gensym "l")
                  tpos t))
