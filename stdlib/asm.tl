@@ -398,7 +398,9 @@
       asm.(put-insn me.code 0 res)))
   (:method dis (me asm extension res)
     (ignore asm extension)
-    ^(,me.symbol ,(operand-to-sym res))))
+    (if (zerop res)
+      ^(,me.symbol)
+      ^(,me.symbol ,(operand-to-sym res)))))
 
 (defopcode-alias jend end)
 

@@ -510,7 +510,7 @@
               (jinsns jbl.insns))
          (match-case jinsns
            ((@nil
-              (end (t @reg)) . @jrest)
+              (end @nil) . @jrest)
             (let* ((ybl bl.next)
                    (xbl (if ybl
                           (if jrest

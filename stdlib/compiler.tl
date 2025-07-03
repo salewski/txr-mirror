@@ -908,7 +908,7 @@
                  ^(,*ffrag.code
                    (handle ,ffrag.oreg ,sreg)
                    ,*bfrag.code
-                   (end ,bfrag.oreg))
+                   (end nil))
                  (uni ffrag.fvars bfrag.fvars)
                  (uni ffrag.ffuns bfrag.ffuns))))))
 
@@ -976,8 +976,8 @@
                        ,lhand
                        ,*(mappend .code cfrags)
                        ,lhend
-                       (end ,oreg)
-                       (end ,oreg))
+                       (end nil)
+                       (end nil))
                      (uni tfrag.fvars [reduce-left uni cfrags nil .fvars])
                      (uni tfrag.ffuns [reduce-left uni cfrags nil .ffuns]))))))))
 
@@ -1076,7 +1076,7 @@
                (boreg (if env.(out-of-scope bfrag.oreg) oreg bfrag.oreg))
                (code (append code bfrag.code
                              (maybe-mov boreg bfrag.oreg)
-                             ^((end ,boreg)))))
+                             '((end nil)))))
           (when (and cspy (null cspy.cap-vars))
             (set code me.(eliminate-frame [code 1..-1] nenv)))
           (when treg
@@ -1252,7 +1252,7 @@
                                ,*opt-code
                                ,*bfrag.code
                                ,*(if need-dframe
-                                   ^((end ,boreg)))
+                                   '((end nil)))
                                ,*(maybe-mov boreg bfrag.oreg)
                                (jend ,boreg)
                                ,lskip)))
@@ -1768,7 +1768,7 @@
                    (mov ,treg nil)
                    ,lout
                    ,*(maybe-mov oreg treg)
-                   (end ,oreg))
+                   (end nil))
                  [reduce-left uni allfrags nil .fvars]
                  [reduce-left uni allfrags nil .ffuns])))))
 
