@@ -1130,6 +1130,8 @@ NOINLINE static val vm_execute(struct vm *vm)
     case GETF:
       vm_gettab(vm, insn, lookup_global_fun, lit("function"));
       break;
+    case TAIL:
+      break;
     default:
       uw_throwf(error_s, lit("invalid opcode ~s"), num_fast(opcode), nao);
     }

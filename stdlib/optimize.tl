@@ -269,7 +269,7 @@
                     (refs li insn reg))
                    ((close @reg . @nil)
                     (defs li insn reg))
-                   ((@(or jmp frame dframe uwprot) . @nil)
+                   ((@(or jmp frame dframe uwprot tail) . @nil)
                     (set [bb.li-hash insn] li)
                     (copy li))
                    ((@nil . @nil)

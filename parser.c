@@ -866,7 +866,7 @@ static val read_file_common(val self, val stream, val error_stream, val compiled
       val minor = cadr(form);
 
       if (lt(major, num_fast(6)) || gt(major, num_fast(8)) ||
-          (major == num_fast(8) && minor != zero))
+          (major == num_fast(8) && gt(minor, one)))
       {
         uw_throwf(error_s,
                   lit("cannot load ~s: version number mismatch"),

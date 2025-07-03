@@ -66,6 +66,7 @@ typedef enum vm_op {
   GETLX = 36,
   SETLX = 37,
   GETF = 38,
+  TAIL = 39,
 } vm_op_t;
 
 #define VM_LEV_BITS 10

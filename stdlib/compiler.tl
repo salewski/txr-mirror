@@ -1226,7 +1226,7 @@
                                               ^((bindv ,have-bind.loc ,me.(get-dreg (car spec-sub))))))))))
                        (benv (if need-dframe (new env up nenv co me) nenv))
                        (btreg me.(alloc-treg))
-                       (bfrag (let ((*tail-pos* tpos))
+                       (bfrag (let ((*tail-pos* t))
                                 me.(comp-progn btreg benv body)))
                        (boreg (if env.(out-of-scope bfrag.oreg) btreg bfrag.oreg))
                        (lskip (gensym "l"))
@@ -1523,9 +1523,9 @@
     (tree-bind (sym . args) form
       (let* ((fbind env.(lookup-fun sym t)))
         (macrolet ((comp-fun ()
-                      'me.(comp-call-impl oreg env (if fbind 'call 'gcall)
-                                          (if fbind fbind.loc me.(get-sidx sym))
-                                          args sym)))
+                     'me.(comp-call-impl oreg env tpos (if fbind 'call 'gcall)
+                                         (if fbind fbind.loc me.(get-sidx sym))
+                                         args sym)))
           (if (and (>= olev 3)
                    (not fbind)
                    (not *load-time*)
@@ -1580,7 +1580,7 @@
                                me.(comp-tail-call oreg env ^(,arg ,*(cdr args))
                                                   (eq opcode 'apply))
                               (let ((fbind env.(lookup-fun arg t)))
-                                me.(comp-call-impl oreg env (if fbind opcode gopcode)
+                                me.(comp-call-impl oreg env tpos (if fbind opcode gopcode)
                                                    (if fbind fbind.loc me.(get-sidx arg))
                                                    (cdr args) arg))))
                            ((and (consp arg) (eq (car arg) 'lambda))
@@ -1604,7 +1604,7 @@
   (tree-bind (fform . fargs) args
     (let* ((foreg me.(maybe-alloc-treg oreg))
            (ffrag me.(compile foreg env fform))
-           (cfrag me.(comp-call-impl oreg env opcode ffrag.oreg fargs)))
+           (cfrag me.(comp-call-impl oreg env *tail-pos* opcode ffrag.oreg fargs)))
       me.(maybe-free-treg foreg oreg)
       (new (frag cfrag.oreg
                  (append ffrag.code
@@ -1612,9 +1612,10 @@
                  (uni ffrag.fvars cfrag.fvars)
                  (uni ffrag.ffuns cfrag.ffuns))))))
 
-(defmeth compiler comp-call-impl (me oreg env opcode freg args : extra-ffun)
+(defmeth compiler comp-call-impl (me oreg env tpos opcode freg args : extra-ffun)
   (with-access-spy me t spy (new simplify-var-spy)
     (let* ((aoregs nil)
+           (*tail-pos* nil)
            (afrags0 (collect-each ((arg args))
                       (let* ((aoreg me.(alloc-treg))
                              (afrag me.(compile aoreg env arg)))
@@ -1628,6 +1629,7 @@
         (pushnew extra-ffun ffuns))
       (new (frag oreg
                  ^(,*(mappend .code afrags)
+                   ,*(if tpos '((tail)))
                    (,opcode ,oreg ,freg ,*(mapcar .oreg afrags)))
                  fvars ffuns)))))
 
@@ -2637,7 +2639,7 @@
 
 (defvarl %big-endian% (equal (ffi-put 1 (ffi uint32)) #b'00000001'))
 
-(defvarl %tlo-ver% ^(8 0 ,%big-endian%))
+(defvarl %tlo-ver% ^(8 1 ,%big-endian%))
 
 (defvarl %package-manip% '(make-package delete-package
                            use-package unuse-package

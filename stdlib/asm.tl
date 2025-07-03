@@ -784,6 +784,14 @@
 
 (defopcode-derived op-getf getf auto op-getlx)
 
+(defopcode op-tail tail auto
+  (:method asm (me asm syntax)
+    me.(chk-arg-count 0 syntax)
+    asm.(put-insn me.code 0 0))
+  (:method dis (me asm src idx)
+    (ignore asm src idx)
+    ^(,me.symbol)))
+
 (defun disassemble-cdf (code data funv *stdout*)
   (let ((asm (new assembler buf code)))
     (put-line "data:")
