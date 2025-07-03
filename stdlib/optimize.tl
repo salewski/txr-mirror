@@ -512,19 +512,15 @@
            ((@nil
               (end @nil) . @jrest)
             (let* ((ybl bl.next)
-                   (xbl (if ybl
-                          (if jrest
-                            bb.(cut-block jbl jrest jinsns)
-                            jbl.next)))
+                   (xbl (if jrest
+                          bb.(cut-block jbl jrest jinsns)
+                          jbl.next))
                    (yinsns ybl.insns))
-              (cond
-                (xbl
-                  (set ybl.insns ^(,ybl.label ,(car insns) ,*(cdr yinsns)))
-                  (pushnew ybl bb.rescan)
-                  (set bb.recalc t)
-                  (set bl.links (list ybl xbl))
-                  ^((if (t ,reg) ,xbl.label)))
-                (t insns))))
+               (set ybl.insns ^(,ybl.label ,(car insns) ,*(cdr yinsns)))
+               (pushnew ybl bb.rescan)
+               (set bb.recalc t)
+               (set bl.links (list ybl xbl))
+               ^((if (t ,reg) ,xbl.label))))
            (@nil insns))))
       (@(require ((if @(as reg (d @nil)) @nil) . @nil)
                  (not (memqual reg bb.lt-dregs)))
