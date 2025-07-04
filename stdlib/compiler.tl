@@ -1622,12 +1622,14 @@
                              (afrag me.(compile aoreg env arg)))
                         (push aoreg aoregs)
                         afrag)))
-           (afrags (handle-mutated-var-args afrags0 spy.mutated-vars))
+           (afrags (handle-var-args afrags0 spy.mutated-vars tpos))
            (fvars [reduce-left uni afrags nil .fvars])
            (ffuns [reduce-left uni afrags nil .ffuns]))
       me.(free-tregs aoregs)
       (when extra-ffun
         (pushnew extra-ffun ffuns))
+      (when tpos
+        (set me.tjmp-occurs t))
       (new (frag oreg
                  ^(,*(mappend .code afrags)
                    ,*(if tpos '((tail)))
@@ -1831,13 +1833,13 @@
                    (xend ,bfrag.oreg))
                  bfrag.fvars bfrag.ffuns)))))
 
-(defun handle-mutated-var-args (frags mutated-vars)
-  (if mutated-vars
+(defun handle-var-args (frags mutated-vars tail-call)
+  (if (or tail-call mutated-vars)
     (build
       (each ((frag frags))
         (let* ((vbin frag.vbin)
                (oreg frag.alt-oreg))
-          (add (if (and vbin (memq vbin mutated-vars))
+          (add (if (and vbin (or tail-call (memq vbin mutated-vars)))
                  (new (frag oreg (append frag.code (maybe-mov oreg vbin.loc))
                             frag.fvars frag.ffuns frag.pars))
                  frag)))))
@@ -1922,12 +1924,15 @@
 (defun convert-t-b-jmps (insns)
   (build
     (while-true-match-case insns
-       (((tjmp @top) . @rest)
-        (let ((bal 0))
+       (@(or @(with ((tjmp @top) . @orest) jins ^((jmp ,top)))
+             @(with ((tail) @nil . @orest) jins [insns 0..2]))
+        (let ((bal 0)
+              (rest orest))
           (while-true-match-case rest
             (((jend . @nil) . @nil)
-             (add ^(jmp ,top))
-             (pop insns)
+             (pend jins)
+             (add (car rest))
+             (set insns orest)
              (return))
             (((@(or frame dframe block handle catch) . @nil) . @nil)
              (inc bal)
