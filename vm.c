@@ -1164,72 +1164,75 @@ val vm_execute_toplevel(val desc)
 val vm_execute_closure(val fun, varg args)
 {
   val self = lit("vm-execute-closure");
-  val closure = fun->f.env;
-  val desc = fun->f.f.vm_desc;
-  int fixparam = fun->f.fixparam;
-  int variadic = fun->f.variadic;
-  struct vm_desc *vd = vm_desc_struct(self, desc);
-  struct vm_closure *vc = coerce(struct vm_closure *, closure->co.handle);
-  struct vm vm;
-  int frsz = vd->nlvl * 2 + vc->nreg;
-  val *frame = coerce(val *, zalloca(sizeof *frame * (frsz + vc->frsz)));
-  struct vm_env *dspl = coerce(struct vm_env *, frame + vc->nreg);
-  val vargs = if3(variadic, args_get_rest(args, fixparam), nil);
-  cnum ix = 0;
-  vm_word_t argw = 0;
 
-  gc_stack_check();
+  for (;;) {
+    val closure = fun->f.env;
+    val desc = fun->f.f.vm_desc;
+    int fixparam = fun->f.fixparam;
+    int variadic = fun->f.variadic;
+    struct vm_desc *vd = vm_desc_struct(self, desc);
+    struct vm_closure *vc = coerce(struct vm_closure *, closure->co.handle);
+    struct vm vm;
+    int frsz = vd->nlvl * 2 + vc->nreg;
+    val *frame = coerce(val *, zalloca(sizeof *frame * (frsz + vc->frsz)));
+    struct vm_env *dspl = coerce(struct vm_env *, frame + vc->nreg);
+    val vargs = if3(variadic, args_get_rest(args, fixparam), nil);
+    cnum ix = 0;
+    vm_word_t argw = 0;
 
-  vm_reset(&vm, vd, dspl, vc->nlvl - 1, vc->ip);
+    gc_stack_check();
 
-  vm.dspl = coerce(struct vm_env *, frame + vc->nreg);
+    vm_reset(&vm, vd, dspl, vc->nlvl - 1, vc->ip);
 
-  frame[0] = nil;
+    vm.dspl = coerce(struct vm_env *, frame + vc->nreg);
 
-  vm.dspl[0].mem = frame;
-  vm.dspl[0].vec = nil;
+    frame[0] = nil;
 
-  vm.dspl[1].mem = vd->data;
-  vm.dspl[1].vec = vd->datavec;
+    vm.dspl[0].mem = frame;
+    vm.dspl[0].vec = nil;
 
-  memcpy(vm.dspl + 2, vc->dspl + 2, (vc->nlvl - 2) * sizeof *vm.dspl);
+    vm.dspl[1].mem = vd->data;
+    vm.dspl[1].vec = vd->datavec;
 
-  if (vc->frsz != 0) {
-    vm.lev++;
-    vm.dspl[vm.lev].mem = frame + frsz;
-    vm.dspl[vm.lev].vec = num_fast(vc->frsz);
-  }
+    memcpy(vm.dspl + 2, vc->dspl + 2, (vc->nlvl - 2) * sizeof *vm.dspl);
 
-  while (fixparam >= 2) {
-    vm_word_t aw = vm.code[vm.ip++];
-    unsigned xreg = vm_arg_operand_lo(aw);
-    unsigned yreg = vm_arg_operand_hi(aw);
-    vm_set(dspl, xreg, args_get(args, &ix));
-    vm_set(dspl, yreg, args_get(args, &ix));
-    fixparam -= 2;
-    argw = aw;
-  }
-
-  if (fixparam) {
-    vm_word_t aw = vm.code[vm.ip++];
-    unsigned xreg = vm_arg_operand_lo(aw);
-    vm_set(dspl, xreg, args_get(args, &ix));
-    argw = aw;
-  }
-
-  if (variadic) {
-    unsigned vreg;
-    if (!fixparam) {
-      argw = vm.code[vm.ip++];
-      vreg = vm_arg_operand_lo(argw);
-    } else {
-      vreg = vm_arg_operand_hi(argw);
+    if (vc->frsz != 0) {
+      vm.lev++;
+      vm.dspl[vm.lev].mem = frame + frsz;
+      vm.dspl[vm.lev].vec = num_fast(vc->frsz);
     }
 
-    vm_set(dspl, vreg, z(vargs));
-  }
+    while (fixparam >= 2) {
+      vm_word_t aw = vm.code[vm.ip++];
+      unsigned xreg = vm_arg_operand_lo(aw);
+      unsigned yreg = vm_arg_operand_hi(aw);
+      vm_set(dspl, xreg, args_get(args, &ix));
+      vm_set(dspl, yreg, args_get(args, &ix));
+      fixparam -= 2;
+      argw = aw;
+    }
 
-  return vm_execute(&vm);
+    if (fixparam) {
+      vm_word_t aw = vm.code[vm.ip++];
+      unsigned xreg = vm_arg_operand_lo(aw);
+      vm_set(dspl, xreg, args_get(args, &ix));
+      argw = aw;
+    }
+
+    if (variadic) {
+      unsigned vreg;
+      if (!fixparam) {
+        argw = vm.code[vm.ip++];
+        vreg = vm_arg_operand_lo(argw);
+      } else {
+        vreg = vm_arg_operand_hi(argw);
+      }
+
+      vm_set(dspl, vreg, z(vargs));
+    }
+
+    return vm_execute(&vm);
+  }
 }
 
 #define vm_funcall_common \
