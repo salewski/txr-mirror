@@ -1172,7 +1172,7 @@ val vm_execute_closure(val fun, varg args)
   struct vm_closure *vc = coerce(struct vm_closure *, closure->co.handle);
   struct vm vm;
   int frsz = vd->nlvl * 2 + vc->nreg;
-  val *frame = coerce(val *, zalloca(sizeof *frame * frsz));
+  val *frame = coerce(val *, zalloca(sizeof *frame * (frsz + vc->frsz)));
   struct vm_env *dspl = coerce(struct vm_env *, frame + vc->nreg);
   val vargs = if3(variadic, args_get_rest(args, fixparam), nil);
   cnum ix = 0;
@@ -1196,7 +1196,7 @@ val vm_execute_closure(val fun, varg args)
 
   if (vc->frsz != 0) {
     vm.lev++;
-    vm.dspl[vm.lev].mem = coerce(val *, zalloca(vc->frsz * sizeof (val *)));
+    vm.dspl[vm.lev].mem = frame + frsz;
     vm.dspl[vm.lev].vec = num_fast(vc->frsz);
   }
 
