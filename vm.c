@@ -86,6 +86,7 @@ struct vm {
   int lev;
   unsigned ip;
   vm_word_t *code;
+  int notail;
   struct vm_env *dspl;
 };
 
@@ -343,6 +344,7 @@ static void vm_reset(struct vm *vm, struct vm_desc *vd,
   vm->ip = start_ip;
   vm->code = vd->code;
   vm->dspl = dspl;
+  vm->notail = 0;
 }
 
 #define vm_insn_opcode(insn) convert(vm_op_t, ((insn) >> 26))
@@ -1131,7 +1133,9 @@ NOINLINE static val vm_execute(struct vm *vm)
       vm_gettab(vm, insn, lookup_global_fun, lit("function"));
       break;
     case TAIL:
-      break;
+      if (vm->notail)
+        break;
+      return nao;
     default:
       uw_throwf(error_s, lit("invalid opcode ~s"), num_fast(opcode), nao);
     }
@@ -1164,23 +1168,29 @@ val vm_execute_toplevel(val desc)
 val vm_execute_closure(val fun, varg args)
 {
   val self = lit("vm-execute-closure");
+  unsigned spsz = 0, targspc = 0;
+  val *sp = 0;
 
   for (;;) {
     val closure = fun->f.env;
     val desc = fun->f.f.vm_desc;
-    int fixparam = fun->f.fixparam;
-    int variadic = fun->f.variadic;
+    unsigned fixparam = fun->f.fixparam;
+    unsigned variadic = fun->f.variadic;
     struct vm_desc *vd = vm_desc_struct(self, desc);
     struct vm_closure *vc = coerce(struct vm_closure *, closure->co.handle);
     struct vm vm;
-    int frsz = vd->nlvl * 2 + vc->nreg;
-    val *frame = coerce(val *, zalloca(sizeof *frame * (frsz + vc->frsz)));
+    unsigned frsz = vd->nlvl * 2 + vc->nreg;
+    unsigned totsz = frsz + vc->frsz;
+    unsigned need = totsz - spsz + targspc;
+    val *frame = need > 0 ? coerce(val *, alloca(sizeof *frame * need)) : sp;
     struct vm_env *dspl = coerce(struct vm_env *, frame + vc->nreg);
     val vargs = if3(variadic, args_get_rest(args, fixparam), nil);
     cnum ix = 0;
     vm_word_t argw = 0;
 
     gc_stack_check();
+
+    memset(frame, 0, totsz * sizeof (val));
 
     vm_reset(&vm, vd, dspl, vc->nlvl - 1, vc->ip);
 
@@ -1231,7 +1241,116 @@ val vm_execute_closure(val fun, varg args)
       vm_set(dspl, vreg, z(vargs));
     }
 
-    return vm_execute(&vm);
+    {
+      val ret = vm_execute(&vm);
+      if (ret != nao || vm_insn_opcode(vm.code[vm.ip - 1]) != TAIL) {
+        return ret;
+      } else {
+        vm_word_t insn = vm.code[vm.ip++];
+        vm_op_t opcode = vm_insn_opcode(insn);
+
+        sp = frame;
+        spsz += need;
+
+        switch (opcode) {
+          vm_word_t argw;
+          unsigned funidx;
+          val newfun;
+        case CALL:
+        case APPLY:
+        case GCALL:
+        case GAPPLY:
+          argw = vm.code[vm.ip++];
+          funidx = vm_arg_operand_lo(argw);
+
+          switch (opcode) {
+          case CALL:
+          case APPLY:
+            newfun = vm_getz(vm.dspl, funidx);
+            break;
+          default:
+            newfun = deref(vm_stab(&vm, funidx,
+                                   lookup_global_fun, lit("function")));
+            break;
+          }
+
+          {
+            unsigned nargs = vm_insn_extra(insn);
+            unsigned fixparam = newfun->f.fixparam;
+            unsigned reqargs = fixparam - newfun->f.optargs;
+            unsigned variadic = fun->f.variadic;
+            cnum argc = max(fixparam, ARGS_MIN);
+            unsigned nargspc = offsetof(struct args, arg) / sizeof (val) + argc;
+            varg newargs;
+            int wrong = (nargs < reqargs) || (!variadic && nargs > fixparam);
+
+            if (nargspc > targspc) {
+              sp = coerce(val *, alloca(sizeof (val) * nargspc));
+              spsz += nargspc;
+              newargs = coerce(struct args *, sp);
+            } else {
+              newargs = coerce(struct args *, sp + spsz - nargspc);
+            }
+
+            args_init_list(newargs, argc, nil);
+
+            if (nargs) {
+              args_add(newargs, vm_getz(vm.dspl, vm_arg_operand_hi(argw)));
+              nargs--;
+            }
+
+            while (nargs >= 2) {
+              nargs -= 2;
+              argw = vm.code[vm.ip++];
+              args_add(newargs, vm_getz(vm.dspl, vm_arg_operand_lo(argw)));
+              args_add(newargs, vm_getz(vm.dspl, vm_arg_operand_hi(argw)));
+            }
+
+            if (nargs) {
+              argw = vm.code[vm.ip++];
+              args_add(newargs, vm_getz(vm.dspl, vm_arg_operand_lo(argw)));
+            }
+
+            if (vm_fun_p(newfun) && !wrong) {
+              if (coerce(val *, newargs) != sp + spsz - nargspc) {
+                memmove(sp + spsz - nargspc, newargs, sizeof (val) * nargspc);
+                newargs = coerce(struct args *, sp + spsz - nargspc);
+              } else {
+              }
+              args = newargs;
+              fun = newfun;
+              targspc = nargspc;
+              switch (opcode) {
+              case APPLY:
+              case GAPPLY:
+                args_normalize_least(args, 1);
+                if (!args->fill)
+                  uw_throwf(error_s,
+                            lit("apply: trailing-args argument missing"), nao);
+                args->list = tolist(z(args->arg[--newargs->fill]));
+                args_normalize_fill(args, reqargs, fixparam);
+                break;
+              default:
+                args_normalize_fill(args, reqargs, fixparam);
+                break;
+              }
+              continue;
+            } else {
+              switch (opcode) {
+              case CALL:
+              case GCALL:
+                return generic_funcall(newfun, newargs);
+              default:
+                return applyv(newfun, newargs);
+              }
+            }
+          }
+        default:
+          vm.ip--;
+          return vm_execute(&vm);
+        }
+      }
+    }
   }
 }
 
@@ -1246,6 +1365,7 @@ val vm_execute_closure(val fun, varg args)
   struct vm_env *dspl = coerce(struct vm_env *, frame + vc->nreg);           \
   gc_stack_check();                                                          \
   vm_reset(&vm, vd, dspl, vc->nlvl - 1, vc->ip);                             \
+  vm.notail = 1;                                                             \
   vm.dspl = coerce(struct vm_env *, frame + vc->nreg);                       \
   frame[0] = nil;                                                            \
   vm.dspl[0].mem = frame;                                                    \
