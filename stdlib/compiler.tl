@@ -1523,6 +1523,9 @@
 
     (tree-bind (sym . args) form
       (let* ((fbind env.(lookup-fun sym t)))
+        (when (and (not fbind)
+                   (intrinsic-fun-p (symbol-function sym)))
+          (zap tpos))
         (macrolet ((comp-fun ()
                      'me.(comp-call-impl oreg env tpos (if fbind 'call 'gcall)
                                          (if fbind fbind.loc me.(get-sidx sym))
@@ -1581,6 +1584,9 @@
                                me.(comp-tail-call oreg env ^(,arg ,*(cdr args))
                                                   (eq opcode 'apply))
                               (let ((fbind env.(lookup-fun arg t)))
+                                (when (and (not fbind)
+                                           (intrinsic-fun-p (symbol-function sym)))
+                                  (zap tpos))
                                 me.(comp-call-impl oreg env tpos (if fbind opcode gopcode)
                                                    (if fbind fbind.loc me.(get-sidx arg))
                                                    (cdr args) arg))))
