@@ -2287,7 +2287,7 @@ static val op_defun(val form, val env)
     val binding = lookup_fun(nil, intern(lit("define-method"), system_package));
     val type_sym = second(name);
     val meth_name = third(name);
-    val block = cons(block_s, cons(meth_name, body));
+    val block = cons(sys_blk_s, cons(meth_name, body));
     val fun = rlcp(cons(meth_name, cons(params, cons(block, nil))), form);
 
     bug_unless (binding);
@@ -2334,7 +2334,7 @@ static val op_defmacro(val form, val env)
   val name = first(args);
   val params = second(args);
   val body = rest(rest(args));
-  val block = rlcp(cons(block_s, cons(name, body)), form);
+  val block = rlcp(cons(sys_blk_s, cons(name, body)), form);
 
   if (gethash(op_table, name))
     eval_error(form, lit("defmacro: ~s is a special operator"), name, nao);
@@ -2470,7 +2470,7 @@ static val expand_macrolet(val form, val menv)
                expand_params(params, macro, menv, t, set_origin(form, orig)));
     val new_menv = make_var_shadowing_env(menv, get_param_syms(params_ex));
     val macro_out = expand_forms(macro_ex, new_menv);
-    val block = rlcp_tree(cons(block_s, cons(name, macro_out)), macro_ex);
+    val block = rlcp_tree(cons(sys_blk_s, cons(name, macro_out)), macro_ex);
 
     builtin_reject_test(op, name, form, defmacro_s);
 
@@ -3430,7 +3430,7 @@ static val me_for(val form, val menv)
   (void) menv;
   return if3(oldscope,
              basic,
-             list(block_s, nil, basic, nao));
+             list(sys_blk_s, nil, basic, nao));
 }
 
 static val me_gen(val form, val menv)
@@ -5215,7 +5215,7 @@ again:
       } else {
         return rlcp(cons(sym, cons(funcs_ex, body_ex)), form);
       }
-    } else if (sym == block_s) {
+    } else if (sym == block_s || sym == sys_blk_s) {
       val name = (syn_check(form, sym, cdr, 0), second(form));
       val body = rest(rest(form));
       val body_ex = expand_progn(body, menv);
@@ -7547,6 +7547,7 @@ void eval_init(void)
   reg_op(dohash_s, op_dohash);
   reg_op(uw_protect_s, op_unwind_protect);
   reg_op(block_s, op_block);
+  reg_op(sys_blk_s, op_block);
   reg_op(block_star_s, op_block_star);
   reg_op(sys_blk_s, op_block);
   reg_op(return_s, op_return);
