@@ -1155,7 +1155,7 @@
                (tail-target (and tfn (eq tfn.lambda form)))
                (*tail-fun* (if tail-target *tail-fun*))
                (tpos nil)
-               (tco *compile-opts*.opt-tail-calls)
+               (stco *compile-opts*.opt-self-tail-calls)
                (*esc-blocks* nil)
                (pars (new (fun-param-parser par-syntax form)))
                (need-frame (or (plusp pars.nfix) pars.rest))
@@ -1165,7 +1165,7 @@
             (compile-warning form "~s arguments in a lambda (max is ~s)"
                              pars.nfix %max-lambda-fixed-args%))
           (when (and tail-target
-                     (caseq tco
+                     (caseq stco
                        (: (>= *opt-level* 2))
                        ((t) t)))
             (set tfn.env nenv
@@ -1617,6 +1617,7 @@
   (with-access-spy me t spy (new simplify-var-spy)
     (let* ((aoregs nil)
            (*tail-pos* nil)
+           (ctco *compile-opts*.opt-cross-tail-calls)
            (afrags0 (collect-each ((arg args))
                       (let* ((aoreg me.(alloc-treg))
                              (afrag me.(compile aoreg env arg)))
@@ -1625,6 +1626,10 @@
            (afrags (handle-var-args afrags0 spy.mutated-vars tpos))
            (fvars [reduce-left uni afrags nil .fvars])
            (ffuns [reduce-left uni afrags nil .ffuns]))
+      (when tpos
+        (set tpos (caseq ctco
+                    (: (>= *opt-level* 2))
+                   ((t) t))))
       me.(free-tregs aoregs)
       (when extra-ffun
         (pushnew extra-ffun ffuns))

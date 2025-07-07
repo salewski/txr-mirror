@@ -32,10 +32,12 @@
   usr:unused
   usr:constant-throws
   usr:log-level
-  usr:opt-tail-calls)
+  usr:opt-self-tail-calls
+  usr:opt-cross-tail-calls)
 
 (defvar usr:*compile-opts* (new compile-opts unused t constant-throws t
-                                             opt-tail-calls :))
+                                             opt-self-tail-calls :
+                                             opt-cross-tail-calls :))
 
 (defmacro when-opt (compile-opt . forms)
   (with-gensyms (optval)

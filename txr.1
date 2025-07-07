@@ -95826,10 +95826,13 @@ Block returns that don't jump out of functions and don't require unwinding
 are converted to jumps.
 Blocks which can be easily confirmed not to be used as exit points are removed.
 Variable frames in which no lexically captured variables are bound, and no
-dynamic variables are bound, are eliminated. Self tail-calls are optimized,
+dynamic variables are bound, are eliminated. Self tail calls are optimized,
 which is also controlled by the
-.code opt-tail-calls
-option.
+.code opt-self-tail-calls
+option. Likewise, cross-function tail calls are also optimized,
+also controlled by the
+.code opt-cross-tail-calls
+compiler option.
 .IP 3
 Lambda expressions and calls to combinator functions such as
 .code chain
@@ -96089,7 +96092,7 @@ and not to propagate compiled versions of the macros which produced it.
 .mets (defstruct compile-opts ()
 .mets \ \ shadow-fun shadow-var shadow-cross unused
 .mets \ \ log-level constant-throws)
-.mets \ \ opt-tail-calls)
+.mets \ \ opt-self-tail-calls opt-cross-tail-calls)
 .syne
 .desc
 The
@@ -96206,20 +96209,32 @@ by default. Controls whether the compiler issues diagnostics when
 it encounters a constant expression, whose evaluation throws
 an exception, such as
 .codn "(/ 0 0)" .
-.coIP opt-tail-calls
-Code generation option, controlling whether the compiler optimizes tail calls.
+.coIP opt-self-tail-calls
+Code generation option, controlling whether the compiler optimizes self tail calls.
 The default behavior, requested by the default value
 .code :
 is to turn on the optimization when the
 .code *opt-level*
-is at least 2. Optimizing tail calls means that when a function calls itself
+is at least 2. Optimizing self tail calls means that when a function calls itself
 by name, and the call occurs in a tail position, the call is translated to an
 assignment of the parameter values from the call arguments, and a backwards
 jump to the start of the function.  All argument defaulting works as usual. If
 the tail call requires default values for optional arguments, those expressions
 are evaluated, even if they were previously evaluated on entry into the
 function. Most contexts where the function returns the value of the self
-call are tail positions.
+call are tail positions. Note that the body of a binding construct which
+binds one or more special variables do not contain a tail position.
+.coIP opt-cross-tail-calls
+Similar to the
+.code opt-self-tail-calls
+option, but controls whether tail calls between functions are optimized.
+When a function makes a tail call to another, the stack frame of the
+callee can replace that of the caller, giving rise to stackless
+recursion. The default value,
+.code :
+indicates that this behavior is to be turned on when
+.code *opt-level*
+is at least 2.
 .RE
 
 .coNP Special Variable @ *compile-opts*

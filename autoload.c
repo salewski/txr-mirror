@@ -686,7 +686,9 @@ static val compiler_set_entries(val fun)
   };
   val slname[] = {
     lit("shadow-fun"), lit("shadow-var"), lit("shadow-cross"),
-    lit("unused"), lit("log-level"), lit("opt-tail-calls"), nil
+    lit("unused"), lit("log-level"),
+    lit("opt-self-tail-calls"), lit("opt-cross-tail-calls"),
+    nil
   };
   autoload_sys_set(al_struct, sys_name, fun);
   autoload_set(al_struct, sname, fun);
