@@ -1264,6 +1264,7 @@ val us_func_set_env(val fun, val env);
 val functionp(val);
 val interp_fun_p(val);
 val vm_fun_p(val);
+val intrinsic_fun_p(val obj);
 val fun_fixparam_count(val obj);
 val fun_optparam_count(val obj);
 val fun_variadic(val obj);

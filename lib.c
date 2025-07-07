@@ -8724,6 +8724,11 @@ val vm_fun_p(val obj)
   return (functionp(obj) && obj->f.functype == FVM) ? t : nil;
 }
 
+val intrinsic_fun_p(val obj)
+{
+  return (functionp(obj) && obj->f.functype > FVM) ? t : nil;
+}
+
 static val get_param_counts(val params, cnum *fixparam, cnum *optparam)
 {
   cnum fx = 0, oa = -1;
