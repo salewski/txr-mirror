@@ -850,10 +850,9 @@
       (if (and (>= *opt-level* 2)
                (not star)
                (not binfo.used)
-               (if (eq op 'sys:blk)
-                 [all bfrag.ffuns [orf system-symbol-p (op eq name)]]
-                 [all bfrag.ffuns system-symbol-p])
-               [none bfrag.ffuns (op member @1 %block-using-funs%)])
+               (or (eq op 'sys:blk)
+                   (and [all bfrag.ffuns system-symbol-p]
+                        [none bfrag.ffuns (op member @1 %block-using-funs%)])))
         (set bfrag.code (append bfrag.code
                                 ^(,*(maybe-mov oreg bfrag.oreg)
                                   ,lskip))
@@ -1758,7 +1757,7 @@
            (cfrags (collect-each ((c cases)
                                   (i 1))
                      (mac-param-bind form (params . body) c
-                       (let* ((src (expand ^(block ,err-blk
+                       (let* ((src (expand ^(sys:blk ,err-blk
                                               (set ,obj-var.sym
                                                    ,obj-immut-var.sym)
                                               ,(expand-bind-mac-params
@@ -2192,7 +2191,7 @@
     (with-gensyms (iter-var cell-var)
       (rlcp
         ^(let (,key-var ,val-var (,iter-var (hash-begin ,hash-form)) ,cell-var)
-           (block nil
+           (sys:blk nil
              (sys:for-op ((sys:setq ,cell-var (hash-next ,iter-var)))
                          (,cell-var ,res-form)
                          ((sys:setq ,cell-var (hash-next ,iter-var)))
@@ -2211,7 +2210,7 @@
            (accum (if out (gensym))))
       ^(let* (,*(mapcar (ret ^(,@1 (iter-begin ,@2))) gens vars)
                ,*(if accum ^((,out (cons nil nil)) (,accum ,out))))
-         (block nil
+         (sys:blk nil
            (sys:for-op ()
                        ((and ,*(mapcar (op list 'iter-more) gens))
                         ,*(if accum (if (eq each-type 'collect-each)
@@ -2352,20 +2351,20 @@
 
 (defun expand-defun (form)
   (mac-param-bind form (t name args . body) form
-    (flet ((mklambda (block-name block-sym)
-             (set-macro-ancestor ^(lambda ,args (,block-sym ,block-name ,*body)) form)))
+    (flet ((mklambda (block-name)
+             (set-macro-ancestor ^(lambda ,args (sys:blk ,block-name ,*body)) form)))
       (cond
         ((bindable name)
-         ^(sys:rt-defun ',name ,(mklambda name 'sys:blk)))
+         ^(sys:rt-defun ',name ,(mklambda name)))
         ((consp name)
          (caseq (car name)
            (meth
              (mac-param-bind form (t type slot) name
-               (rlcp ^(sys:define-method ',type ',slot ,(mklambda slot 'block))
+               (rlcp ^(sys:define-method ',type ',slot ,(mklambda slot))
                      form)))
            (macro
              (mac-param-bind form (t sym) name
-               ^(sys:rt-defmacro ',sym ',name ,(mklambda sym 'sys:blk))))
+               ^(sys:rt-defmacro ',sym ',name ,(mklambda sym))))
            (t (compile-error form "~s isn't a valid compound function name"
                              name))))
         (t (compile-error form "~s isn't a valid function name" name))))))
@@ -2381,7 +2380,7 @@
                                                                  menv spine-iter
                                                                  t nil
                                            ^((sys:set-macro-ancestor
-                                               (block ,name ,*body)
+                                               (sys:blk ,name ,*body)
                                                ,mform))))))
                            form)))
         ^(progn
