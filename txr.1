@@ -96281,6 +96281,14 @@ are evaluated, even if they were previously evaluated on entry into the
 function. Most contexts where the function returns the value of the self
 call are tail positions. Note that the body of a binding construct which
 binds one or more special variables do not contain a tail position.
+An explicit, application-defined
+.code block
+also does not contain a tail position; however, an implicit implicit block
+such as that introduced by
+.code defun
+or
+.code for
+does promote its own tail position to its interior.
 .coIP opt-cross-tail-calls
 Similar to the
 .code opt-self-tail-calls
