@@ -2040,13 +2040,14 @@
 (defun simplify-or (form)
   (reduce-or (flatten-or form)))
 
-(defmacro fixed-point (eqfn sym exp)
-  (with-gensyms (osym)
-    ^(let (,osym)
-       (while* (not (,eqfn ,osym ,sym))
-         (set ,osym ,sym
-              ,sym ,exp))
-       ,sym)))
+(eval-only
+  (defmacro fixed-point (eqfn sym exp)
+    (with-gensyms (osym)
+      ^(let (,osym)
+         (while* (not (,eqfn ,osym ,sym))
+           (set ,osym ,sym
+                ,sym ,exp))
+         ,sym))))
 
 (defun reduce-lisp (form)
   (fixed-point equal form
@@ -2664,8 +2665,9 @@
                            intern unintern rehome-sym
                            use-sym unuse-sym))
 
-(defmacro ign-notfound (form)
-  ^(usr:catch ,form (path-not-found (. rest) (ignore rest))))
+(eval-only
+  (defmacro ign-notfound (form)
+    ^(usr:catch ,form (path-not-found (. rest) (ignore rest)))))
 
 (defun open-compile-streams (in-path out-path test-fn)
   (if (and (nullify in-path)

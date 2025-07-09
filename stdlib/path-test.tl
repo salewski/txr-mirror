@@ -246,9 +246,10 @@
                (set start nxpath))
               (t (zap ok)))))))))
 
-(defmacro sys:path-examine ((sym statfun path) . body)
-  ^[sys:do-path-test ,statfun ,path
-     (lambda (,sym) ,*body)])
+(eval-only
+  (defmacro sys:path-examine ((sym statfun path) . body)
+    ^[sys:do-path-test ,statfun ,path
+       (lambda (,sym) ,*body)]))
 
 (defun path-newer (path-0 path-1)
   (sys:path-examine (s0 stat path-0)

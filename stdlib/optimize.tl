@@ -131,11 +131,12 @@
         (upd nx.rlinks (remq nxbl))
         (pushnew bl nx.rlinks)))))
 
-(defmacro rewrite-case (sym list . cases)
-  ^(rewrite (lambda (,sym)
-              (match-case ,sym
-                ,*cases))
-            ,list nil))
+(eval-only
+  (defmacro rewrite-case (sym list . cases)
+    ^(rewrite (lambda (,sym)
+                (match-case ,sym
+                  ,*cases))
+              ,list nil)))
 
 (defmeth basic-blocks link-graph (bb : first-time)
   (unless first-time

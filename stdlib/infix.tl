@@ -261,9 +261,10 @@
    (identity (cons op [mapcar finish-infix args])))
   ((@else) else))
 
-(defmacro funp (env sym)
-  ^(unless (consp ,sym)
-     (or (fboundp ,sym) (lexical-fun-p ,env ,sym))))
+(eval-only
+  (defmacro funp (env sym)
+    ^(unless (consp ,sym)
+       (or (fboundp ,sym) (lexical-fun-p ,env ,sym)))))
 
 (defun-match detect-infix
   (((@x @y . @rest) @env)

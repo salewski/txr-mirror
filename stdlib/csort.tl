@@ -25,10 +25,11 @@
 ;; ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 ;; POSSIBILITY OF SUCH DAMAGE.
 
-(defmacro cached-sort-body (sort-fn)
-  ^(if (eq key-fun :)
-     (,sort-fn seq less-fun key-fun)
-     (,sort-fn seq less-fun (hash-map key-fun seq :eq-based))))
+(eval-only
+  (defmacro cached-sort-body (sort-fn)
+    ^(if (eq key-fun :)
+       (,sort-fn seq less-fun key-fun)
+       (,sort-fn seq less-fun (hash-map key-fun seq :eq-based)))))
 
 (defun csort (seq : (less-fun :) (key-fun :))
   (cached-sort-body sort))
