@@ -1315,7 +1315,6 @@ val vm_execute_closure(val fun, varg args)
               if (coerce(val *, newargs) != sp + spsz - nargspc) {
                 memmove(sp + spsz - nargspc, newargs, sizeof (val) * nargspc);
                 newargs = coerce(struct args *, sp + spsz - nargspc);
-              } else {
               }
               args = newargs;
               fun = newfun;
