@@ -1181,7 +1181,7 @@ val vm_execute_closure(val fun, varg args)
     struct vm vm;
     unsigned frsz = vd->nlvl * 2 + vc->nreg;
     unsigned totsz = frsz + vc->frsz;
-    unsigned need = totsz - spsz + targspc;
+    int need = totsz - spsz + targspc;
     val *frame = need > 0 ? coerce(val *, alloca(sizeof *frame * need)) : sp;
     struct vm_env *dspl = coerce(struct vm_env *, frame + vc->nreg);
     val vargs = if3(variadic, args_get_rest(args, fixparam), nil);
