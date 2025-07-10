@@ -1248,6 +1248,7 @@ val vm_execute_closure(val fun, varg args)
       } else {
         vm_word_t insn = vm.code[vm.ip++];
         vm_op_t opcode = vm_insn_opcode(insn);
+        int apply = 0;
 
         sp = frame;
         spsz += need;
@@ -1256,10 +1257,12 @@ val vm_execute_closure(val fun, varg args)
           vm_word_t argw;
           unsigned funidx;
           val newfun;
-        case CALL:
         case APPLY:
-        case GCALL:
         case GAPPLY:
+          apply = 1;
+          /* fallthrough */
+        case CALL:
+        case GCALL:
           argw = vm.code[vm.ip++];
           funidx = vm_arg_operand_lo(argw);
 
@@ -1319,29 +1322,21 @@ val vm_execute_closure(val fun, varg args)
               args = newargs;
               fun = newfun;
               targspc = nargspc;
-              switch (opcode) {
-              case APPLY:
-              case GAPPLY:
+
+              if (apply) {
                 args_normalize_least(args, 1);
                 if (!args->fill)
                   uw_throwf(error_s,
                             lit("apply: trailing-args argument missing"), nao);
                 args->list = tolist(z(args->arg[--newargs->fill]));
-                args_normalize_fill(args, reqargs, fixparam);
-                break;
-              default:
-                args_normalize_fill(args, reqargs, fixparam);
-                break;
               }
+
+              args_normalize_fill(args, reqargs, fixparam);
               continue;
             } else {
-              switch (opcode) {
-              case CALL:
-              case GCALL:
-                return generic_funcall(newfun, newargs);
-              default:
-                return applyv(newfun, newargs);
-              }
+              return (apply
+                      ? applyv(newfun, newargs)
+                      : generic_funcall(newfun, newargs));
             }
           }
         default:
