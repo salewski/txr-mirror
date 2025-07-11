@@ -835,8 +835,8 @@
 (defmeth compiler comp-block (me oreg env form)
   (mac-param-bind form (op name . body) form
     (let* ((star (and name (eq op 'block*)))
-           (tpos (if (eq op 'sys:blk) *tail-pos*))
-           (*tail-pos* tpos)
+           (tpos *tail-pos*)
+           (*tail-pos* (if (eq op 'sys:blk) tpos))
            (nenv (unless star
                    (new env up env lev env.lev co me)))
            (lskip (gensym "l"))
