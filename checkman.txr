@@ -70,7 +70,8 @@
         Specifying Variables in|@ catch Clauses|\
         Interaction Between|Vertical-Horizontal|Horizontal-Horizontal|\
         Nested @|@ repeat an|Conventions Used|Struct Clause Macro|\
-        Treatment of|Examples of|FFI type|Differences Due to|\
+        Treatment of|Examples of|FFI type|\
+        Treatment of Blocks|Tail Calls|Differences Due to|\
         Unbound Symbols in|Bound symbols in|File-Wide|\
         Delimited Continuations|Symbol Macro/@nil
 @    (or)
