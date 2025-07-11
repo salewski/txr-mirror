@@ -730,7 +730,7 @@
     (compile-error *match-form* "bad clause syntax"))
   (iflet ((cq (match-case-to-casequal obj clauses)))
     cq
-    (let* ((result-temp (gensym "result-"))
+    (let* ((match-blk (gensym "match-"))
            (objvar (gensym "obj-"))
            (var-list (get-var-list e))
            (clause-matches [mapcar (op compile-match (car @1)
@@ -740,13 +740,11 @@
                                        (cm clause-matches))
                           (mac-param-bind *match-form* (t . forms) cl
                             ^(let (,*cm.(get-vars))
-                               ,cm.(wrap-guards ^(set ,result-temp
-                                                      (progn ,*forms))
-                                                t))))))
+                               ,cm.(wrap-guards ^(return-from ,match-blk
+                                                   (progn ,*forms))))))))
       ^(alet ((,objvar ,obj))
-         (let (,result-temp)
-           (or ,*clause-code)
-           ,result-temp)))))
+         (sys:blk ,match-blk
+           (or ,*clause-code))))))
 
 (defmacro match-cond (:form *match-form* :env e . clauses)
   (unless [all clauses [andf proper-listp [chain len (op < 1)]]]
@@ -844,7 +842,7 @@
          (arg-temps (append fix-arg-temps opt-arg-temps))
          (present-vec (vec-list (append (repeat '(t) min-args)
                                         present-p-temps)))
-         (result-temp (gensym "result"))
+         (match-blk (gensym "match-"))
          (ex-clauses (collect-each ((pc parsed-clauses))
                        (let* ((vp pc.variadic-pattern)
                               (em (compile-match
@@ -859,9 +857,8 @@
                                        em.(add-guards-post (new match-guard
                                                                 guard-expr ^(and ,*conds))))
                                      ^(let* (,*em.(get-vars))
-                                       ,em.(wrap-guards ^(set ,result-temp
-                                                              (progn ,*pc.forms))
-                                                        t)))))
+                                       ,em.(wrap-guards ^(return-from ,match-blk
+                                                           (progn ,*pc.forms)))))))
                          (sys:set-macro-ancestor exp pc.orig-syntax)
                          (when (> pc.nfixed min-args)
                            (set exp ^(when ,[present-vec (pred pc.nfixed)]
@@ -878,9 +875,8 @@
                   (cons : (mapcar (ret ^(,@1 nil ,@2))
                                   opt-arg-temps present-p-temps)))
               . ,rest-temp)
-       (let (,result-temp)
-         (or ,*ex-clauses)
-         ,result-temp))))
+       (sys:blk ,match-blk
+         (or ,*ex-clauses)))))
 
 (defmacro lambda-match (:env e :form *match-form* . clauses)
   (expand-lambda-match clauses e))
