@@ -11,7 +11,7 @@
   (prinl %fun%))
 
 (defmeth foo pat (:match)
-  (prinl %fun%))
+  ((@me) (prinl %fun%)))
 
 (defun function (: (optarg %fun%))
   (prinl %fun%))
