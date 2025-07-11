@@ -31671,8 +31671,8 @@ The
 .metn body-form s
 of an
 .code :init
-specifier are not surrounded by an implicit
-.codn block .
+specifier are surrounded by an implicit block named
+.codn :init .
 
 .meIP (:postinit <> ( param ) << body-form *)
 The
@@ -31708,6 +31708,12 @@ at the same level. Multiple
 form in the same
 .code defstruct
 are invoked in left-to-right order.
+The
+.metn body-form s
+of a
+.code :postinit
+specifier are surrounded by an implicit block named
+.codn :postinit .
 
 .meIP (:fini <> ( param ) << body-form *)
 The
@@ -31739,8 +31745,8 @@ The
 .metn body-form s
 of a
 .code :fini
-specifier are not surrounded by an implicit
-.codn block .
+specifier are surrounded by an implicit block named
+.codn :fini .
 
 Multiple
 .code :fini
@@ -31791,6 +31797,12 @@ finalizers appearing in the same
 execute in left-to-right order unlike the reverse right-to-left order of
 .code :fini
 finalizers.
+The
+.metn body-form s
+of a
+.code :postfini
+specifier are surrounded by an implicit block named
+.codn :postfini .
 
 When both
 .code :fini

@@ -40,9 +40,12 @@
                     (not init-form-present)))
              slot-init-forms))
 
-(defmacro sys:meth-lambda (struct slot params . body)
-  ^(symacrolet ((%fun% '(,struct ,slot)))
-     (lambda ,params ,*body)))
+(defmacro sys:meth-lambda (struct slot params
+                           :form f :env e . body)
+  (tree-bind (params-ex . body-ex)
+             (sys:expand-params params body e nil f)
+    ^(symacrolet ((%fun% '(,struct ,slot)))
+       (lambda ,params-ex (sys:blk ,slot ,*body-ex)))))
 
 (defmacro defstruct (:form form name-spec super-spec . slot-specs)
   (tree-bind (name args) (tree-case name-spec
@@ -79,12 +82,9 @@
                         (when (not args)
                           (compile-error form "method ~s needs at least one parameter" slname))
                         ^((:function ,slname
-                            (sys:meth-lambda ,slname ,name ,args
-                              (block ,slname ,*body)))))
+                            (sys:meth-lambda ,slname ,name ,args ,*body))))
                       (:function ^((,word ,slname
-                                          (sys:meth-lambda ,slname ,name ,args
-                                            (block ,slname
-                                              ,*body)))))
+                                          (sys:meth-lambda ,slname ,name ,args ,*body))))
                       ((:static :instance)
                        (when body
                          (sys:bad-slot-syntax form slot))
@@ -378,8 +378,7 @@
                             "definition of struct ~s not seen here" type-sym)))
   (register-tentative-def ^(slot . ,name))
   ^(sys:define-method ',type-sym ',name (sys:meth-lambda ,type-sym ,name
-                                                         ,arglist
-                                          (block ,name ,*body))))
+                                                         ,arglist ,*body)))
 
 (defmacro with-slots ((. slot-specs) obj-expr . body)
   (with-gensyms (obj-sym)
