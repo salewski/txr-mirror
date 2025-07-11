@@ -59,6 +59,7 @@
   label
   oreg
   used
+  tpos
   sys:env)
 
 (defstruct sys:env nil
@@ -165,8 +166,9 @@
       (let ((lev (ssucc (cadr reg))))
         (< me.lev lev))))
 
-  (:method extend-block (me sym label oreg)
-    (let* ((bn (new blockinfo sym sym label label oreg oreg env me)))
+  (:method extend-block (me sym label oreg tpos)
+    (let* ((bn (new blockinfo
+                    sym sym label label oreg oreg tpos tpos env me)))
       (set me.bb (acons sym bn me.bb))))
  
   (:method unused-check (me form nuance)
@@ -833,12 +835,13 @@
 (defmeth compiler comp-block (me oreg env form)
   (mac-param-bind form (op name . body) form
     (let* ((star (and name (eq op 'block*)))
-           (*tail-pos* (if (eq op 'sys:blk) *tail-pos*))
+           (tpos (if (eq op 'sys:blk) *tail-pos*))
+           (*tail-pos* tpos)
            (nenv (unless star
                    (new env up env lev env.lev co me)))
            (lskip (gensym "l"))
            (binfo (unless star
-                    (cdar nenv.(extend-block name lskip oreg))))
+                    (cdar nenv.(extend-block name lskip oreg tpos))))
            (treg (if star me.(maybe-alloc-treg oreg)))
            (nfrag (if star (ntp me.(compile treg env name))))
            (nreg (if star nfrag.oreg me.(get-dreg name)))
@@ -871,14 +874,13 @@
 
 (defmeth compiler comp-return-from (me oreg env form)
   (mac-param-bind form (op name : value) form
-    (let* ((*tail-pos* (if (and name (eq name *tail-fun*.?name))
-                         *tail-pos* nil))
-           (nreg (if (null name)
+    (let* ((nreg (if (null name)
                    nil
                    me.(get-dreg name)))
            (opcode (if (eq op 'return-from) 'ret 'abscsr))
-           (vfrag me.(compile oreg env value))
-           (binfo env.(lookup-block name)))
+           (binfo env.(lookup-block name))
+           (*tail-pos* binfo.?tpos)
+           (vfrag me.(compile oreg env value)))
       (new (frag oreg
                  (cond
                    ((member name *esc-blocks*)
@@ -1951,7 +1953,7 @@
             (((uwprot . @nil) . @nil)
              (inc bal 2)
              (pop rest))
-            (((end . @nil) . @nil)
+            (((@(or end xend) . @nil) . @nil)
              (cond
                ((zerop bal) (add (pop rest)))
                (t (dec bal) (pop rest))))
@@ -1966,7 +1968,7 @@
             (((@(or frame dframe block handle catch uwprot) . @nil) . @nil)
              (inc bal)
              (pop rest))
-            (((end . @nil) . @nil)
+            (((@(or end xend) . @nil) . @nil)
              (cond
                ((zerop bal) (add (pop rest)))
                (t (dec bal) (pop rest))))
