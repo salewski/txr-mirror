@@ -671,14 +671,11 @@
          ,cm.(wrap-guards . body)))))
 
 (defmacro if-match (:form *match-form* :env e pat obj then : else)
-  (let ((cm (compile-match pat : (get-var-list e)))
-        (result (gensym "result-")))
+  (let ((cm (compile-match pat : (get-var-list e))))
     ^(alet ((,cm.obj-var ,obj))
-       (let* (,result ,*cm.(get-vars))
-         (if ,cm.(wrap-guards
-                   ^(set ,result ,then)
-                   t)
-           ,result
+       (let* ,cm.(get-vars)
+         (if ,cm.(wrap-guards t)
+           ,then
            ,else)))))
 
 (defun match-pat-error (sym pat val)
