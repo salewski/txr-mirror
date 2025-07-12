@@ -70,12 +70,9 @@
   ^(ifa ,test (progn ,*body)))
 
 (defun sys:if-to-cond (f if-oper pairs)
-  (with-gensyms (res)
-    ^(let (,res)
-       (or ,*(collect-each ((c pairs))
-               (mac-param-bind f (test . forms) c
-                  ^(,if-oper ,test (progn (set ,res (progn ,*forms)) t)))))
-       ,res)))
+  (if pairs
+    (mac-param-bind f ((test . forms) . rest) pairs
+      ^(,if-oper ,test (progn ,*forms) ,(sys:if-to-cond f if-oper rest)))))
 
 (defmacro conda (:form f . pairs)
   (sys:if-to-cond f 'ifa pairs))
