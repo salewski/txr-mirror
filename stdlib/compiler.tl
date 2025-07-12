@@ -1611,7 +1611,7 @@
                                                (eq opcode 'apply))
                             :))))
                     (lambda me.(comp-inline-lambda oreg env opcode
-                                                   (car args) (cdr args)))
+                                                   (car args) (cdr args) form))
                     (t :)))
                  (t me.(comp-call oreg env
                                   (if (eq sym 'usr:apply) 'apply sym) args))))))))))
@@ -1656,7 +1656,7 @@
                    (,opcode ,oreg ,freg ,*(mapcar .oreg afrags)))
                  fvars ffuns)))))
 
-(defmeth compiler comp-inline-lambda (me oreg env opcode lambda args)
+(defmeth compiler comp-inline-lambda (me oreg env opcode lambda args orig-form)
   (let ((reg-args args) apply-list-arg)
     (when (eql opcode 'apply)
       (unless args
@@ -1666,6 +1666,7 @@
     me.(compile oreg env (expand (lambda-apply-transform lambda
                                                          reg-args
                                                          apply-list-arg
+                                                         orig-form
                                                          nil)))))
 
 (defmeth compiler comp-tail-call (me oreg env form apply-p)
@@ -1678,7 +1679,7 @@
              (dot-arg (if apply-p
                         (car (last form))
                         (nthlast 0 form)))
-             (lat (sys:lambda-apply-transform lamb fix-args dot-arg nil)))
+             (lat (sys:lambda-apply-transform lamb fix-args dot-arg form nil)))
         (unless (or args (not apply-p))
           (compile-error form "apply requires arguments"))
         (match (@(or alet let) @temps (let* @sets . @nil)) lat
@@ -2402,7 +2403,7 @@
   (mac-param-bind form (t name def) form
     ^(sys:rt-defsymacro ',name ',def)))
 
-(defun lambda-apply-transform (lm-expr fix-arg-exprs apply-list-expr recursed)
+(defun lambda-apply-transform (lm-expr fix-arg-exprs apply-list-expr err-form recursed)
   (if (and (not recursed)
            apply-list-expr
            (safe-constantp apply-list-expr))
@@ -2411,7 +2412,7 @@
            (apply-fixed (butlastn 0 apply-list-val)))
       (lambda-apply-transform lm-expr (append fix-arg-exprs
                                               (mapcar (ret ^',@1) apply-fixed))
-                              ^',apply-atom t))
+                              ^',apply-atom err-form t))
     (mac-param-bind lm-expr (t lm-args . lm-body) lm-expr
       (let* ((pars (new (fun-param-parser lm-args lm-expr)))
              (fix-vals (mapcar (ret (gensym)) fix-arg-exprs))
@@ -2451,7 +2452,7 @@
                                          (list*
                                            ,*(nthcdr pars.nfix
                                                      ^(,*fix-arg-exprs ,apply-list-expr)))))
-                                 (lambda-too-many-args lm-expr))
+                                 (lambda-too-many-args err-form))
                                (cond
                                  ((and pars.rest apply-list-expr)
                                   (add ^(,pars.rest ,al-val)))
@@ -2461,7 +2462,7 @@
                                    (add ^(,ign (if ,al-val
                                                  (lambda-excess-apply-list))))))))
                             ((and fix-vals apply-list-expr)
-                             (lambda-too-many-args lm-expr))
+                             (lambda-too-many-args err-form))
                             (apply-list-expr
                               (when pars.req
                                 (add ^(,ign (if (< (len ,al-val) ,(len pars.req))
@@ -2487,7 +2488,7 @@
                                 (add ^(,ign (if ,al-val
                                               (lambda-excess-apply-list))))))
                             (pars.req
-                              (lambda-too-few-args lm-expr))
+                              (lambda-too-few-args err-form))
                             (pars.opt
                               (while pars.opt
                                 (tree-bind (var-sym : init-form have-sym) (pop pars.opt)
