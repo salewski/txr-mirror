@@ -18013,6 +18013,18 @@ If
 runs out of arguments, it terminates and returns
 .codn nil .
 
+Note that
+.code condlet
+does not implement the requirement that if the
+.metn body-form s
+are omitted from a clause, then the result value of that 
+clause is that of its test's truth value.
+Rather, the value of a clause without any
+.meta body-form
+is
+.codn nil .
+
+
 .TP* Example:
 .verb
   (let ((l '(1 2 3)))
@@ -18296,6 +18308,18 @@ expressions from
 as well as the anaphoric
 .code it
 variable feature.
+
+Note that
+.code conda
+does not implement the requirement that if the
+.metn form s
+are omitted from a clause, then the result value of that 
+clause is
+.metn test .
+Rather, the value of a clause without any
+.meta form
+is
+.codn nil .
 
 .coNP Macro @ whena
 .synb
