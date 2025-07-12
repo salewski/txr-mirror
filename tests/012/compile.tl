@@ -5,7 +5,8 @@
 
 (each ((f '#"aseq ashwin circ cont defset except \
              fini ifa man-or-boy oop-mi oop-seq oop infix \
-             parse syms quasi quine seq stslot const type"))
+             parse syms quasi quine seq stslot const type \
+             in-env-above"))
   (let ((exf `@{%this-dir%}/@f.expected`))
     (when (path-exists-p exf)
       (file-append-string %expected-file%

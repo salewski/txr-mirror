@@ -15720,6 +15720,75 @@ references, and not dynamic.
   --> (lexical dynamic)
 .brev
 
+.coNP Operator @ in-env-above
+.synb
+.mets (in-env-above < sym << body-form *)
+.syne
+.desc
+The
+.code in-env-above
+operator allows forms to be evaluated in an environment
+from which one or more existing environment frames which enclose
+the form are deliberately excluded.
+
+The excluded environment frames are specified by
+.meta sym
+which is a variable name or else
+.codn nil .
+The lexical environment chain is searched for the innermost occurrence of a
+variable named
+.codn sym .
+Every environment frame visited by the search is excluded from the current
+environment. Then, the
+.metn body-form s
+are evaluated in the remaining current environment.
+
+If a variable named
+.meta sym
+is not found in the lexical environment, then
+.metn body-form s
+are evaluated in the top-level environment.
+
+The top-level environment is not examined in order to find
+.metn sym ,
+and cannot be excluded, even if it contains
+.metn sym .
+
+When
+.meta sym
+is found in an environment that was introduced by
+.code let*
+or any sequential binding construct with
+.code let*
+binding semantics, the behavior is unspecified.
+All variables introduced by that construct
+may be excluded, due to being considered to be in a
+single environment frame. Or else only the variables
+starting with the last occurrence of
+.meta sym
+may be excluded, due to each sequential binding being considered
+to be in a separate environment frame.
+
+.TP* Example:
+
+.verb
+  (let ((a 0))
+    (let ((a 1))
+      (in-env-above a a)))
+  --> 0
+.brev
+
+The
+.code in-env-above
+operator finds the innermost environment in which
+.code a
+is bound and removes it from consideration. That then reveals
+the outer environment in which
+.code a
+takes on the value 0. The expression
+.code a
+is then evaluated in that environment, producing that 0.
+
 .SS* Functions
 .coNP Operator @ defun
 .synb
@@ -95695,6 +95764,16 @@ to use interned symbols instead of gensyms.
 There are differences in behavior between compiled and interpreted code
 with regard to delimited continuations. This is covered in the
 Delimited Continuations section of the manual.
+
+.coNP The @ in-env-above operator
+
+Compilation treats
+.codn let* ,
+and other sequential binding constructs derived from it, as specifying
+a single environment frame, whereas interpretation generates multiple
+frames. Therefore this operator will behave differently between
+compilation and interpretation if its reference symbol is found in a sequential
+binding construct.
 
 .SS* Compilation Library
 

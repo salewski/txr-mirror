@@ -112,6 +112,11 @@
       (((up me.up)) up.(lookup-block sym))
       (t nil)))
 
+  (:method lookup-env-of-var (me sym)
+    (if (assoc sym me.vb)
+      me
+      me.up.?(lookup-env-of-var sym)))
+
   (:method get-loc (me)
     (when (>= me.v-cntr %lev-size%)
       (compile-error me.last-form
@@ -529,6 +534,7 @@
               (ift me.(comp-ift oreg env form))
               (setq-in-env me.(comp-setq-in-env oreg env form))
               (compiler-let me.(comp-compiler-let oreg env form))
+              (in-env-above me.(comp-in-env-above oreg env form))
               ;; error cases
               ((macrolet symacrolet macro-time)
                (compile-error form "unexpanded ~s encountered" sym))
@@ -1454,6 +1460,12 @@
     (progv [mapcar car bindings]
            [mapcar [chain cadr no-dvbind-eval] bindings]
            me.(comp-progn oreg env body))))
+
+(defmeth compiler comp-in-env-above (me oreg env form)
+  (tree-bind (t sym . body) form
+    (let* ((aenv env.?(lookup-env-of-var sym).?up)
+           (nenv (new env up aenv lev (succ env.lev) co me)))
+      me.(comp-progn oreg nenv body))))
 
 (defmeth compiler comp-rt-defun (me oreg env form)
   (match (@nil '@name @lambda) form

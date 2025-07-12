@@ -112,6 +112,7 @@ val fbind_s, lbind_s, flet_s, labels_s;
 val load_path_s, load_hooks_s, load_recursive_s, load_search_dirs_s;
 val load_args_s, load_time_s, load_time_lit_s;
 val eval_only_s, compile_only_s, compiler_let_s;
+val in_env_above_s;
 val const_foldable_s;
 val pct_fun_s;
 
@@ -1838,6 +1839,27 @@ static val op_meta_error(val form, val env)
 {
   (void) env;
   eval_error(form, lit("meta with no meaning: ~s"), form, nao);
+}
+
+static val op_in_env_above(val form, val env)
+{
+  val forms = rest(form);
+  val sym = pop(&forms);
+  val nenv = nil;
+
+  if (sym) {
+    for (; env; env = env->e.up_env) {
+      val binding = assoc(sym, env->e.vbindings);
+      if (binding) {
+        if (cdr(binding) == unbound_s)
+          break;
+        nenv = env->e.up_env;
+        break;
+      }
+    }
+  }
+
+  return eval_progn(forms, nenv, form);
 }
 
 static val op_quote(val form, val env)
@@ -5552,6 +5574,17 @@ again:
       return rlcp(cons(sym, cons(vars_ex, body_ex)), form);
     } else if (sym == noexpand_s) {
       return cadr(form);
+    } else if (sym == in_env_above_s) {
+      val args = (syn_check(form, sym, cdr, 0), cdr(form));
+      if (car(args) && !bindable(car(args)))
+        eval_warn(form, lit("~s: bindable symbol or nil required not ~s"),
+                  sym, car(args), nao);
+      {
+        val args_ex = expand_forms(args, menv);
+        if (args == args_ex)
+          return form;
+        return rlcp(cons(sym, args_ex), form);
+      }
     } else {
       /* funtion call expansion also handles: prog1, call, if, and, or,
          unwind-protect, return and other special forms whose arguments
@@ -7500,6 +7533,7 @@ void eval_init(void)
   eval_only_s  = intern(lit("eval-only"), user_package);
   compile_only_s = intern(lit("compile-only"), user_package);
   compiler_let_s = intern(lit("compiler-let"), user_package);
+  in_env_above_s = intern(lit("in-env-above"), user_package);
   const_foldable_s = intern(lit("%const-foldable%"), system_package);
   pct_fun_s = intern(lit("%fun%"), user_package);
 
@@ -7565,6 +7599,7 @@ void eval_init(void)
   reg_op(compile_only_s, op_progn);
   reg_op(eval_only_s, op_progn);
   reg_op(load_time_lit_s, op_load_time_lit);
+  reg_op(in_env_above_s, op_in_env_above);
 
   reg_mac(macro_time_s, func_n2(me_macro_time));
   reg_mac(defvar_s, me_def_variable_f);
