@@ -743,25 +743,24 @@
          (sys:blk ,match-blk
            (or ,*clause-code))))))
 
-(defmacro match-cond (:form *match-form* :env e . clauses)
+(defmacro if*-match (:form *match-form* :env e pat obj else)
+  (let ((cm (compile-match pat : (get-var-list e))))
+    ^(alet ((,cm.obj-var ,obj))
+       (let* ,cm.(get-vars)
+         (if ,cm.(wrap-guards t)
+           ,cm.obj-var
+           ,else)))))
+
+(defmacro match-cond (:form *match-form* . clauses)
   (unless [all clauses [andf proper-listp [chain len (op < 1)]]]
     (compile-error *match-form* "bad clause syntax"))
-  (let* ((result-temp (gensym "result-"))
-         (var-list (get-var-list e))
-         (clause-matches [mapcar (op compile-match (car @1)
-                                     : (copy var-list))
-                                 clauses])
-         (clause-code (collect-each ((cl clauses)
-                                     (cm clause-matches))
-                        (mac-param-bind *match-form* (t obj . forms) cl
-                          ^(let (,*cm.(get-vars)
-                                 (,cm.obj-var ,obj))
-                             ,cm.(wrap-guards ^(set ,result-temp
-                                                    (progn ,cm.obj-var ,*forms))
-                                              t))))))
-    ^(let (,result-temp)
-       (or ,*clause-code)
-       ,result-temp)))
+  (labels ((cond-to-ifm (clauses)
+             (if clauses
+               (mac-param-bind *match-form* ((pattern exp . forms) . rest) clauses
+                 (if forms
+                   ^(if-match ,pattern ,exp (progn ,*forms) ,(cond-to-ifm rest))
+                   ^(if*-match ,pattern ,exp ,(cond-to-ifm rest)))))))
+    (cond-to-ifm clauses)))
 
 (defmacro match-ecase (obj . clauses)
   (with-gensyms (else)
