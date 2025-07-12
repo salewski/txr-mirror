@@ -1100,6 +1100,13 @@
            (nenv (new env up env co me)))
       (each ((lfun lexfuns))
         nenv.(extend-fun lfun))
+      (each ((fi fis))
+        (tree-bind (sym form) fi
+          (let* ((param-syntax (cadr form))
+                 (pars (new (fun-param-parser param-syntax fi)))
+                 (bind nenv.(lookup-fun sym)))
+            (set [%param-info% form] pars
+                 bind.pars pars))))
       (let* (ffuns fvars
              (ffrags (collect-each ((fi fis))
                        (tree-bind (sym form) fi
@@ -1113,7 +1120,6 @@
                                 (frag (ntp me.(compile bind.loc
                                                        (if rec nenv eenv)
                                                        form))))
-                           (set bind.pars frag.pars)
                            (list bind
                                  (new (frag frag.oreg
                                             (append frag.code
@@ -1159,7 +1165,8 @@
                (tpos nil)
                (stco *compile-opts*.opt-self-tail-calls)
                (*esc-blocks* nil)
-               (pars (new (fun-param-parser par-syntax form)))
+               (pars (or [%param-info% form]
+                         (new (fun-param-parser par-syntax form))))
                (need-frame (or (plusp pars.nfix) pars.rest))
                (nenv (if need-frame (new env up env co me) env))
                lexsyms fvars specials need-dframe)
