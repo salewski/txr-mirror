@@ -1665,7 +1665,7 @@
   (let* ((tfn *tail-fun*)
          (tenv (new env up tfn.env lev (succ env.lev) co me)))
     (match (lambda @params . @nil) tfn.lambda
-      (let* ((lamb ^(lambda ,params))
+      (let* ((lamb (rlcp ^(lambda ,params) tfn.lambda))
              (args (cdr form))
              (fix-args (butlastn (if apply-p 1 0) args))
              (dot-arg (if apply-p

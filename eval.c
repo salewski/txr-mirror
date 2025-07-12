@@ -4312,11 +4312,13 @@ static val me_flet_labels(val form, val menv)
     val params = pop(&func);
     val orig = cons(sym, cons(name, nil));
     val lambda = cons(lambda_s, cons(params, func));
+    val binding = cons(name, cons(lambda, nil));
 
     set_origin(lambda, orig);
     rlcp(orig, form);
+    rlcp_tree(binding, form);
 
-    ptail = list_collect (ptail, cons(name, cons(lambda, nil)));
+    ptail = list_collect (ptail, binding);
   }
 
   return cons(if3(eq(sym, flet_s), fbind_s, lbind_s),
