@@ -12,3 +12,6 @@
   (let ((a :up)) (let ((a :down)) (in-env-above c a))) :eh
   (let ((a :up) c) (let ((a :down)) (in-env-above c a))) :eh
   (let ((a :up) c) (let ((a :down) c) (in-env-above c a))) :up)
+
+(mtest
+  (let ((b 1)) (let ((a 2)) (symacrolet ((b 3)) (in-env-above a b)))) 1)

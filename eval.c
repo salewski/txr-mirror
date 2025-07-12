@@ -631,6 +631,25 @@ val lookup_dynamic_sym_lisp1(val sym)
 
 static val lookup_mac(val menv, val sym);
 
+static val lookup_env_of_var(val env, val sym)
+{
+  val nenv = nil;
+
+  if (env) {
+    for (; env; env = env->e.up_env) {
+      val binding = assoc(sym, env->e.vbindings);
+      if (binding) {
+        if (cdr(binding) == unbound_s)
+          break;
+        nenv = env->e.up_env;
+        break;
+      }
+    }
+  }
+
+  return nenv;
+}
+
 val lookup_fun(val env, val sym)
 {
   uses_or2;
@@ -1845,20 +1864,7 @@ static val op_in_env_above(val form, val env)
 {
   val forms = rest(form);
   val sym = pop(&forms);
-  val nenv = nil;
-
-  if (sym) {
-    for (; env; env = env->e.up_env) {
-      val binding = assoc(sym, env->e.vbindings);
-      if (binding) {
-        if (cdr(binding) == unbound_s)
-          break;
-        nenv = env->e.up_env;
-        break;
-      }
-    }
-  }
-
+  val nenv = lookup_env_of_var(env, sym);
   return eval_progn(forms, nenv, form);
 }
 
@@ -5576,14 +5582,17 @@ again:
       return cadr(form);
     } else if (sym == in_env_above_s) {
       val args = (syn_check(form, sym, cdr, 0), cdr(form));
-      if (car(args) && !bindable(car(args)))
+      val var = car(args);
+      if (var && !bindable(var))
         eval_warn(form, lit("~s: bindable symbol or nil required not ~s"),
                   sym, car(args), nao);
       {
-        val args_ex = expand_forms(args, menv);
-        if (args == args_ex)
+        val nenv = lookup_env_of_var(menv, sym);
+        val body = cdr(args);
+        val body_ex = expand_forms(body, nenv);
+        if (args == body_ex)
           return form;
-        return rlcp(cons(sym, args_ex), form);
+        return rlcp(cons(sym, cons(var, body_ex)), form);
       }
     } else {
       /* funtion call expansion also handles: prog1, call, if, and, or,
