@@ -32,7 +32,8 @@ static void dir_tables_init(void)
                            "until" "last"
                            "if" "else" "elif"
                            "single" "first" "last" "empty" "mod" "modlast"
-                           "include")))
+                           "include"))
+     (set [tl-sym 0..0] '("macrolet" "symacrolet")))
 @(set txr-sym @(sort (uniq txr-sym)))
 @(set (tl-sym tl-orig-sym) @(multi-sort (list tl-sym tl-orig-sym)
                                         [list less]))
