@@ -5587,10 +5587,10 @@ again:
         eval_warn(form, lit("~s: bindable symbol or nil required not ~s"),
                   sym, car(args), nao);
       {
-        val nenv = lookup_env_of_var(menv, sym);
+        val nenv = lookup_env_of_var(menv, var);
         val body = cdr(args);
         val body_ex = expand_forms(body, nenv);
-        if (args == body_ex)
+        if (body == body_ex)
           return form;
         return rlcp(cons(sym, cons(var, body_ex)), form);
       }
