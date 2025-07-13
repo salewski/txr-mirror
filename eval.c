@@ -634,6 +634,10 @@ static val lookup_mac(val menv, val sym);
 static val lookup_env_of_var(val env, val sym)
 {
   val nenv = nil;
+  int found = 0;
+
+  if (sym == nil)
+    return nil;
 
   if (env) {
     for (; env; env = env->e.up_env) {
@@ -642,10 +646,14 @@ static val lookup_env_of_var(val env, val sym)
         if (cdr(binding) == unbound_s)
           break;
         nenv = env->e.up_env;
+        found = 1;
         break;
       }
     }
   }
+
+  if (!found)
+    uw_throwf(error_s, lit("variable ~s unexpectedly unbound"), sym, nao);
 
   return nenv;
 }

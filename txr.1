@@ -15735,24 +15735,25 @@ The excluded environment frames are specified by
 .meta sym
 which is a variable name or else
 .codn nil .
-The lexical environment chain is searched for the innermost occurrence of a
-variable named
-.codn sym .
-Every environment frame visited by the search is excluded from the current
-environment. Then, the
-.metn body-form s
-are evaluated in the remaining current environment.
 
-If a variable named
+If
 .meta sym
-is not found in the lexical environment, then
+is
+.codn nil ,
+then
 .metn body-form s
 are evaluated in the top-level environment.
 
-The top-level environment is not examined in order to find
-.metn sym ,
-and cannot be excluded, even if it contains
-.metn sym .
+Otherwise the lexical environment chain is searched for the innermost
+occurrence of a variable named
+.codn sym .
+It is an error if no such variable is found in the lexical environment,
+even if such a global variable exists.
+
+If the variable is found, every environment frame visited by the search is
+excluded from the current environment. Then, the
+.metn body-form s
+are evaluated in the remaining current environment.
 
 When
 .meta sym
