@@ -722,26 +722,19 @@
                                            ^((,f) ,*r)))
                                      clauses)))))))
 
-(defmacro match-case (:form *match-form* :env e obj . clauses)
+(defun match-case-to-match-cond (obj clauses)
+  (with-gensyms (obj-var)
+    ^(alet ((,obj-var ,obj))
+       (match-cond ,*(collect-each ((cl clauses))
+                       (mac-param-bind *match-form* (pat . forms) cl
+                         ^(,pat ,obj-var ,*forms)))))))
+
+(defmacro match-case (:form *match-form* obj . clauses)
   (unless [all clauses [andf proper-listp [chain len plusp]]]
     (compile-error *match-form* "bad clause syntax"))
   (iflet ((cq (match-case-to-casequal obj clauses)))
     cq
-    (let* ((match-blk (gensym "match-"))
-           (objvar (gensym "obj-"))
-           (var-list (get-var-list e))
-           (clause-matches [mapcar (op compile-match (car @1)
-                                     objvar (copy var-list))
-                                   clauses])
-           (clause-code (collect-each ((cl clauses)
-                                       (cm clause-matches))
-                          (mac-param-bind *match-form* (t . forms) cl
-                            ^(let (,*cm.(get-vars))
-                               ,cm.(wrap-guards ^(return-from ,match-blk
-                                                   (progn ,*forms))))))))
-      ^(alet ((,objvar ,obj))
-         (sys:blk ,match-blk
-           (or ,*clause-code))))))
+    (match-case-to-match-cond obj clauses)))
 
 (defmacro if*-match (:form *match-form* :env e pat obj else)
   (let ((cm (compile-match pat : (get-var-list e))))
