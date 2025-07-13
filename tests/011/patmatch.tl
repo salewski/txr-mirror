@@ -674,6 +674,9 @@
 (test
   (match-case 1 (@nil 2)) 2)
 
+(test
+  (ignwarn (eval (ignwarn (expand '(if-match (1 @x) '(0 2) x x))))) :error)
+
 (compile-only
   (eval-only
     (with-compile-opts (nil unused)

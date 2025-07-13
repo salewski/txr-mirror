@@ -672,11 +672,11 @@
 
 (defmacro if-match (:form *match-form* :env e pat obj then : else)
   (let ((cm (compile-match pat : (get-var-list e))))
-    ^(alet ((,cm.obj-var ,obj))
+    ^(let ((,cm.obj-var ,obj))
        (let* ,cm.(get-vars)
          (if ,cm.(wrap-guards t)
            ,then
-           ,else)))))
+           (in-env-above ,cm.obj-var ,else))))))
 
 (defun match-pat-error (sym pat val)
   (throwf 'match-error "~s: ~s failed to match object ~s" sym pat val))
@@ -745,11 +745,11 @@
 
 (defmacro if*-match (:form *match-form* :env e pat obj else)
   (let ((cm (compile-match pat : (get-var-list e))))
-    ^(alet ((,cm.obj-var ,obj))
+    ^(let ((,cm.obj-var ,obj))
        (let* ,cm.(get-vars)
          (if ,cm.(wrap-guards t)
            ,cm.obj-var
-           ,else)))))
+           (in-env-above ,cm.obj-var ,else))))))
 
 (defmacro match-cond (:form *match-form* . clauses)
   (unless [all clauses [andf proper-listp [chain len (op < 1)]]]
