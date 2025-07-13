@@ -1464,7 +1464,7 @@
 (defmeth compiler comp-in-env-above (me oreg env form)
   (tree-bind (t sym . body) form
     (let* ((aenv env.?(lookup-env-of-var sym).?up)
-           (nenv (new env up aenv lev (succ env.lev) co me)))
+           (nenv (new env up aenv lev env.lev co me)))
       me.(comp-progn oreg nenv body))))
 
 (defmeth compiler comp-rt-defun (me oreg env form)
