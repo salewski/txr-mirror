@@ -60,3 +60,7 @@
            (inc it)))
         l)
       (1 2 4 4 5))
+
+(mtest
+  (conda ((oddp 2) ^(odd ,it)) ((evenp it) ^(even ,it))) (even 2)
+  (conda ((oddp 3) ^(odd ,it)) ((evenp it) ^(even ,it))) (odd 3))

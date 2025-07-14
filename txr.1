@@ -17990,6 +17990,16 @@ is skipped, and
 .code nil
 is returned.
 
+The
+.metn then-form ,
+.meta else-form
+and
+.metn body-form s
+are all evaluated in the scope of the variable bindings.
+Thus even the
+.code else-form
+in the failed test case has access to the variable bindings.
+
 .TP* Examples:
 .verb
   ;; dispose of foo-resource if present
@@ -18033,7 +18043,7 @@ The
 macro generalizes
 .codn iflet .
 
-Each argument is a compound consisting of at least one item: a list of
+Each argument is a compound clause consisting of at least one item: a list of
 bindings or
 .metn atom-form .
 This item is followed by zero or more
@@ -18073,15 +18083,31 @@ are evaluated in a scope in which all of the bindings are visible, and
 .code condlet
 terminates, yielding the value of the last
 .metn body-form .
-Otherwise, the next argument of
+Otherwise, the next clause of
 .code condlet
-is considered (processed in a scope in which the bindings produced
-by the current item are no longer visible).
-
+is considered.
 If
 .code condlet
-runs out of arguments, it terminates and returns
+runs out of argument clauses to test, it terminates and returns
 .codn nil .
+
+The
+.code condlet
+and
+.code iflet
+macros are related by this equivalence:
+
+.verb
+  (condlet) -> nil
+  (condlet (x y ...) ...) -> (iflet x (progn y ...) (conda ...))
+.brev
+
+Therefore, consistent with the semantics of
+.code iflet
+construct, the variable bindings established in a failed clause of
+.code condlet
+remain visible to the evaluation of subsequent clauses.
+
 
 Note that
 .code condlet
@@ -18093,7 +18119,6 @@ Rather, the value of a clause without any
 .meta body-form
 is
 .codn nil .
-
 
 .TP* Example:
 .verb
@@ -18379,6 +18404,12 @@ as well as the anaphoric
 .code it
 variable feature.
 
+The above equivalence also implies that the anaphoric variable
+.code it
+established in a failed clause of
+.code conda
+is still visible when the next clause is being evaluated.
+
 Note that
 .code conda
 does not implement the requirement that if the
@@ -18390,6 +18421,25 @@ Rather, the value of a clause without any
 .meta form
 is
 .codn nil .
+
+.TP* Examples:
+.verb
+(conda ((oddp 2) ^(o ,it)) ((evenp it) ^(e ,it))) -> (e 2)
+
+(conda ((oddp 3) ^(o ,it)) ((evenp it) ^(e ,it))) -> (o 3)
+.brev
+
+This example demonstrates the scoping rule. The first clause
+binds the
+.code it
+variable to the 2 or 3 value. This variable is referenced
+in the
+.code "(evenp it)"
+test of the second clause. That second clause itself freshly binds
+.code it
+again, considering the previous
+.code it
+occurring in the test form to be an ordinary variable.
 
 .coNP Macro @ whena
 .synb
