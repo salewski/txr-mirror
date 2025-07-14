@@ -75,8 +75,7 @@
     (unless me.lev
       (set me.lev (succ (or me.up.?lev 0))))
     (unless (or me.co (null me.up))
-      (set me.co me.up.co))
-    me.co.(new-env me))
+      (set me.co me.up.co)))
 
   (:method lookup-var (me sym : mark-used)
     (condlet
@@ -223,7 +222,6 @@
     (treg-cntr 2)
     (dreg-cntr 0)
     (sidx-cntr 0)
-    (nlev 2)
     (tregs nil)
     (dreg (hash :eql-based))
     (data (hash :eql-based))
@@ -449,13 +447,6 @@
   (let ((balance (- (ppred me.treg-cntr) (len me.tregs))))
     (unless (zerop balance)
       (error "t-register leak in compiler: ~s outstanding" balance))))
-
-(defmeth compiler new-env (me env)
-  (when (>= env.lev me.nlev)
-    (unless (<= env.lev %max-lev%)
-      (compile-error me.last-form
-                     "code too complex: lexical nesting too deep"))
-    (set me.nlev (succ env.lev))))
 
 (defmeth compiler push-closure-spy (me spy)
   (push spy me.closure-spies))
@@ -2616,6 +2607,18 @@
 (defun no-dvbind-eval (form)
   (eval (if-match (sys:dvbind @nil @exp) form exp form)))
 
+(defun find-max-lev (insns)
+  (let ((nlev 2))
+    (each ((insn insns))
+      (match-case insn
+        ((@(or frame dframe) @lev . @nil)
+         (upd nlev (max lev)))
+        ((close @nil @(plusp) . @args)
+         (each ((arg args))
+           (if-match (v @lev . @nil) arg
+             (upd nlev (max (+ 2 lev))))))))
+    (+ 1 nlev)))
+
 (defun usr:compile-toplevel (exp : (expanded-p nil))
   (let ((co (new compiler top-form exp))
         (as (new assembler))
@@ -2636,13 +2639,16 @@
         (eval-cache-emit-warnings))
       co.(free-treg oreg)
       co.(check-treg-leak)
-      (let ((insns co.(optimize ^(,*(mappend .code (nreverse co.lt-frags))
-                                   ,*frag.code
-                                   (jend ,frag.oreg)))))
+      (let* ((insns co.(optimize ^(,*(mappend .code (nreverse co.lt-frags))
+                                    ,*frag.code
+                                    (jend ,frag.oreg))))
+             (nlev (find-max-lev insns)))
+        (unless (<= nlev %max-lev%)
+          (compile-error exp "code too complex: lexical nesting too deep"))
         (unless (< co.dreg-cntr %lev-size%)
-          (compile-error co.last-form "code too complex: too many literals"))
-        as.(asm insns))
-      (vm-make-desc co.nlev (succ as.max-treg) as.buf co.(get-datavec) co.(get-symvec)))))
+          (compile-error exp "code too complex: too many literals"))
+        as.(asm insns)
+        (vm-make-desc nlev (succ as.max-treg) as.buf co.(get-datavec) co.(get-symvec))))))
 
 (defun get-param-info (sym)
   (whenlet ((fun (symbol-function sym)))
