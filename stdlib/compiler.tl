@@ -414,10 +414,9 @@
       (set me.symvec (vec-list [mapcar me.stab 0..me.sidx-cntr]))))
 
 (defmeth compiler alloc-treg (me)
-  (cond
-    (me.tregs (pop me.tregs))
-    ((< me.treg-cntr %lev-size%) ^(t ,(pinc me.treg-cntr)))
-    (t (compile-error me.last-form "code too complex: out of registers"))))
+  (if me.tregs
+    (pop me.tregs)
+    ^(t ,(pinc me.treg-cntr))))
 
 (defmeth compiler alloc-new-treg (me)
   (cond
@@ -2607,9 +2606,14 @@
 (defun no-dvbind-eval (form)
   (eval (if-match (sys:dvbind @nil @exp) form exp form)))
 
-(defun find-max-lev (insns)
-  (let ((nlev 2))
+(defun get-levels-tregs (insns)
+  (let ((nlev 2)
+        (ntreg 2))
     (each ((insn insns))
+      (if (consp insn)
+        (each ((arg (rest insn)))
+          (if-match (t @n) arg
+            (upd ntreg (max n)))))
       (match-case insn
         ((@(or frame dframe) @lev . @nil)
          (upd nlev (max lev)))
@@ -2617,7 +2621,7 @@
          (each ((arg args))
            (if-match (v @lev . @nil) arg
              (upd nlev (max (+ 2 lev))))))))
-    (+ 1 nlev)))
+    (cons (succ nlev) (succ ntreg))))
 
 (defun usr:compile-toplevel (exp : (expanded-p nil))
   (let ((co (new compiler top-form exp))
@@ -2639,16 +2643,18 @@
         (eval-cache-emit-warnings))
       co.(free-treg oreg)
       co.(check-treg-leak)
-      (let* ((insns co.(optimize ^(,*(mappend .code (nreverse co.lt-frags))
-                                    ,*frag.code
-                                    (jend ,frag.oreg))))
-             (nlev (find-max-lev insns)))
-        (unless (<= nlev %max-lev%)
-          (compile-error exp "code too complex: lexical nesting too deep"))
-        (unless (< co.dreg-cntr %lev-size%)
-          (compile-error exp "code too complex: too many literals"))
-        as.(asm insns)
-        (vm-make-desc nlev (succ as.max-treg) as.buf co.(get-datavec) co.(get-symvec))))))
+      (let ((insns co.(optimize ^(,*(mappend .code (nreverse co.lt-frags))
+                                  ,*frag.code
+                                  (jend ,frag.oreg)))))
+        (tree-bind (nlev . ntreg) (get-levels-tregs insns)
+          (unless (<= ntreg %lev-size%)
+            (compile-error exp "code too complex: too many temporary registers"))
+          (unless (<= nlev %max-lev%)
+            (compile-error exp "code too complex: lexical nesting too deep"))
+          (unless (< co.dreg-cntr %lev-size%)
+            (compile-error exp "code too complex: too many literals"))
+          as.(asm insns)
+          (vm-make-desc nlev (succ as.max-treg) as.buf co.(get-datavec) co.(get-symvec)))))))
 
 (defun get-param-info (sym)
   (whenlet ((fun (symbol-function sym)))
