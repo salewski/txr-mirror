@@ -631,7 +631,7 @@ chmod a+x reconfigure
 #
 
 
-txr_ver=301
+txr_ver=302
 
 #
 # The all important banner.
