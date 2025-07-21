@@ -722,7 +722,9 @@
                    (eql (len bl.insns) (len insns)))
             (push bl bls))))
       (when (cdr bls)
-        (whenlet ((keep (or (keep-if (op some @1.rlinks (op eq @@1) .next) bls)
+        (whenlet ((keep (or (keep-if [orf (op some @1.rlinks (op eq @@1) .next)
+                                          (opip .rlinks null)]
+                                     bls)
                             (list (car bls))))
                   (leader (car keep)))
           (whenlet ((dupes (diff bls keep)))
