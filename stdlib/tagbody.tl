@@ -47,12 +47,11 @@
           (unless (eql (length (uniq lbls)) (length lbls))
             (throwf 'eval-error "~s: duplicate labels occur" 'tagbody))
           (let* ((basic-code ^(let ((,next-var 0))
-                                (sys:for-op ()
-                                            (,next-var)
-                                            ((set ,next-var
-                                                  (sys:blk ,tb-id
-                                                    (sys:switch ,next-var #(,*codes))
-                                                    nil)))))))
+                                 (sys:for-op () (,next-var) ()
+                                   (set ,next-var
+                                         (sys:blk ,tb-id
+                                           (sys:switch ,next-var #(,*codes))
+                                           nil))))))
             ^(macrolet ((go (:form form label)
                           (let ((index (posql label ',lbls)))
                             (if index ^(return-from ,',tb-id ,index) form))))
