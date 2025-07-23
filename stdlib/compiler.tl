@@ -1973,8 +1973,11 @@
              (add ^(jmp ,bskip))
              (pop insns)
              (return))
-            (((@(or frame dframe block handle catch uwprot) . @nil) . @nil)
+            (((@(or frame dframe block handle catch) . @nil) . @nil)
              (inc bal)
+             (pop rest))
+            (((uwprot . @nil) . @nil)
+             (inc bal 2)
              (pop rest))
             (((@(or end xend) . @nil) . @nil)
              (cond
