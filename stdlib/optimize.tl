@@ -129,7 +129,12 @@
       (del [bb.hash nxbl.label])
       (each ((nx bl.links))
         (upd nx.rlinks (remq nxbl))
-        (pushnew bl nx.rlinks)))))
+        (pushnew bl nx.rlinks))))
+
+  (defstruct (rename-info dreg sreg insn) ()
+    dreg
+    sreg
+    insn))
 
 (eval-only
   (defmacro rewrite-case (sym list . cases)
@@ -650,6 +655,37 @@
       bb.(peephole-block bl)))
  (when bb.reelim
    bb.(elim-dead-code)))
+
+(defmeth basic-blocks elim-renames (bb)
+  (labels ((purge-map (map args)
+             (for ((a args))
+                  (a map)
+                  ((upd a cdr))
+               (when-match (t @tn) (car a)
+                 (set map [remq tn map .dreg])
+                 (set map [remq tn map .sreg]))))
+           (elim-renames (insns)
+             (if insns
+               (tree-bind (map . rest) (elim-renames (cdr insns))
+                 (let* ((insn (car insns))
+                        (li [bb.li-hash insn]))
+                   (match-case insn
+                     ((mov (t @dn) (t @sn))
+                      (let ((nmap (purge-map map (cdr insn))))
+                        (if (not (bit li.used sn))
+                          (cons (cons (new (rename-info dn sn insn)) nmap)
+                                (cons insn rest))
+                          (cons nmap (cons (car insns) rest)))))
+                     ((@op (t @dn) . @rargs)
+                      (let ((nmap (purge-map map (cdr insn))))
+                        (iflet ((ent (find dn map : .sreg)))
+                          (cons nmap (cons ^(,op (t ,ent.dreg) ,*rargs)
+                                           (remq ent.insn rest)))
+                          (cons nmap (cons insn rest)))))
+                     (@else (cons map (cons else rest))))))
+               (cons nil nil))))
+    (each ((bl bb.list))
+      (upd bl.insns elim-renames cdr))))
 
 (defmeth basic-blocks thread-jumps (bb)
   (each ((bl bb.list))

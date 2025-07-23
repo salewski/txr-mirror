@@ -2007,6 +2007,8 @@
               bb.(elim-dead-code))))
         (cond
           ((>= olev 7)
+           bb.(calc-liveness)
+           bb.(elim-renames)
            bb.(merge-jump-thunks)
            bb.(compact-tregs)
            bb.(late-peephole me.(compact-dregs-and-syms bb.(get-insns))))
