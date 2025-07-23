@@ -46,17 +46,16 @@
           (ignore threaded-2)
           (unless (eql (length (uniq lbls)) (length lbls))
             (throwf 'eval-error "~s: duplicate labels occur" 'tagbody))
-          (let* ((basic-code ^(let ((,tb-id (gensym "tb-dyn-id-"))
-                                    (,next-var 0))
+          (let* ((basic-code ^(let ((,next-var 0))
                                 (sys:for-op ()
                                             (,next-var)
                                             ((set ,next-var
-                                                  (block* ,tb-id
+                                                  (sys:blk ,tb-id
                                                     (sys:switch ,next-var #(,*codes))
                                                     nil)))))))
             ^(macrolet ((go (:form form label)
                           (let ((index (posql label ',lbls)))
-                            (if index ^(return* ,',tb-id ,index) form))))
+                            (if index ^(return-from ,',tb-id ,index) form))))
                ,basic-code)))))))
 
 (defmacro go (label)
@@ -66,9 +65,9 @@
 
 
 (defmacro prog (vars . body)
-  ^(block nil
+  ^(sys:blk nil
      (let ,vars (tagbody ,*body))))
 
 (defmacro prog* (vars . body)
-  ^(block nil
+  ^(sys:blk nil
      (let* ,vars (tagbody ,*body))))
