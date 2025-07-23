@@ -754,17 +754,15 @@
 (defmeth compiler comp-switch (me oreg env form)
   (mac-param-bind form (t idx-form cases-vec) form
     (let* ((ncases (len cases-vec))
-           (cs (and (plusp ncases) (conses [cases-vec 0])))
-           (shared (and cs
-                        (let ((c cs)
-                              (d (cdr (list-vec cases-vec))))
-                          (whilet ((m (if d (memq (pop d) c))))
-                            (set c m))
-                          (null d))))
+           (shared (and (plusp ncases)
+                        (each-true ((i 0) (j 1..ncases))
+                          (tailp [cases-vec j] [cases-vec i]))))
            (cases (if shared
-                    (let ((cs-nil ^(,*cs nil)))
-                      (vec-list [mapcar ldiff cs-nil (cdr cs-nil)]))
-                    cases-vec))
+                    (collect-each ((i 0..ncases) (j 1))
+                      (if (eql ncases j)
+                        [cases-vec i]
+                        (ldiff [cases-vec i] [cases-vec j])))
+                    (list-vec cases-vec)))
            (lend (gensym "l"))
            (clabels (mapcar (ret (gensym "l")) cases))
            (treg me.(maybe-alloc-treg oreg))
@@ -794,7 +792,7 @@
       me.(maybe-free-treg treg oreg)
       (new (frag oreg
                  ^(,*ifrag.code
-                   (swtch ,ifrag.oreg ,*(list-vec clabels))
+                   (swtch ,ifrag.oreg ,*clabels)
                    ,*(mappend .code cfrags)
                    ,*(when (and shared last-cfrag)
                        (maybe-mov oreg last-cfrag.oreg))
