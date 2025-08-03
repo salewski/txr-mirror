@@ -186,9 +186,12 @@
            (infix-error oexp "operator ~s needs right operand" o1.sym))
          (if (eq o1.arity :infix)
            (iflet ((uo [take-while ifx-uops rest]))
-             (set prec (min prec
-                            (pred (find-min-key uo :
-                                                (opip ifx-uops .prec)))))))
+             (let ((uprec (find-min-key uo : (opip ifx-uops .prec))))
+               (if (find-if (opf andf (eq @1.arity :prefix)
+                                      (<= @1.prec uprec))
+                            opstack)
+                 (set prec (min prec
+                                (pred uprec)))))))
          (if (meq o1.arity :infix :postfix)
            (whilet ((o2 (first opstack))
                     (yes (when o2 (caseq o2.assoc

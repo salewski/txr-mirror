@@ -56203,23 +56203,43 @@ The precedence demotion rule is this:
 
 Whenever any infix operator is immediately followed by a sequence of one or
 more consecutive prefix operators, that infix operator's precedence is
-adjusted as follows:
+potentially adjusted as follows:
 
 .RS
 .IP 1.
 First, the sequence of prefix operators is scanned, to determine
 which of them last the lowest precedence.
 .IP 2.
-The precedence determined in 1 is decreased by one level.
+The context is then examined to see whether, to the left of the currently
+examined infix operator, there exists an outstanding prefix operator which has
+a precedence equal to or lower than the precedence calculated in 1.
+An outstanding operator is one whose constituent expression has not yet
+been completely parsed, such that the operator has not yet been converted
+to abstract syntax.
 .IP 3.
-The resulting decremented precedence from 2 is compared to that
-of the infix operator. If the infix operator has a higher precedence,
+If such an outstanding prefix operator is found in 2, then the precedence
+from 1 is decremented by 1 and compared to that of the currently examined
+infix operator.  If the infix operator has a higher precedence,
 then that operator's precedence is lowered to match the decremented
-precedence
+precedence.
 .RE
 
-The precedence adjustment affects only that occurrence of the infix operator
-from whose trailing precedence operators it is calculated.
+The precedence demotion affects only the one occurrence of the infix
+operator for which it is calculated. If the same operator occurs elsewhere
+in the expression, its ordinary precedence applies (unless that occurrence
+is separately subject to another instance of this demotion rule).
+
+Note: in TXR 302 and earlier, the contextual check in step 2 above was absent.
+The check is necessary so that, for instance,
+.code "2 + 2 * sqrt 4 * sqrt 9"
+is treated as
+.code "2 + (2 * sqrt 4 * sqrt 9)"
+and not
+.codn "(2 + 2) * (sqrt 4 * sqrt 9)" .
+Only if an outstanding prefix operator is present does the demotion rule apply:
+.code "cos 2 + 2 * sqrt 4 * sqrt 9"
+parses as
+.codn "(cos 2 + 2) * (sqrt 4 * sqrt 9)" .
 
 .TP* Examples
 

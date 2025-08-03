@@ -200,3 +200,8 @@
 (mtest-ifx
   (~ a) (lognot a)
   (~ a | ~ b) (logior (lognot a) (lognot b)))
+
+(mtest-ifx
+  (3 + 3 * sqrt x) (+ 3 (* 3 (sqrt x)))
+  (- 3 + 3 * sqrt x) (+ (- 3) (* 3 (sqrt x)))
+  (cos 3 + 3 * sqrt x) (* (cos (+ 3 3)) (sqrt x)))
