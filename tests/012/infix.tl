@@ -204,4 +204,7 @@
 (mtest-ifx
   (3 + 3 * sqrt x) (+ 3 (* 3 (sqrt x)))
   (- 3 + 3 * sqrt x) (+ (- 3) (* 3 (sqrt x)))
-  (cos 3 + 3 * sqrt x) (* (cos (+ 3 3)) (sqrt x)))
+  (cos 3 + 3 * sqrt x) (* (cos (+ 3 3)) (sqrt x))
+  (2 + sqrt 3 * sqrt 4) (+ 2 (* (sqrt 3) (sqrt 4)))
+  (- sin x + x * - y + y) (+ (* (- (sin (+ x x))) (- y)) y)
+  (sin x + x * - y + y) (sin (+ x (* x (- y)) y)))

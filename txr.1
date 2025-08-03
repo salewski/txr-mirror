@@ -56156,15 +56156,15 @@ as if they were dissimilar operators.  All others correspond to variadic
 functions, such that when compounds are produced using the same operator,
 short-circuit evaluation doesn't take place among the operands of the compound.
 
-.NP* Precedence Demotion Rule
+.NP* Prefix Coordination Rule
 
 The algorithm used by \*(TL's
 .code parse-infix
 introduces a novel mechanism into operator precedence parsing, called the
-.IR "precedence demotion rule" .
+.IR "prefix coordination rule" .
 
 Certain expressions exhibit an intuitive visual parallelism which is
-not captured by ordinary operator precedence parsing; the demotion
+not captured by ordinary operator precedence parsing; the coordination
 rule is a simple, easily describable mechanism which produces the
 intuitive parses.
 
@@ -56199,47 +56199,37 @@ being its only child:
      (cos (+ y v)))
 .brev
 
-The precedence demotion rule is this:
+The detailed requirements for the prefix coordination rule follow.
 
-Whenever any infix operator is immediately followed by a sequence of one or
-more consecutive prefix operators, that infix operator's precedence is
-potentially adjusted as follows:
+Whenever any infix operator is being processed that is immediately followed by
+a sequence of one or more consecutive prefix operators, the following
+steps are applied:
 
 .RS
 .IP 1.
 First, the sequence of prefix operators is scanned, to determine
-which of them last the lowest precedence.
+which of them has the lowest precedence.
 .IP 2.
-The context is then examined to see whether, to the left of the currently
-examined infix operator, there exists an outstanding prefix operator which has
-a precedence equal to or lower than the precedence calculated in 1.
-An outstanding operator is one whose constituent expression has not yet
-been completely parsed, such that the operator has not yet been converted
-to abstract syntax.
+The parsing stack is then examined, right to left, to find the rightmost prefix
+operator whose precedence is at least as high as that one calculated in 2.
 .IP 3.
-If such an outstanding prefix operator is found in 2, then the precedence
-from 1 is decremented by 1 and compared to that of the currently examined
-infix operator.  If the infix operator has a higher precedence,
-then that operator's precedence is lowered to match the decremented
-precedence.
+If such an outstanding prefix operator is found in 2, then the
+currently processed infix operator is considered to terminate that
+prefix operator. In terms of the operator precedence algorithm, the parsing
+stack is reduced up to and including that prefix operator, and
+turned into the abstract syntax tree node that it implies.
+If no such prefix operator is found in step 2, then no such reduction
+takes place.
 .RE
 
-The precedence demotion affects only the one occurrence of the infix
-operator for which it is calculated. If the same operator occurs elsewhere
-in the expression, its ordinary precedence applies (unless that occurrence
-is separately subject to another instance of this demotion rule).
-
-Note: in TXR 302 and earlier, the contextual check in step 2 above was absent.
-The check is necessary so that, for instance,
+Note: in TXR 302 and earlier, a rule called precedence demotion was applied
+in place of the prefix coordination rule. That rule produced undesirable
+parses. For instance, prefix coordination parses
 .code "2 + 2 * sqrt 4 * sqrt 9"
-is treated as
+as
 .code "2 + (2 * sqrt 4 * sqrt 9)"
-and not
+whereas precedence demotion produce the parse
 .codn "(2 + 2) * (sqrt 4 * sqrt 9)" .
-Only if an outstanding prefix operator is present does the demotion rule apply:
-.code "cos 2 + 2 * sqrt 4 * sqrt 9"
-parses as
-.codn "(cos 2 + 2) * (sqrt 4 * sqrt 9)" .
 
 .TP* Examples
 
@@ -56253,29 +56243,27 @@ parses as
 In this example, the
 .code ^
 (caret) signs in the comment indicate the operators under consideration
-by the precedence demotion. The operator
+by the prefix coordination rule. The operator
 .code +
 is followed by a one-element sequence of prefix operators consisting of
 .codn cos .
 The
 .code cos
 operator has precedence 0; therefore, the decremented precedence calculated
-by step 2 is -1. According to the Operator Table, the
+by step 2 is 0. Step 3 then scans leftward of the
 .code +
-operator has relatively high precedence, 10. Therefore its effective
-precedence is lowered to match the calculated -1.
-At a precedence -1, the precedence of
+operator, finding the prefix operator
+.code sin
+which has precedence 0, which is at least as high as the calculated
+precedence 0. Thus, The syntax
+.code "sin x + u"
+is reduced as a unit to
+.code "(sin (+ x u))"
+which is taken to be a single operand of the
 .code +
-operator is lower than the preceding
-.code sin
-operator, which causes it to terminate the
-.code sin
-expression, and become a connective for the
-.code sin
-and
-.code cos
-expressions.
+operator.
 
+The next example:
 
 .verb
   (parse-infix '(sin x + u + - cos y + v))
@@ -56284,8 +56272,7 @@ expressions.
          (- (cos (+ y v))))
 .brev
 
-This example shows the action of the algorithm when the
-infix operator
+the action of the algorithm when the infix operator
 .code +
 is followed by two-element prefix operator sequence
 .codn "- cos" .
@@ -56298,28 +56285,24 @@ operator which immediately follows the infix
 has a precedence of 11. The following
 .code cos
 operator has a precedence of 0. Thus step 2 takes the
-minimum precedence of 0 and calculates the decremented
-precedence of -1, as in the previous example.
+minimum precedence of 0, as in the previous example.
 
 This example shows the necessity for scanning ahead
 and identifying a sequence of prefix operators to determine
 the least precedence. If only one prefix operator were
-examined, there would be no precedence adjustment adjustment,
-because the decremented precedence would be calculated as 10
-from the prefix
+examined, the precedence identified would be 11, that of the 
 .code -
-operator's precedence level of 11. Since
-.code +
-already has a precedence level of 10, no demotion
-would take place. This would be a problem, because simply by
-adding negation to the
+operator. Step 3 of the algorithm would then find no
+incomplete infix operator to the left whose precedence
+is at least as high as 11, causing the rule to be
+ignored. In other words, placing a mere negation in
+front of the
 .code cos
-term, the parse would collapse to the conventional one,
-rendering the
+expression would block the parse that allows the
+.code sin
+and
 .code cos
-expression as a subexpression embedded in
-.codn sin 's
-argument.
+expressions to be parallel elements.
 
 .coNP Function @ parse-infix
 .synb
