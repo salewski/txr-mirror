@@ -1855,7 +1855,7 @@ static val eval_prog1(val forms, val env, val ctx)
   return retval;
 }
 
-static val op_error(val form, val env)
+static val op_expander_only_op(val form, val env)
 {
   (void) env;
   eval_error(form, lit("unexpanded ~s encountered"), car(form), nao);
@@ -6433,7 +6433,10 @@ val special_operator_p(val sym)
   if (fun) {
     opfun_t fp = coerce(opfun_t, cptr_get(fun));
 
-    if (fp == op_error || fp == op_meta_error ||
+    if (fp == op_expander_only_op)
+      return t;
+
+    if (fp == op_meta_error ||
         fp == op_qquote_error || fp == op_unquote_error)
     {
       return nil;
@@ -7556,9 +7559,9 @@ void eval_init(void)
 
   qquote_init();
 
-  reg_op(macrolet_s, op_error);
-  reg_op(symacrolet_s, op_error);
-  reg_op(expander_let_s, op_error);
+  reg_op(macrolet_s, op_expander_only_op);
+  reg_op(symacrolet_s, op_expander_only_op);
+  reg_op(expander_let_s, op_expander_only_op);
   reg_op(var_s, op_meta_error);
   reg_op(expr_s, op_meta_error);
   reg_op(quote_s, op_quote);
