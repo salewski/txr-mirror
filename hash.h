@@ -89,6 +89,7 @@ val hash_map(val fun, val seq, struct args *hashv_args);
 val hash_props(struct args *plist);
 val hash_list(val keys, struct args *hashv_args);
 val hash_seq(val keys, struct args *hashv_args);
+val hash_seq_to(val fromkeys, val toval, struct args *hashv_args);
 val hash_zip(val keys, val vals, struct args *hashv_args);
 val group_by(val func, val seq, struct args *hashv_args);
 val group_map(val by_fun, val filter_fun, val seq, struct args *hashv_args);

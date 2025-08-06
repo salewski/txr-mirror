@@ -104,7 +104,9 @@
     (hash-next hi1) nil
     (hash-next hi2) nil))
 
-(test (hash-seq 0..6) #H(() (0 0) (1 1) (2 2) (3 3) (4 4) (5 5)))
+(mtest
+  (hash-seq 0..6) #H(() (0 0) (1 1) (2 2) (3 3) (4 4) (5 5))
+  (hash-seq-to 0..6 t) #H(() (0 t) (1 t) (2 t) (3 t) (4 t) (5 t)))
 
 (mtest
   (hash-isecp #H() #H()) nil

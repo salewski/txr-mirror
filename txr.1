@@ -60855,16 +60855,18 @@ is a key, and whose
 .code cdr
 is the value.
 
-.coNP Functions @ hash-list and @ hash-seq
+.coNP Functions @, hash-list @ hash-seq and @ hash-seq-to
 .synb
 .mets (hash-list < key-list << hash-arg *)
 .mets (hash-seq < key-seq << hash-arg *)
+.mets (hash-seq-to < key-seq < value << hash-arg *)
 .syne
 .desc
 The
-.code hash-list
+.codn hash-list ,
+.codn hash-seq ,
 and
-.code hash-seq
+.code hash-seq-to
 functions construct a hash as if by a call to
 .mono
 .meti [apply hash << hash-args ],
@@ -60878,10 +60880,20 @@ variadic arguments.
 The hash is then populated with keys taken from
 .meta key-list
 or
-.meta key-seq
-and returned.
+.metn key-seq .
 
+In the case of
+.code hash-list
+and
+.codn hash-seq ,
 The value associated with each key is that key itself.
+This is the case even for keys which are
+.codn nil .
+
+The
+.code hash-seq-to
+function associates each key with the specified
+.metn value .
 
 The
 .code hash-list
