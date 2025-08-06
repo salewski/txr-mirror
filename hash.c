@@ -1796,6 +1796,21 @@ val hash_seq_to(val fromkeys, val toval, struct args *hashv_args)
   return hash;
 }
 
+val hash_seq_map(val keys, val fun, struct args *hashv_args)
+{
+  val self = lit("hash-seq-fun");
+  val hash = hashv(hashv_args);
+  seq_iter_t iter;
+  val elem;
+
+  seq_iter_init(self, &iter, keys);
+
+  while (seq_get(&iter, &elem))
+    sethash(hash, elem, funcall1(fun, elem));
+
+  return hash;
+}
+
 val hash_zip(val keys, val vals, varg hashv_args)
 {
   val self = lit("hash-zip");
@@ -2337,6 +2352,7 @@ void hash_init(void)
   reg_fun(intern(lit("hash-list"), user_package), func_n1v(hash_list));
   reg_fun(intern(lit("hash-seq"), user_package), func_n1v(hash_seq));
   reg_fun(intern(lit("hash-seq-to"), user_package), func_n2v(hash_seq_to));
+  reg_fun(intern(lit("hash-seq-map"), user_package), func_n2v(hash_seq_map));
   reg_fun(intern(lit("hash-zip"), user_package), func_n2v(hash_zip));
   reg_fun(intern(lit("gethash"), user_package), func_n3o(gethash_n, 2));
   reg_fun(intern(lit("inhash"), user_package), func_n3o(inhash, 2));

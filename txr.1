@@ -60855,18 +60855,20 @@ is a key, and whose
 .code cdr
 is the value.
 
-.coNP Functions @, hash-list @ hash-seq and @ hash-seq-to
+.coNP Functions @, hash-list @, hash-seq @ hash-seq-to and @ hash-seq-map
 .synb
 .mets (hash-list < key-list << hash-arg *)
 .mets (hash-seq < key-seq << hash-arg *)
 .mets (hash-seq-to < key-seq < value << hash-arg *)
+.mets (hash-seq-map < key-seq < fun << hash-arg *)
 .syne
 .desc
 The
 .codn hash-list ,
 .codn hash-seq ,
-and
 .code hash-seq-to
+and
+.code hash-seq-map
 functions construct a hash as if by a call to
 .mono
 .meti [apply hash << hash-args ],
@@ -60894,6 +60896,13 @@ The
 .code hash-seq-to
 function associates each key with the specified
 .metn value .
+
+The
+.code hash-seq-map
+function associates each key with its projection through
+.metn fun :
+the value returned when that key is passed as an argument to
+.metn fun .
 
 The
 .code hash-list
