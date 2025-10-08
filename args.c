@@ -221,7 +221,7 @@ void args_keys_extract(varg args, struct args_bool_key *akv, int n)
 
 val dyn_args(varg args, val car, val cdr)
 {
-  size_t size = offsetof(struct args, arg) + sizeof (val) * args->argc;
+  size_t size = offsetof(struct args, arg[args->argc]);
   varg copy = coerce(varg , chk_copy_obj(coerce(mem_t *, args), size));
   val obj = make_obj();
 

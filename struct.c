@@ -783,7 +783,7 @@ val allocate_struct(val type)
   val self = lit("allocate-struct");
   struct struct_type *st = stype_handle(&type, self);
   cnum nslots = st->nslots;
-  size_t size = offsetof(struct struct_inst, slot) + sizeof (val) * nslots;
+  size_t size = offsetof(struct struct_inst, slot[nslots]);
   struct struct_inst *si = coerce(struct struct_inst *, chk_calloc(1, size));
   si->type = st;
   si->id = st->id;
@@ -808,7 +808,7 @@ static val make_struct_impl(val self, val type,
 {
   struct struct_type *st = stype_handle(&type, self);
   cnum nslots = st->nslots;
-  size_t size = offsetof(struct struct_inst, slot) + sizeof (val) * nslots;
+  size_t size = offsetof(struct struct_inst, slot[nslots]);
   struct struct_inst *si = coerce(struct struct_inst *, chk_calloc(1, size));
   val sinst;
   volatile val inited = nil;
@@ -942,7 +942,7 @@ val make_lazy_struct(val type, val argfun)
   struct struct_type *st = stype_handle(&type, self);
   cnum nslots = st->nslots;
   cnum nalloc = nslots ? nslots : 1;
-  size_t size = offsetof(struct struct_inst, slot) + sizeof (val) * nalloc;
+  size_t size = offsetof(struct struct_inst, slot[nalloc]);
   struct struct_inst *si = coerce(struct struct_inst *, chk_calloc(1, size));
   val sinst;
 
@@ -993,7 +993,7 @@ val copy_struct(val strct)
   struct struct_inst *si = struct_handle(strct, self);
   struct struct_type *st = si->type;
   cnum nslots = st->nslots;
-  size_t size = offsetof(struct struct_inst, slot) + sizeof (val) * nslots;
+  size_t size = offsetof(struct struct_inst, slot[nslots]);
   struct struct_inst *si_copy = coerce(struct struct_inst *, chk_malloc(size));
   check_init_lazy_struct(strct, si);
   memcpy(si_copy, si, size);
@@ -1029,7 +1029,7 @@ val replace_struct(val target, val source)
     struct struct_inst *ssi = struct_handle(source, self);
     struct struct_type *sst = ssi->type;
     cnum nslots = sst->nslots;
-    size_t size = offsetof(struct struct_inst, slot) + sizeof (val) * nslots;
+    size_t size = offsetof(struct struct_inst, slot[nslots]);
     struct struct_inst *ssi_copy = coerce(struct struct_inst *, chk_malloc(size));
 
     check_init_lazy_struct(source, ssi);
