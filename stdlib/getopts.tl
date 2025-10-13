@@ -267,6 +267,11 @@
       (if line
         (add line)))))
 
+(defun sys:wdwrap-lines (multi-line-string columns)
+  (flow multi-line-string
+     (sspl "\n")
+     (mappend (lopip (wdwrap columns) (or '(""))))))
+
 (defun opt (short long : (type :bool) helptext)
   (new opt-desc short short long long helptext helptext type type))
 
@@ -419,6 +424,9 @@
   out-args
   (:static slot-hash)
   (:static opt-desc-list)
+  (:function usage (prog-name)
+    (ignore prog-name)
+    "")
   (:method add-opt (me opt)
     (let* ((sl [me.slot-hash (or opt.desc.long opt.desc.short)])
            (arg (if opt.cumul
@@ -431,20 +439,35 @@
       opr.(parse-opts)))
   (:method opthelp (me : (stream *stdout*))
     (opthelp me.opt-desc-list stream))
+  (:method opthelp-with-usage (me prog-name : (stream *stdout*))
+    (let ((usage-str [me.usage prog-name]))
+      (put-line "\nUsage:\n" stream)
+      (put-lines (sys:wdwrap-lines usage-str 79) stream)
+      #;(put-line "" stream))
+    (opthelp me.opt-desc-list stream))
   (:method opthelp-conventions (me : (stream *stdout*))
     (opthelp-conventions me.opt-desc-list stream))
   (:method opthelp-types (me : (stream *stdout*))
     (opthelp-types me.opt-desc-list stream)))
 
-(defmacro define-option-struct (name super-spec . opts)
-  (let* ((slots (mapcar (tb ((short long . t))
+(defmacro define-option-struct (name super-spec :form f . opts)
+  (let* ((opts-usage (separate (op starts-with '(:usage)) opts))
+         (usage (first opts-usage))
+         (opts (second opts-usage))
+         (slots (mapcar (tb ((short long . t))
                           (or long short))
                         opts))
          (supers (if (and super-spec (atom super-spec))
                    (list super-spec)
-                   super-spec)))
+                   super-spec))
+         (usage-fun (if usage
+                      (mac-param-bind f ((t prog-name . body) . rest) usage
+                        (if rest
+                          (compile-error f ":usage must be specified once"))
+                        ^((:function usage (,prog-name) ,*body))))))
     ^(defstruct ,name (,*supers sys:option-base)
        ,*slots
+       ,*usage-fun
        (:static slot-hash #H(() ,*(mapcar [juxt symbol-name identity] slots)))
        (:static opt-desc-list ',(mapcar (tb ((short long . rest))
                                           (opt (if short (symbol-name short))

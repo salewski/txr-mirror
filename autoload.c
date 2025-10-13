@@ -439,7 +439,9 @@ static val getopts_set_entries(val fun)
   };
   val name_noload[] = {
     lit("short"), lit("long"), lit("helptext"), lit("type"),
-    lit("in-args"), lit("out-args"), lit("cumul"), lit("opt-error"), nil
+    lit("in-args"), lit("out-args"), lit("cumul"), lit("opt-error"),
+    lit("opthelp-with-usage"),
+    nil
   };
   autoload_set(al_struct, sname, fun);
   autoload_set(al_fun, name, fun);
