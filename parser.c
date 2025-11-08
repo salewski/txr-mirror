@@ -2312,6 +2312,12 @@ static val shadow_truncate(val stream, val len)
   return ops->truncate(stream, len);
 }
 
+static val shadow_shutdown(val stream, enum strm_shut how)
+{
+  struct strm_ops *ops = shadow_detach(stream);
+  return ops->shutdown(stream, how);
+}
+
 static struct strm_ops shadow_ops_template =
   strm_ops_init(cobj_ops_init(eq,
                               stream_print_op,
@@ -2325,6 +2331,7 @@ static struct strm_ops shadow_ops_template =
                 shadow_unget_char, shadow_unget_byte,
                 shadow_put_buf, shadow_fill_buf,
                 shadow_close, shadow_flush, shadow_seek, shadow_truncate,
+                shadow_shutdown,
                 0, 0,
                 0, 0, 0, 0);
 

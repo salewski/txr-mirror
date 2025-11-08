@@ -696,6 +696,7 @@ static_def(struct strm_ops dgram_strm_ops =
                 dgram_flush,
                 0,
                 0,
+                0,
                 dgram_get_prop,
                 dgram_set_prop,
                 dgram_get_error,

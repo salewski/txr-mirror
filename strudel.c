@@ -253,7 +253,7 @@ static struct strm_ops strudel_ops =
                 strudel_unget_char, strudel_unget_byte,
                 strudel_put_buf, strudel_fill_buf,
                 strudel_close, strudel_flush, strudel_seek,
-                strudel_truncate, strudel_get_prop, strudel_set_prop,
+                strudel_truncate, 0, strudel_get_prop, strudel_set_prop,
                 strudel_get_error, strudel_get_error_str,
                 strudel_clear_error, strudel_get_fd);
 

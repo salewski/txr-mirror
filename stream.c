@@ -517,6 +517,7 @@ static struct strm_ops null_ops =
                 unimpl_unget_char, unimpl_unget_byte,
                 unimpl_put_buf, unimpl_fill_buf,
                 dev_null_close, null_flush, null_seek, unimpl_truncate,
+                unimpl_shutdown,
                 dev_null_get_prop, null_set_prop,
                 null_get_error, null_get_error_str, null_clear_error,
                 dev_null_get_fd);
@@ -1166,6 +1167,7 @@ static struct strm_ops stdio_ops =
                 stdio_flush,
                 stdio_seek,
                 stdio_truncate,
+                0, /* shutdown: not on most files/devices */
                 stdio_get_prop,
                 stdio_set_prop,
                 stdio_get_error,
@@ -1401,6 +1403,7 @@ static struct strm_ops tail_ops =
                 stdio_flush,
                 stdio_seek,
                 stdio_truncate,
+                0, /* shutdown: not on files being tailed */
                 stdio_get_prop,
                 stdio_set_prop,
                 stdio_get_error,
@@ -1461,6 +1464,13 @@ static val pipe_close(val stream, val throw_on_error)
   return nil;
 }
 
+static val pipe_shutdown(val stream, enum strm_shut how)
+{
+  (void) stream;
+  (void) how;
+  return nil;
+}
+
 static struct strm_ops pipe_ops =
   strm_ops_init(cobj_ops_init(eq,
                               stdio_stream_print,
@@ -1483,6 +1493,7 @@ static struct strm_ops pipe_ops =
                 stdio_flush,
                 0, /* seek: not on pipes */
                 0, /* truncate: not on pipes */
+                pipe_shutdown,
                 stdio_get_prop,
                 stdio_set_prop,
                 stdio_get_error,
@@ -1969,7 +1980,7 @@ static struct strm_ops dir_ops =
                 dir_get_string,
                 0, 0, 0, 0, 0, 0,
                 dir_close,
-                0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0,
                 dir_get_error,
                 dir_get_error_str,
                 dir_clear_error,
@@ -2147,7 +2158,7 @@ static struct strm_ops string_in_ops =
                 string_in_unget_char,
                 0, 0, 0, 0, 0,
                 string_in_seek,
-                0,
+                0, 0,
                 string_in_get_prop,
                 0,
                 string_in_get_error,
@@ -2324,7 +2335,8 @@ static struct strm_ops byte_in_ops =
                 byte_in_fill_buf,
                 0, 0,
                 byte_in_seek,
-                0, 0, 0,
+                0, 0,
+                0, 0,
                 byte_in_get_error,
                 byte_in_get_error_str,
                 0, 0);
@@ -2467,6 +2479,7 @@ static struct strm_ops strlist_in_ops =
                 0, 0, 0, 0, 0,
                 0, /* TODO: seek */
                 0, /* TODO: truncate */
+                0,
                 strlist_in_get_prop,
                 0,
                 strlist_in_get_error,
@@ -2692,7 +2705,7 @@ static struct strm_ops string_out_ops =
                 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 string_out_seek,
                 string_out_truncate,
-                0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0);
 
 val make_string_output_stream(void)
 {
@@ -2821,7 +2834,7 @@ static struct strm_ops strlist_out_ops =
                 wli("strlist-output-stream"),
                 strlist_out_put_string,
                 strlist_out_put_char,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 val make_strlist_output_stream(void)
 {
@@ -3011,7 +3024,7 @@ static struct strm_ops cat_stream_ops =
                 cat_unget_char,
                 cat_unget_byte,
                 0, 0,
-                0, 0, 0, 0,
+                0, 0, 0, 0, 0,
                 cat_get_prop,
                 0,
                 cat_get_error,
@@ -3146,6 +3159,12 @@ static val delegate_truncate(val stream, val len)
   return s->target_ops->truncate(s->target_stream, len);
 }
 
+static val delegate_shutdown(val stream, enum strm_shut how)
+{
+  struct delegate_base *s = coerce(struct delegate_base *, stream->co.handle);
+  return s->target_ops->shutdown(s->target_stream, how);
+}
+
 static val delegate_get_prop(val stream, val ind)
 {
   struct delegate_base *s = coerce(struct delegate_base *, stream->co.handle);
@@ -3271,7 +3290,8 @@ static struct strm_ops record_adapter_ops =
                 delegate_unget_char, delegate_unget_byte,
                 delegate_put_buf, delegate_fill_buf,
                 delegate_close, delegate_flush, delegate_seek,
-                delegate_truncate, delegate_get_prop, delegate_set_prop,
+                delegate_truncate, delegate_shutdown,
+                delegate_get_prop, delegate_set_prop,
                 delegate_get_error, delegate_get_error_str,
                 delegate_clear_error, delegate_get_fd);
 

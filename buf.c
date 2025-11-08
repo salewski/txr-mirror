@@ -1389,6 +1389,7 @@ static struct strm_ops buf_strm_ops =
                 0,
                 buf_strm_seek,
                 buf_strm_truncate,
+                0,
                 buf_strm_get_prop,
                 buf_strm_set_prop,
                 buf_strm_get_error,
