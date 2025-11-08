@@ -243,6 +243,12 @@ static NORETURN val unimpl_truncate(val stream, val len)
   unimpl(stream, lit("truncate-stream"));
 }
 
+static NORETURN val unimpl_shutdown(val stream, enum strm_shut how)
+{
+  (void) how;
+  unimpl(stream, lit("shutdown-stream"));
+}
+
 static NORETURN val unimpl_get_sock_family(val stream)
 {
   unimpl(stream, lit("sock-family"));
@@ -435,6 +441,8 @@ void fill_stream_ops(struct strm_ops *ops)
     ops->seek = unimpl_seek;
   if (!ops->truncate)
     ops->truncate = unimpl_truncate;
+  if (!ops->shutdown)
+    ops->shutdown = unimpl_shutdown;
   if (!ops->get_prop)
     ops->get_prop = null_get_prop;
   if (!ops->set_prop)

@@ -34,6 +34,20 @@ enum strm_whence {
   strm_end = SEEK_END
 };
 
+#ifdef SHUT_RDWR
+enum strm_shut {
+  strm_read = SHUT_RD,
+  strm_write = SHUT_WR,
+  strm_both = SHUT_RDWR
+};
+#else
+enum strm_shut {
+  strm_read = 0,
+  strm_write = 1,
+  strm_both = 2
+};
+#endif
+
 enum indent_mode {
   indent_off,
   indent_data,
@@ -81,6 +95,7 @@ struct strm_ops {
   val (*flush)(val);
   val (*seek)(val, val, enum strm_whence);
   val (*truncate)(val, val);
+  val (*shutdown)(val, enum strm_shut);
   val (*get_prop)(val, val ind);
   val (*set_prop)(val, val ind, val);
   val (*get_error)(val);
@@ -101,7 +116,7 @@ struct strm_ops {
 {                                                                            \
     cobj_init_macro, name, put_string, put_char, put_byte, get_string,       \
     get_char, get_byte, unget_char, unget_byte, put_buf, fill_buf,           \
-    close, flush, seek, truncate, get_prop, set_prop,                        \
+    close, flush, seek, truncate, 0 /* shutdown*/ , get_prop, set_prop,      \
     get_error, get_error_str, clear_error, get_fd, 0, 0, 0, 0                \
 }
 
