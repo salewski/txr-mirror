@@ -546,6 +546,9 @@ struct stdio_handle {
   unsigned is_rotated : 8; /* used by tail */
   unsigned is_real_time : 8;
   unsigned is_byte_oriented : 8;
+#if HAVE_FORK_STUFF
+  unsigned is_input : 8;
+#endif
   enum stdio_op last_op;
 #if HAVE_SOCKETS
   val family;
@@ -1879,11 +1882,12 @@ val sock_set_peer(val stream, val peer)
 #endif
 
 #if HAVE_FORK_STUFF
-static val make_pipevp_stream(FILE *f, val descr, pid_t pid)
+static val make_pipevp_stream(FILE *f, val descr, pid_t pid, int input)
 {
   val stream = make_stdio_stream_common(f, descr, &pipe_ops.cobj_ops);
   struct stdio_handle *h = coerce(struct stdio_handle *, stream->co.handle);
   h->pid = pid;
+  h->is_input = input;
   return stream;
 }
 #endif
@@ -4731,7 +4735,8 @@ val open_fileno(val fd, val mode_str, val pid_opt)
 #if HAVE_FORK_STUFF
       return set_mode_props(m, if3(pid,
                                    make_pipevp_stream(f, descr,
-                                                      c_num(pid, self)),
+                                                      c_num(pid, self),
+                                                      m.read),
                                    make_stdio_stream(f, descr)));
 #else
       return set_mode_props(m, make_stdio_stream(f, descr));
