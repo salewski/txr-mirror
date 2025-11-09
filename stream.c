@@ -1417,12 +1417,15 @@ static struct strm_ops tail_ops =
 #if HAVE_FORK_STUFF
 static int pipevp_close(FILE *f, pid_t pid)
 {
-  int status;
-  fclose(f);
-  sig_save_enable;
-  while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
-    ;
-  sig_restore_enable;
+  int status = 0;
+  if (f != 0)
+    fclose(f);
+  if (pid != 0) {
+    sig_save_enable;
+    while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
+      ;
+    sig_restore_enable;
+  }
   return status;
 }
 
@@ -1457,8 +1460,9 @@ static val pipe_close(val stream, val throw_on_error)
   val self = lit("close-stream");
   struct stdio_handle *h = coerce(struct stdio_handle *, stream->co.handle);
 
-  if (h->f != 0) {
+  if (h->pid != 0 || h->f != 0) {
     int status = pipevp_close(h->f, h->pid);
+    h->pid = 0;
     h->f = 0;
 
     return pipe_close_status_helper(stream, throw_on_error, status, self);
