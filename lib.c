@@ -4700,8 +4700,8 @@ val equal(val left, val right)
     }
     break;
   case COBJ:
-    if (left->co.ops->equalsub) {
-      val lsub = left->co.ops->equalsub(left);
+    if (obj_struct_p(left)) {
+      val lsub = equality_substitute(left);
       if (lsub)
         return equal(lsub, right);
     }
@@ -4720,8 +4720,8 @@ val equal(val left, val right)
   if (type(right) != COBJ)
     return nil;
 
-  if (right->co.ops->equalsub) {
-    val rsub = right->co.ops->equalsub(right);
+  if (obj_struct_p(right)) {
+    val rsub = equality_substitute(right);
     if (rsub)
       return equal(left, rsub);
   }
@@ -7111,16 +7111,16 @@ tail:
   l_type = type(left);
   r_type = type(right);
 
-  if (l_type == COBJ && left->co.ops->equalsub) {
-    val lsub = left->co.ops->equalsub(left);
+  if (l_type == COBJ && obj_struct_p(left)) {
+    val lsub = equality_substitute(left);
     if (lsub) {
       left = lsub;
       goto tail;
     }
   }
 
-  if (r_type == COBJ && right->co.ops->equalsub) {
-    val rsub = right->co.ops->equalsub(right);
+  if (r_type == COBJ && obj_struct_p(right)) {
+    val rsub = equality_substitute(right);
     if (rsub) {
       right = rsub;
       goto tail;

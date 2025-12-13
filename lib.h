@@ -310,15 +310,10 @@ struct cobj_ops {
   void (*mark)(val self);
   ucnum (*hash)(val self, int *count, ucnum seed);
   val (*clone)(val self);
-  val (*equalsub)(val self);
 };
 
 #define cobj_ops_init(equal, print, destroy, mark, hash, clone) \
-  { equal, print, destroy, mark, hash, clone, 0 }
-
-#define cobj_ops_init_ex(equal, print, destroy, mark, hash, \
-                         clone, equalsub) \
-  { equal, print, destroy, mark, hash, clone, equalsub }
+  { equal, print, destroy, mark, hash, clone }
 
 /* Default operations for above structure.
  * Default equal is eq

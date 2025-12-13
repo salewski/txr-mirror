@@ -52,6 +52,7 @@
 #include "itypes.h"
 #include "sysif.h"
 #include "time.h"
+#include "struct.h"
 #include "hash.h"
 
 typedef enum hash_type {
@@ -366,12 +367,13 @@ ucnum equal_hash(val obj, int *count, ucnum seed)
   case FLNUM:
     return hash_double(c_f(obj)) * if3(seed, seed, 1);
   case COBJ:
-  case CPTR:
-    if (obj->co.ops->equalsub) {
-      val sub = obj->co.ops->equalsub(obj);
+    if (obj_struct_p(obj)) {
+      val sub = equality_substitute(obj);
       if (sub)
         return equal_hash(sub, count, seed);
     }
+    /* fallthrough */
+  case CPTR:
     return obj->co.ops->hash(obj, count, seed);
   case RNG:
     return equal_hash(obj->rn.from, count, seed)

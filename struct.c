@@ -1951,7 +1951,7 @@ static val get_special_static_slot(struct struct_type *st,
   }
 }
 
-static val struct_inst_equalsub(val obj)
+val equality_substitute(val obj)
 {
   struct struct_inst *si = coerce(struct struct_inst *, obj->co.handle);
   struct struct_type *st = si->type;
@@ -2088,7 +2088,6 @@ static_def(struct cobj_ops struct_type_ops =
                          struct_type_mark, cobj_eq_hash_op, 0));
 
 struct cobj_ops struct_inst_ops =
-  cobj_ops_init_ex(struct_inst_equal, struct_inst_print,
-                   cobj_destroy_free_op, struct_inst_mark,
-                   struct_inst_hash, struct_inst_clone,
-                   struct_inst_equalsub);
+  cobj_ops_init(struct_inst_equal, struct_inst_print,
+                cobj_destroy_free_op, struct_inst_mark,
+                struct_inst_hash, struct_inst_clone);
