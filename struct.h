@@ -32,7 +32,6 @@ extern val slot_s, slotset_s, static_slot_s, static_slot_set_s, derived_s;
 extern val lambda_set_s;
 extern val iter_begin_s, iter_more_s, iter_item_s, iter_step_s, iter_reset_s;
 
-extern struct cobj_ops struct_inst_ops;
 extern struct cobj_class *struct_cls;
 
 enum special_slot {
@@ -95,6 +94,6 @@ val get_special_slot(val obj, enum special_slot spidx);
 val get_special_required_slot(val obj, enum special_slot spidx);
 val get_special_slot_by_type(val stype, enum special_slot spidx);
 val equality_substitute(val obj);
-INLINE int obj_struct_p(val obj) { return obj->co.ops == &struct_inst_ops; }
+INLINE int obj_struct_p(val obj) { return obj->co.cls == struct_cls; }
 void struct_init(void);
 void struct_compat_fixup(int compat_ver);

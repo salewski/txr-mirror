@@ -132,6 +132,7 @@ static val static_slot_type_hash;
 
 static val struct_type_finalize(val obj);
 static_forward(struct cobj_ops struct_type_ops);
+static_forward(struct cobj_ops struct_inst_ops);
 
 static struct stslot *lookup_static_slot_desc(struct struct_type *st, val sym);
 static val make_struct_type_compat(val name, val super,
@@ -2087,7 +2088,7 @@ static_def(struct cobj_ops struct_type_ops =
            cobj_ops_init(eq, struct_type_print, struct_type_destroy,
                          struct_type_mark, cobj_eq_hash_op, 0));
 
-struct cobj_ops struct_inst_ops =
+static_def(struct cobj_ops struct_inst_ops =
   cobj_ops_init(struct_inst_equal, struct_inst_print,
                 cobj_destroy_free_op, struct_inst_mark,
-                struct_inst_hash, struct_inst_clone);
+                struct_inst_hash, struct_inst_clone));
