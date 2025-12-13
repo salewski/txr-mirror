@@ -42,6 +42,9 @@
 #if HAVE_UNISTD_H
 #include <unistd.h>
 #endif
+#if HAVE_SOCKETS
+#include <sys/socket.h>
+#endif
 #ifdef __CYGWIN__
 #include <sys/utsname.h>
 #endif
@@ -99,6 +102,7 @@ val pprint_flo_format_s, print_base_s, print_circle_s;
 val print_json_format_s, print_json_type_s;
 
 val from_start_k, from_current_k, from_end_k;
+val read_k, write_k, both_k;
 val real_time_k, name_k, addr_k, fd_k, byte_oriented_k;
 val standard_k;
 val format_s;
@@ -1146,6 +1150,30 @@ static val stdio_set_sock_peer(val stream, val peer)
   return set(mkloc(h->peer, stream), peer);
 }
 
+static val stdio_sock_shutdown(val stream, enum strm_shut how)
+{
+  struct stdio_handle *h = coerce(struct stdio_handle *, stream->co.handle);
+    return t;
+
+  if (!h->f)
+    return nil;
+
+  if (h->last_op == stdio_write && (how == strm_write || how == strm_both))
+    stdio_flush(stream);
+
+  {
+    int fd = fileno(h->f);
+    int res = shutdown(fd, how);
+    if (res != 0) {
+      h->err = num(errno);
+      uw_ethrowf(file_error_s, lit("error shutting down ~s: ~d/~s"),
+                 stream, num(errno), errno_to_str(errno), nao);
+    }
+  }
+
+  return t;
+}
+
 #endif
 
 static struct strm_ops stdio_ops =
@@ -1473,8 +1501,19 @@ static val pipe_close(val stream, val throw_on_error)
 
 static val pipe_shutdown(val stream, enum strm_shut how)
 {
-  (void) stream;
-  (void) how;
+  struct stdio_handle *h = coerce(struct stdio_handle *, stream->co.handle);
+
+  if (h->f != 0) {
+    if ((how == strm_both) ||
+        (how == strm_read && h->is_input) ||
+        (how == strm_write && !h->is_input))
+    {
+      fclose(h->f);
+      h->f = 0;
+      return t;
+    }
+  }
+
   return nil;
 }
 
@@ -4485,6 +4524,26 @@ val truncate_stream(val stream, val len)
   return ops->truncate(stream, len);
 }
 
+val shutdown_stream(val stream, val how)
+{
+  val self = lit("shutdown-stream");
+  struct strm_ops *ops = coerce(struct strm_ops *,
+                                cobj_ops(self, stream, stream_cls));
+  enum strm_shut h;
+
+  if (how == read_k)
+    h = strm_read;
+  else if (how == write_k)
+    h = strm_write;
+  else if (how == both_k)
+    h = strm_both;
+  else
+    uw_throwf(file_error_s, lit("~a: ~s is not a valid how argument"),
+              self, how, nao);
+
+  return ops->shutdown(stream, h);
+}
+
 val get_indent_mode(val stream)
 {
   val self = lit("get-indent-mode");
@@ -6057,6 +6116,9 @@ void stream_init(void)
   from_start_k = intern(lit("from-start"), keyword_package);
   from_current_k = intern(lit("from-current"), keyword_package);
   from_end_k = intern(lit("from-end"), keyword_package);
+  read_k = intern(lit("read"), keyword_package);
+  write_k = intern(lit("write"), keyword_package);
+  both_k =  intern(lit("both"), keyword_package);
   real_time_k = intern(lit("real-time"), keyword_package);
   name_k = intern(lit("name"), keyword_package);
   addr_k = intern(lit("addr"), keyword_package);
@@ -6164,6 +6226,7 @@ void stream_init(void)
   reg_fun(intern(lit("flush-stream"), user_package), func_n1o(flush_stream, 0));
   reg_fun(intern(lit("seek-stream"), user_package), func_n3(seek_stream));
   reg_fun(intern(lit("truncate-stream"), user_package), func_n2o(truncate_stream, 1));
+  reg_fun(intern(lit("shutdown-stream"), user_package), func_n2(shutdown_stream));
   reg_fun(intern(lit("streamp"), user_package), func_n1(streamp));
   reg_fun(intern(lit("real-time-stream-p"), user_package), func_n1(real_time_stream_p));
   reg_fun(intern(lit("stream-set-prop"), user_package), func_n3(stream_set_prop));
@@ -6270,6 +6333,7 @@ void stream_init(void)
   stdio_sock_ops.get_sock_type = stdio_get_sock_type;
   stdio_sock_ops.get_sock_peer = stdio_get_sock_peer;
   stdio_sock_ops.set_sock_peer = stdio_set_sock_peer;
+  stdio_sock_ops.shutdown = stdio_sock_shutdown;;
 
   record_adapter_ops.get_sock_family = delegate_get_sock_family;
   record_adapter_ops.get_sock_type = delegate_get_sock_type;

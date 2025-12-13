@@ -67585,6 +67585,97 @@ In that situation, if
 .meta throw-on-error-p
 is true, an exception is thrown instead.
 
+.coNP Function @ shutdown-stream
+.synb
+.mets (shutdown-stream < stream << direction )
+.syne
+.desc
+The
+.code shutdown-stream
+function is useful on pipe and socket streams. It indicates a closure
+of the local end of the communication channel, without closing the stream.
+If communication is closed in one direction, data transfer may continue
+in the other direction.
+
+The
+.code direction
+argument indicates which communication direction is to be shut down.
+It must be one of the keywords
+.codn :read ,
+.code :write
+or
+.codn :both .
+These indicate, respectively, that the stream is to be shut down
+in the input direction, output direction or both directions.
+
+For a socket stream connected to a stream socket, this function
+first flushes the stream, if the last I/O operation on the stream
+was output, and the
+.meta direction
+argument is
+.code :write
+or
+.codn :both .
+The operation then performs a shutdown on the underlying socket descriptor
+using the POSIX
+.code shutdown
+function, with the
+.meta direction
+keyword argument translated to one of the values
+.codn SHUT_RD ,
+.code SHUT_WR
+or
+.code SHUT_RDWR
+which corresponds to its meaning.
+If the
+.code shutdown
+operation fails, then an exception of type
+.code file-error
+is thrown. Otherwise
+.code t
+is returned.
+If the socket stream is already closed, the function does nothing and returns
+.codn nil .
+
+Note: there is also a
+.code sock-shutdown
+function which operates exclusively on sockets. It has numeric
+.meta direction
+argument, rather than a keyword argument, and throws
+.code socket-error
+rather than
+.codn file-error .
+
+For a pipe stream created by the
+.code open-process
+family of functions, if the code
+.code direction
+argument matches the direction of the pipe, or is
+.codn :both ,
+the underlying stream is closed, similarly to
+.codn close-stream ,
+and the function returns
+.codn t .
+If the
+.code direction
+argument does not match the direction of the pipe,
+then the function does nothing and returns
+.codn nil .
+
+Unlike
+.codn close-stream ,
+the
+.code shutdown-stream
+will not wait for the termination of the process associated with the pipe. This
+is useful for avoiding a deadlock situation when a process being given input is
+producing output that is being collected using another stream. The shutdown
+operation indicates to the process that no more input is being given to it. The
+complete output of that process can then be collected. Then the pipe can be
+closed with
+.code close-stream
+which will wait for the termination of the process and collect its
+termination status.
+
 .coNP Macro @ with-stream
 .synb
 .mets (with-stream >> ( stream-var << init-form )

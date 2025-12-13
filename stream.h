@@ -169,6 +169,7 @@ struct json_opts {
 loc lookup_var_l(val env, val sym);
 
 extern val from_start_k, from_current_k, from_end_k;
+extern val read_k, write_k, both_k;
 extern val real_time_k, name_k, addr_k, fd_k, byte_oriented_k;
 extern val standard_k;
 extern val format_s;
@@ -279,6 +280,7 @@ val put_lines(val lines, val stream);
 val flush_stream(val stream);
 val seek_stream(val stream, val offset, val whence);
 val truncate_stream(val stream, val len);
+val shutdown_stream(val stream, val how);
 val get_indent_mode(val stream);
 val test_set_indent_mode(val stream, val compare, val mode);
 val test_neq_set_indent_mode(val stream, val compare, val mode);
