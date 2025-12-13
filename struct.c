@@ -1926,7 +1926,7 @@ static val struct_inst_clone(val strct)
 }
 
 static val get_special_static_slot(struct struct_type *st,
-                                   enum special_slot idx, val stslot)
+                                   enum special_slot idx)
 {
   if (st->spslot == 0)
     st->spslot = coerce(struct stslot **,
@@ -1940,7 +1940,7 @@ static val get_special_static_slot(struct struct_type *st,
     } else if (spsl) {
       return stslot_place(spsl);
     } else {
-      struct stslot *stsl = lookup_static_slot_desc(st, stslot);
+      struct stslot *stsl = lookup_static_slot_desc(st, *special_sym[idx]);
       if (stsl != 0) {
         st->spslot[idx] = stsl;
         return stslot_place(stsl);
@@ -1955,7 +1955,7 @@ static val struct_inst_equalsub(val obj)
 {
   struct struct_inst *si = coerce(struct struct_inst *, obj->co.handle);
   struct struct_type *st = si->type;
-  val equal_method = get_special_static_slot(st, equal_m, equal_s);
+  val equal_method = get_special_static_slot(st, equal_m);
   if (equal_method) {
     val sub = funcall1(equal_method, obj);
     if (nilp(sub)) {
@@ -2058,13 +2058,11 @@ val static_slot_type_reg(val slot, val strct)
 
 val get_special_slot(val obj, enum special_slot spidx)
 {
-  val slot = *special_sym[spidx];
-
   if (opt_compat && opt_compat <= 224) {
-    return maybe_slot(obj, slot);
+    return maybe_slot(obj, *special_sym[spidx]);
   } else {
     struct struct_inst *si = coerce(struct struct_inst *, obj->co.handle);
-    return get_special_static_slot(si->type, spidx, slot);
+    return get_special_static_slot(si->type, spidx);
   }
 }
 
@@ -2082,8 +2080,7 @@ val get_special_required_slot(val obj, enum special_slot spidx)
 val get_special_slot_by_type(val stype, enum special_slot spidx)
 {
   struct struct_type *st = coerce(struct struct_type *, stype->co.handle);
-  val slot = *special_sym[spidx];
-  return get_special_static_slot(st, spidx, slot);
+  return get_special_static_slot(st, spidx);
 }
 
 static_def(struct cobj_ops struct_type_ops =
