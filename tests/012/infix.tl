@@ -69,8 +69,8 @@
 (ifx
   (defun quadratic-roots (a b c)
     (let ((d (sqrt b * b - 4 * a * c)))
-      (list ((- b + d) / 2 * a)
-            ((- b - d) / 2 * a)))))
+      (list ((- b + d) / (2 * a))
+            ((- b - d) / (2 * a))))))
 
 (mtest
   (quadratic-roots 1 0 -4) (2.0 -2.0)

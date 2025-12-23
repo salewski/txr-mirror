@@ -56413,8 +56413,8 @@ Calculate the roots of a quadratic formula, when real:
   (ifx
     (defun quadratic-roots (a b c)
       (let ((d (sqrt b * b - 4 * a * c)))
-        (list ((- b + d) / 2 * a)
-              ((- b - d) / 2 * a)))))
+        (list ((- b + d) / (2 * a))
+              ((- b - d) / (2 * a))))))
 
   (quadratic-roots 1 0 -4)  ->  (2.0 -2.0)
   (quadratic-roots 1 2 1)  ->  (-1.0 -1.0)
