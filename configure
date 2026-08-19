@@ -1631,7 +1631,7 @@ cat > conftest.c <<!
 int main(void)
 {
   intmax_t i = 0;
-  untmax_t u = 0;
+  uintmax_t u = 0;
   return (uintmax_t) i + u;
 }
 !
