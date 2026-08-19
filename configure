@@ -2992,7 +2992,7 @@ int main(void)
 done
 
 for fun in copysign drem fdim fmax fmin \
-           frexp hypot jn ldexp modf \
+           hypot jn ldexp \
            nextafter nexttoward remainder scalb scalbln yn
 do
   printf "Checking for %s function ... " $fun
