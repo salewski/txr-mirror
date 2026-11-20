@@ -281,7 +281,7 @@ static void call_stinitfun_chain(struct struct_type *st, val stype)
 
 static struct struct_inst *struct_handle(val obj, val ctx)
 {
-  if (cobjp(obj) && obj->co.ops == &struct_inst_ops)
+  if (cobjp(obj) && obj_struct_p(obj))
     return coerce(struct struct_inst *, obj->co.handle);
   uw_throwf(type_error_s, lit("~a: ~s isn't a structure"),
             ctx, obj, nao);
@@ -981,7 +981,7 @@ val make_struct_lit(val type, val plist)
 
 static struct struct_inst *struct_handle_for_slot(val obj, val ctx, val slot)
 {
-  if (cobjp(obj) && obj->co.ops == &struct_inst_ops)
+  if (cobjp(obj) && obj_struct_p(obj))
     return coerce(struct struct_inst *, obj->co.handle);
   uw_throwf(type_error_s, lit("~a: attempt to access slot ~s of non-structure ~s"),
             ctx, slot, obj, nao);
@@ -1650,7 +1650,7 @@ val slots(val stype)
 
 val structp(val obj)
 {
-  return tnil(cobjp(obj) && obj->co.ops == &struct_inst_ops);
+  return tnil(cobjp(obj) && obj_struct_p(obj));
 }
 
 val struct_type(val strct)
