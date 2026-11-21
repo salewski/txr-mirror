@@ -1,3 +1,58 @@
+                                    TXR 303
+                                   2026-11-20
+
+
+  Features
+
+  - Compiler:
+    - New optimization for eliminating rename-like register moves.
+    - tagbody, prog and prog1 now use static blocks, more amenable to
+      optimization.
+
+  - Infix:
+    - Precedence Demotion Rule replaced with Prefix Coordination Rule.
+      - Tried revising the demotion rule, but ended up replacing it.
+
+  - Lisp:
+    - The expander-only operators macrolet, symacrolet, and expander-let are
+      now formally regarded as special operators and special-operator-p
+      returns t for these symbols.
+
+  - Lib:
+    - New functions hash-seq-to and hash-seq-map.
+      - hash-seq-to creates a hash which maps the elements of an sequence
+        to one common value.
+      - hash-seq-map creates a hash which maps the elements of a sequence
+        to their projection through a function.
+    - New :usage clause in define-option-struct.
+
+  - Streams:
+    - New shutdown-stream function, supports half-close for sockets.
+
+  - OOP:
+    - Minor code improvement in special method handling.
+    - One level of needless virtualization removed from equality substitution.
+    - structp check now implemented by checking for class, rather
+      than the operations pointer.
+
+  Bugs
+
+  - Compiler:
+    - Optimizer bug: wrong deletion of code.
+    - Miscompilation of sys:switch
+    - End instruction imbalance in handling of bjmp pseudo-instruction,
+      that is used by implementation of optimized block returns.
+
+  - Doc:
+    - Correction in quadratic-roots infix example.
+      - evidence that infix is error-prone: woudln't happen in Lisp!
+
+  - build:
+    - don't text for frexp or modf, since we don't use them.
+    - fix failure to detect int_max_t
+
+
+
                                     TXR 302
                                    2025-07-19
 
