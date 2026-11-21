@@ -1,4 +1,4 @@
-;; Copyright 2017-2025
+;; Copyright 2017-2026
 ;; Kaz Kylheku <kaz@kylheku.com>
 ;; Vancouver, Canada
 ;; All rights reserved.
