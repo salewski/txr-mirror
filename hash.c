@@ -997,7 +997,7 @@ static val hash_assq(val key, ucnum hash, val list)
 }
 
 
-static_def(struct hash_ops hash_eq_ops = hash_ops_init(eq_hash_op, eql,
+static_def(struct hash_ops hash_eq_ops = hash_ops_init(eq_hash_op, eq,
                                                        hash_assq));
 
 static_def(struct hash_ops hash_eql_ops = hash_ops_init(eql_hash_op, eql,
