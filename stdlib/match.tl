@@ -639,6 +639,7 @@
                    (usr:scan-all (compile-scan-all-match exp obj-var var-list))
                    (exprs (compile-exprs-match exp obj-var var-list))
                    (sys:quasi (compile-match exp obj-var var-list))
+                   (sys:quasi-greedy (compile-quasi-greedy exp obj-var var-list))
                    (t (iflet ((xfun [*match-macro* op]))
                         (let* ((var-env (make-env (mapcar (lop cons
                                                                'sys:special)
@@ -1081,6 +1082,16 @@
                          ^@(with ,npos (+ ,end ,(len txt)))
                          ^@(with ,sym (sub-str ,str ,pos ,end))
                          (quasi-match vlist rest (cons sym vars) str npos))))
+               ;; `@*var` (new binding)
+               ;; not followed by anything so same as `@var`.
+               (((@(eq 'sys:var) @sym nil "*"))
+                (list ^@(with ,sym (sub-str ,str ,pos t))))
+               ;; `@*{var}txt` (new binding)
+               (((@(eq 'sys:var) @sym nil "*") @(stringp @txt))
+                (with-gensyms (suff)
+                  (list ^@(with ,suff (sub-str ,str ,pos))
+                        ^@(require @(ends-with ,txt ,suff))
+                        ^@(with ,sym (trim-right ,txt ,suff)))))
                ;; `@var0@var1` (unbound followed by bound)
                (((@(eq 'sys:var) @sym)
                  @(as bvar (@(eq 'sys:var) @(bound-p vlist vars) . @mods)))
@@ -1102,6 +1113,17 @@
                          ^@(with ,npos (+ ,end (len ,txt)))
                          ^@(with ,sym (sub-str ,str ,pos ,end))
                          (quasi-match vlist rest (cons sym vars) str npos))))
+               ;; `@*var0@var1` (unbound followed by bound)
+               (((@(eq 'sys:var) @sym nil "*")
+                 @(as bvar (@(eq 'sys:var) @(bound-p vlist vars) . @nil)))
+                (with-gensyms (suff txt)
+                  (list ^@(with ,txt (sys:quasi ,bvar))
+                        ^@(with ,suff (sub-str ,str ,pos))
+                        ^@(require @(ends-with ,txt ,suff))
+                        ^@(with ,sym (trim-right ,txt ,suff)))))
+               ;; `@*{var}...` (unbound followed by arbitrary)
+               (((@(eq 'sys:var) @sym nil "*") . @rest)
+                ^(@(sys:quasi-greedy ,sym ,str ,pos ,rest)))
                ;; `@~<fmt>:{var whatever}@...` (new binding, unsupported <fmt>)
                (((@(eq 'sys:var) @sym @nil @nil . @nil) . @nil)
                 (compile-error *match-form*
@@ -1131,6 +1153,31 @@
               (stringp ,str))
            @(with ,pos 0)
            ,*(expand-quasi-match-rec args str pos var-list))))
+
+(defun compile-quasi-greedy (quasi-greedy-exp obj-var var-list)
+  (mac-param-bind *match-form* (t sym str pos rest) quasi-greedy-exp
+    (assert (not var-list.(exists sym)))
+    var-list.(record sym)
+    (with-gensyms (iter cont-p match-pos)
+      (let* ((qexp ^@(and ,*(expand-quasi-match-rec rest str iter var-list)))
+             (cm (compile-match qexp obj-var var-list))
+             (loop ^(for ((,iter (len ,str)) (,cont-p t) ,match-pos)
+                         (,cont-p (if ,match-pos ,sym))
+                         ((cond
+                            ((null ,cont-p))
+                            ((< ,pos ,iter) (dec ,iter))
+                            (t (zap ,cont-p))))
+                       (set ,sym (sub-str ,str ,pos ,iter))
+                       ,cm.(wrap-guards ^(set ,cont-p nil
+                                              ,match-pos ,iter))))
+             (guard (new match-guard
+                         vars (cons sym cm.(get-vars))
+                         var-exprs (list loop)
+                         test-expr sym)))
+        (new compiled-match
+             pattern quasi-greedy-exp
+             obj-var str
+             guard-chain (list guard))))))
 
 (defun transform-qquote (syn)
   (match-case syn

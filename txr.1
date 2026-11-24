@@ -48987,6 +48987,20 @@ as in
 then it has a special meaning as a pattern. Moreover, this syntax has no
 meaning in a quasiliteral.
 
+By default, matching is nongreedy. This means that the leftmost match is
+identified for the pattern which follows an unbound variable, and the
+variable then takes on the text between the current position and the matching
+position. The notation
+.code @*
+indicates a greedy match. When an unbound variable is introduced using
+.code @*
+rather than
+.codn @ ,
+then the longest possible match is identified for that variable:
+the rightmost match for the remaining pattern is identified, and
+the variable takes on the extent of text between the current position
+and the start of that rightmost match.
+
 In the following description of the quasiliteral pattern-matching rules, the
 symbols
 .metn uv ,

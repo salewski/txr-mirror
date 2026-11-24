@@ -471,6 +471,14 @@
      (add (list x a b c))))
   ((3 "311" "555" "5353") (4 "604" "923" "2323")))
 
+(mtest
+  (match `@a:@b` "1:2:3" (list a b)) ("1" "2:3")
+  (match `@*a:@b` "1:2:3" (list a b)) ("1:2" "3")
+  (match `@a:@a` "1:1" a) "1"
+  (match `@a:@a` "1:2" a) :error
+  (match `@*a:@b:@a` "1:2:1" (list a b)) ("1" "2")
+  (match `@*a:@*b:@a` "1:2:3:2:1" (list a b)) ("1" "2:3:2"))
+
 (test
   (append-matches ((:foo @y) '((:foo a) (:bar b) (:foo c) (:foo d))
                    (@x :bar) '((1 :bar)  (2 :bar) (3 :bar) (4 :foo)))
