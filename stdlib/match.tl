@@ -979,7 +979,7 @@
   (when-match (@(eq 'sys:var) @(bindable @sym) . @nil) syntax
     sym))
 
-(defun expand-quasi-match (args var-list)
+(defun expand-quasi-match-rec (args str pos var-list)
   (labels ((bound-p (vlist vars sym)
              (cond
                ((bindable sym) (or (member sym vars) vlist.(exists sym)))
@@ -1123,12 +1123,14 @@
                                               "unsupported syntax ~s"
                                               ^(sys:quasi ,bad)))
                (@nil (compile-error *match-form* "bad quasiliteral syntax")))))
+   (quasi-match var-list (normalize args) nil str pos)))
 
-    (with-gensyms (str pos)
-      ^@(and @(require (sys:var ,str)
-                (stringp ,str))
-             @(with ,pos 0)
-             ,*(quasi-match var-list (normalize args) nil str pos)))))
+(defun expand-quasi-match (args var-list)
+  (with-gensyms (str pos)
+    ^@(and @(require (sys:var ,str)
+              (stringp ,str))
+           @(with ,pos 0)
+           ,*(expand-quasi-match-rec args str pos var-list))))
 
 (defun transform-qquote (syn)
   (match-case syn
