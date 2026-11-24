@@ -14881,7 +14881,8 @@ static void out_quasi_str_sym(val name, val mods, val fmt,
   put_char(chr('@'), out);
   if (fmt) {
     put_string(fmt, out);
-    put_char(chr(':'), out);
+    if (!equal(fmt, lit("*")))
+      put_char(chr(':'), out);
   }
   if (need_brace)
     put_char(chr('{'), out);

@@ -1160,11 +1160,14 @@ NJPUNC  [^(){},:\[\]"'~*^ \t\r\n]
   return ERRTOK;
 }
 
-<QSILIT,QWLIT>@{FMT}?/([[({'^,@]|{TOK}) {
+<QSILIT,QWLIT>@({FMT}?|\*)/([[({'^,@]|{TOK}) {
   yy_push_state(QSPECIAL, yyscanner);
   yylval->val = nil;
   if (yytext[1] == '~') {
     yytext[strcspn(yytext, ":")] = 0;
+    yylval->val = string_utf8(yytext + 1);
+  } else if (yytext[1] == '*') {
+    yytext[2] = 0;
     yylval->val = string_utf8(yytext + 1);
   }
   return yytext[0];

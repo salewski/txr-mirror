@@ -90,3 +90,27 @@
   '(a .?(b)) (a .?(b))
   '(a .? (b)) (a .? (b))
   '(a.? (b)) (a.?(b)))
+
+(mtest
+  (read "`@a`") (sys:quasi (sys:var a))
+  (read "`@a@b`") (sys:quasi (sys:var a) (sys:var b))
+  (read "`@~x:a`") (sys:quasi (sys:var a nil "~x"))
+  (read "`@~x:{a}`") (sys:quasi (sys:var a nil "~x"))
+  (read "`@~x:{a 3}`") (sys:quasi (sys:var a (3) "~x"))
+  (read "`@~x:{a 1 2 [5]}`") (sys:quasi (sys:var a (1 2 [5]) "~x"))
+  (read "`@*a`") (sys:quasi (sys:var a nil "*"))
+  (read "`@*{a}`") (sys:quasi (sys:var a nil "*"))
+  (read "`@*{a 3}`") (sys:quasi (sys:var a (3) "*"))
+  (read "`@*{a 1 2 [5]}`") (sys:quasi (sys:var a (1 2 [5]) "*")))
+
+(mtest
+  (tostring '`@a`) "`@a`"
+  (tostring '`@a@b`) "`@a@b`"
+  (tostring '`@~x:a`) "`@~x:a`"
+  (tostring '`@~x:{a}`) "`@~x:a`"
+  (tostring '`@~x:{a 3}`) "`@~x:{a 3}`"
+  (tostring '`@~x:{a 1 2 [5]}`) "`@~x:{a 1 2 [5]}`"
+  (tostring '`@*a`) "`@*a`"
+  (tostring '`@*{a}`) "`@*a`"
+  (tostring '`@*{a 3}`) "`@*{a 3}`"
+  (tostring '`@*{a 1 2 [5]}`) "`@*{a 1 2 [5]}`")
