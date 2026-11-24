@@ -49119,8 +49119,9 @@ denotes the character string produced by substitution of
 .meIP <2> `@ uv0 @ uv1 {P0}`
 Two consecutive unbound variables, where
 .meta uv0
-is a plain variable with no modifiers, constitutes an invalid pattern.
-This situation is diagnosed as an error. If
+is a plain variable with no modifiers, and the default greedy matching
+discipline, constitutes an invalid pattern.  This situation is diagnosed as an
+error. If
 .meta uv0
 is braced, carrying an integer or regular-expression modifier
 .metn mod ,
@@ -49135,6 +49136,24 @@ refers to the
 .meti <> @ uv1 {P0}
 .onom
 portion.
+If
+.meta uv0
+is greedy, indicated by the
+.code @*
+syntax, then it may be followed by another
+unbound variable. Such a combination only makes sense if backreferencing
+is involved for instance, the pattern
+.code "@*a@a@b"
+matches the string
+.strn "xxxxxxxxyyyy" .
+The variable
+.code a
+is bound to the text
+.strn xxxx ,
+and
+.code b
+to
+.strn yyyy .
 .RE
 .IP
 No other quasiliteral syntax, or combination of variable modifiers, is

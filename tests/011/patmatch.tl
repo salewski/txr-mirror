@@ -477,7 +477,9 @@
   (match `@a:@a` "1:1" a) "1"
   (match `@a:@a` "1:2" a) :error
   (match `@*a:@b:@a` "1:2:1" (list a b)) ("1" "2")
-  (match `@*a:@*b:@a` "1:2:3:2:1" (list a b)) ("1" "2:3:2"))
+  (match `@*a:@*b:@a` "1:2:3:2:1" (list a b)) ("1" "2:3:2")
+  (match `@*a:@a:@b` "1:2:1:2:3" (list a b)) ("1:2" "3")
+  (match `@*a@a@b` "12123" (list a b)) ("12" "3"))
 
 (test
   (append-matches ((:foo @y) '((:foo a) (:bar b) (:foo c) (:foo d))
