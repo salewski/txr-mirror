@@ -478,6 +478,12 @@
     (match `1@*{a}3` "123123123" a) "2312312"
     (match `@*a@b` "123456456" a) "123456"))
 
+(let ((b "2"))
+  (mtest
+    (match `1@*{a}2` "121" a) :error
+    (match `1@*{a}@b` "121" a) :error
+    (match `1@*{a}@{b}2` "121" a) :error))
+
 (mtest
   (match `@a:@b` "1:2:3" (list a b)) ("1" "2:3")
   (match `@*a:@b` "1:2:3" (list a b)) ("1:2" "3")
