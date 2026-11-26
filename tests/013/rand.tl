@@ -82,3 +82,14 @@
   (random-state-get-vec (make-random-state
                           #(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17) 10))
   #(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17))
+
+(let ((r0 (make-random-state 0))
+      (r1 (make-random-state 0)))
+  (test (equal r0 r1) t)
+  (test (eql (hash-equal r0) (hash-equal r1)) t)
+  (random-fixnum r0)
+  (test (equal r0 r1) nil)
+  (test (eql (hash-equal r0) (hash-equal r1)) nil)
+  (random-fixnum r1)
+  (test (equal r0 r1) t)
+  (test (eql (hash-equal r0) (hash-equal r1)) t))

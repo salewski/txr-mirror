@@ -77,11 +77,46 @@ static val random_state_clone(val rand_state)
   return make_random_state(rand_state, nil);
 }
 
-static struct cobj_ops random_state_ops = cobj_ops_init(eq,
+static val random_equal_op(val left, val right)
+{
+  struct rand_state *l = coerce(struct rand_state *, left->co.handle);
+  struct rand_state *r = coerce(struct rand_state *, right->co.handle);
+  int i;
+
+  for (i = 0; i < 16; i++)
+    if (l->state[i] != r->state[i])
+      return nil;
+
+  if (l->cur != r->cur || l->shift != r->shift)
+    return nil;
+
+  return t;
+}
+
+static ucnum random_hash_op(val obj, int *count, ucnum seed)
+{
+  struct rand_state *r = coerce(struct rand_state *, obj->co.handle);
+  int i;
+  ucnum hash = seed;
+
+  if ((*count)-- <= 0)
+    return 0;
+
+  for (i = 0; i < 16; i++) {
+    hash = (hash << 2) | r->state[i];
+  }
+
+  hash = (hash << 2) | r->cur;
+  hash = (hash << 2) | r->shift;
+
+  return hash;
+}
+
+static struct cobj_ops random_state_ops = cobj_ops_init(random_equal_op,
                                                         cobj_print_op,
                                                         cobj_destroy_free_op,
                                                         cobj_mark_op,
-                                                        cobj_eq_hash_op,
+                                                        random_hash_op,
                                                         random_state_clone);
 
 /* Source: bits from /dev/random on a Linux server */

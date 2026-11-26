@@ -21641,6 +21641,18 @@ and
 .meta from
 fields are equal.
 
+Two random state objects are equal if all of their corresponding
+internal parameters determining state are equal. If two random state
+objects are made from the same seed using
+.code make-random-state
+with the same
+.metn warmup-period ,
+such that they produce the same pseudo-random sequences, then
+they compare
+.codn equal ,
+and also continue to compare equal if they are each subject to exactly the same
+sequence of pseudo-random-value-extraction operations.
+
 For some aggregate objects, there is no special semantics.  Two arguments
 which are symbols, packages, or streams are
 .code equal
@@ -73686,7 +73698,9 @@ a pseudorandom sequence, in a platform-independent way.
 If an existing random state is specified as a seed, then it is duplicated. The
 returned random state object is a distinct object which is in the same
 state as the input object. It will produce the same remaining pseudorandom
-number sequence, as will the input object.
+number sequence, as will the input object. Right upon being produced, it compares
+.code equal
+to the original.
 
 If a vector is specified as a seed, then a random state is constructed
 which duplicates the random state object which was captured in that vector
