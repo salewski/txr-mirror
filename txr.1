@@ -55519,6 +55519,31 @@ for which no infix processing takes place, and also
 which will be transformed to
 .codn "(* b b)" .
 
+.NP* Operator Shadowing
+
+Whenever a lexical variable definition of an infix operator symbol appears in
+the scope of an infix, or potential infix expression, that symbol ceases to be
+recognized as an infix symbol. For instance, in the following expression, the
+unary operator
+.code width
+behaves as an ordinary variable, and an operand to the
+.code *
+operator:
+
+.verb
+  (ifx (let ((width 5)) (width * width)))
+.brev
+
+If the
+.code let
+definition is removed, the expression is bad syntax since
+.code width
+is recognized by the infix parsing logic as an operator.
+
+There are situations in which the infix parsing logic treats a defined Lisp
+functions as if it were a unary operators. This treatment is also suppressed
+when a lexical variable definition exist for the symbol.
+
 .NP* Infix Auto-Detection Algorithm
 
 The

@@ -208,3 +208,9 @@
   (2 + sqrt 3 * sqrt 4) (+ 2 (* (sqrt 3) (sqrt 4)))
   (- sin x + x * - y + y) (+ (* (- (sin (+ x x))) (- y)) y)
   (sin x + x * - y + y) (sin (+ x (* x (- y)) y)))
+
+(mtest-ifx
+  (x % width) :error
+  (neg + neg) (neg + neg)
+  (let ((width 10)) (x % width)) (let ((width 10)) (mod x width))
+  (let ((neg 10)) (neg + neg)) (let ((neg 10)) (+ neg neg)))
