@@ -4524,9 +4524,10 @@ val truncate_stream(val stream, val len)
   return ops->truncate(stream, len);
 }
 
-val shutdown_stream(val stream, val how)
+val shutdown_stream(val stream, val how_in)
 {
   val self = lit("shutdown-stream");
+  val how = default_arg(how_in, write_k);
   struct strm_ops *ops = coerce(struct strm_ops *,
                                 cobj_ops(self, stream, stream_cls));
   enum strm_shut h;

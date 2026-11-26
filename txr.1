@@ -67657,7 +67657,7 @@ is true, an exception is thrown instead.
 
 .coNP Function @ shutdown-stream
 .synb
-.mets (shutdown-stream < stream << direction )
+.mets (shutdown-stream < stream <> [ direction ])
 .syne
 .desc
 The
@@ -67667,9 +67667,11 @@ of the local end of the communication channel, without closing the stream.
 If communication is closed in one direction, data transfer may continue
 in the other direction.
 
-The
+The optional
 .code direction
-argument indicates which communication direction is to be shut down.
+argument indicates which communication direction is to be shut down,
+defaulting to
+.codn :write .
 It must be one of the keywords
 .codn :read ,
 .code :write
