@@ -1133,7 +1133,7 @@ val copy_hash(val existing)
 {
   val self = lit("copy-hash");
   struct hash *ex = coerce(struct hash *, cobj_handle(self, existing, hash_cls));
-  struct hash *h = coerce(struct hash *, chk_malloc(sizeof *h));
+  struct hash *h = coerce(struct hash *, chk_copy_obj(coerce(mem_t *, ex), sizeof *h));
   val mod = num_fast(ex->mask + 1);
   val table = vector(mod, nil);
   val hash = cobj(coerce(mem_t *, h), hash_cls, &hash_ops);
@@ -1141,17 +1141,11 @@ val copy_hash(val existing)
   val *vec = table->v.vec;
   ucnum i;
 
-  h->mask = ex->mask;
-  h->count = ex->count;
   h->table = table;
-  h->userdata = ex->userdata;
 
-  h->seed = ex->seed;
-  h->wkopt = ex->wkopt;
   h->usecount = 0;
   h->cow = 0;
   h->tblstack = 0;
-  h->hops = ex->hops;
 
   for (i = 0; i <= h->mask; i++) {
     val cell = exvec[i];
