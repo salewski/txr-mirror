@@ -83739,7 +83739,7 @@ is thrown. Otherwise, the function returns
 .codn t .
 
 The
-.code direction
+.meta direction
 parameter is one of the values given by the variables
 .codn shut-rd ,
 .code shut-wr
@@ -83751,6 +83751,11 @@ or both directions, respectively.
 If the argument is omitted,
 .code sock-shutdown
 defaults to closing the write direction.
+
+The stream is flushed prior to the shutdown operation, unless the
+.meta direction
+parameter is
+.codn shut-rd .
 
 Notes: shutting down is most commonly requested in the write direction, to perform
 a "half close". The communicating process thereby indicates that it has written

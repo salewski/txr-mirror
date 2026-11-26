@@ -1058,10 +1058,12 @@ static val sock_shutdown(val sock, val how)
 {
   val self = lit("sock-shutdown");
   val sfd = stream_fd(sock);
+  cnum hw = c_num(default_arg(how, num_fast(SHUT_WR)), self);
 
-  flush_stream(sock);
+  if (hw != SHUT_RD)
+    flush_stream(sock);
 
-  if (shutdown(c_num(sfd, self), c_num(default_arg(how, num_fast(SHUT_WR)), self)))
+  if (shutdown(c_num(sfd, self), hw))
     uw_ethrowf(socket_error_s, lit("~a failed: ~d/~s"),
                self, num(errno), errno_to_str(errno), nao);
 
