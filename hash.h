@@ -53,6 +53,7 @@ val make_hash(hash_weak_opt_t, val equal_based);
 val make_eq_hash(hash_weak_opt_t);
 val make_similar_hash(val existing);
 val copy_hash(val existing);
+val copy_hash_shallow(val existing);
 val gethash_c(val self, val hash, val key, loc new_p);
 val gethash_e(val self, val hash, val key);
 val gethash_d(val hash, val key);

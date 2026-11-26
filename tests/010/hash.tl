@@ -113,3 +113,30 @@
   (hash-isecp #H() #H()) nil
   (hash-isecp #H(() (a 1)) #H(() (b 1))) nil
   (hash-isecp #H(() (a 1) (c 1)) #H(() (b 1) (c 2))) t)
+
+
+(let* ((h0 #H(() (a 1) (b 2) (c 3) (d 4)))
+       (h1 (copy-hash-shallow h0)))
+  (mtest
+    (gethash h0 'a) 1
+    (gethash h1 'a) 1
+    (equal h0 h1) t
+    (sethash h0 'a 10) 10
+    (gethash h0 'a) 10
+    (equal h0 h1) nil
+    (sethash h1 'b 20) 20
+    (equal h0 h1) nil
+    (gethash h0 'a) 10
+    (gethash h1 'a) 1
+    (gethash h0 'b) 2
+    (gethash h1 'b) 20
+    (sethash h1 'a 10) 10
+    (sethash h0 'b 20) 20
+    (equal h0 h1) t
+    (sethash h0 'e 5) 5
+    (equal h0 h1) nil
+    (gethash h1 'e) nil
+    (gethash h0 'e) 5
+    (remhash h1 'd) 4
+    (inhash h1 'd) nil
+    (gethash h0 'd) 4))

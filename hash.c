@@ -70,6 +70,8 @@ struct hash_ops {
 #define hash_ops_init(hash, equal, assoc) \
   { hash, equal, assoc }
 
+#define INT_BIT (SIZEOF_INT * CHAR_BIT)
+
 struct hash {
   ucnum seed;
   hash_weak_opt_t wkopt;
@@ -78,7 +80,13 @@ struct hash {
   ucnum mask;
   ucnum count;
   val userdata;
-  int usecount;
+#if HAVE_LITTLE_ENDIAN
+  int usecount : INT_BIT - 1;
+  unsigned cow : 1;
+#else
+  unsigned cow : 1;
+  int usecount : INT_BIT - 1;
+#endif
   val tblstack;
   struct hash_ops *hops;
 };
@@ -572,7 +580,15 @@ static val hash_insert(val hash, struct hash *h, val key, ucnum hcode, loc new_p
     if (cell->ch.hash == hcode && equal_fun(us_car(cell), key)) {
       if (!nullocp(new_p))
         deref(new_p) = nil;
-      return cell;
+      if (!h->cow) {
+        return cell;
+      } else {
+        val ncell = cons(key, us_cdr(cell));
+        ncell->ch.hash = hcode;
+        setcheck(table, ncell);
+        vec[i] = ncell;
+        return ncell;
+      }
     }
 
     i = (i + 1) & h->mask;
@@ -1031,6 +1047,7 @@ static val do_make_hash(hash_weak_opt_t wkopt, hash_type_t type, val seed)
     h->userdata = nil;
 
     h->usecount = 0;
+    h->cow = 0;
     h->tblstack = nil;
 
     switch (type) {
@@ -1132,6 +1149,7 @@ val copy_hash(val existing)
   h->seed = ex->seed;
   h->wkopt = ex->wkopt;
   h->usecount = 0;
+  h->cow = 0;
   h->tblstack = 0;
   h->hops = ex->hops;
 
@@ -1144,6 +1162,27 @@ val copy_hash(val existing)
       setcheck(table, ncell);
     }
   }
+
+  return hash;
+}
+
+val copy_hash_shallow(val existing)
+{
+  val self = lit("copy-hash-shallow");
+  struct hash *ex = coerce(struct hash *, cobj_handle(self, existing, hash_cls));
+  struct hash *h = coerce(struct hash *, chk_copy_obj(coerce(mem_t *, ex), sizeof *h));
+  val table = copy_vec(ex->table);
+  val hash;
+
+  h->next = 0;
+  h->usecount = 0;
+  ex->cow = h->cow = 1;
+  h->tblstack = 0;
+  h->table = table;
+
+  hash = cobj(coerce(mem_t *, h), hash_cls, &hash_ops);
+
+  gc_hint(table);
 
   return hash;
 }
@@ -2345,6 +2384,7 @@ void hash_init(void)
   reg_fun(intern(lit("make-hash"), user_package), func_n4o(make_seeded_hash, 3));
   reg_fun(intern(lit("make-similar-hash"), user_package), func_n1(make_similar_hash));
   reg_fun(intern(lit("copy-hash"), user_package), func_n1(copy_hash));
+  reg_fun(intern(lit("copy-hash-shallow"), user_package), func_n1(copy_hash_shallow));
   reg_fun(intern(lit("hash"), user_package), func_n0v(hashv));
   reg_fun(hash_construct_s, func_n2(hash_construct));
   reg_fun(intern(lit("hash-from-pairs"), user_package), func_n1v(hash_from_pairs_v));

@@ -61362,7 +61362,7 @@ function.
 -> (("a" . 4) ("b" . 3) ("c" . 1))
 .brev
 
-.coNP Functions @ make-similar-hash and @ copy-hash
+.coNP Functions @, make-similar-hash @ copy-hash and @ copy-hash-shallow
 .synb
 .mets (make-similar-hash << hash )
 .mets (copy-hash << hash )
@@ -61387,7 +61387,7 @@ the
 .code set-hash-userdata
 function).
 
-The
+The function
 .code copy-hash
 also produces a hash table similar to
 .metn hash ,
@@ -61397,6 +61397,35 @@ However, rather than producing producing an empty hash table, it returns a
 duplicate table which has all the same elements as
 .metn hash :
 it contains the same key and value objects.
+
+The function
+.code copy-hash-shallow
+produces a duplicate of
+.meta hash
+similarly to
+.codn copy-hash .
+Whereas
+.code copy-hash
+produces a complete duplicate,
+.code copy-hash-shallow
+returns an object which may share substructure with the original object.
+
+Sharing substructure means that when an existing key is updated in the original
+object in certain ways, the update may appear in the copy also and
+.IR "vice versa" .
+Deletions and insertions in one object do not affect the other. If a key
+is deleted and then the same key re-inserted, then that hash table entry
+is no longer shared.
+
+Both the original object and the copy are marked for copy-on-write (COW)
+which means that whenever existing keys are updated via any of the hash
+table functions such as
+.codn sethash ,
+the sharing of the hash entry is broken: a new entry cell is allocated for the
+update.
+However, if the hash table entries of a shallow copy, or its parent, are
+directly manipulated by the program, changes to them may be visible to multiple
+hash tables.
 
 .coNP Function @ inhash
 .synb
