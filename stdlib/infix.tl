@@ -163,6 +163,14 @@
         (put-line msg *stderr*))
       (throw 'eval-error msg))))
 
+(defun get-uop (sym)
+  (unless (lexical-var-p *ifx-env* sym)
+    [ifx-uops sym]))
+
+(defun get-op (sym)
+  (unless (lexical-var-p *ifx-env* sym)
+    [ifx-ops sym]))
+
 (defun parse-infix (exp)
   (let (nodestack opstack (ucheck t) (oexp exp))
     (flet ((add-node (oper)
@@ -175,13 +183,7 @@
                 ((:infix)
                  (let ((y (pop nodestack))
                        (x (pop nodestack)))
-                   (push (list oper.lispsym x y) nodestack)))))
-           (get-uop (sym)
-             (unless (lexical-var-p *ifx-env* sym)
-               [ifx-uops sym]))
-           (get-op (sym)
-             (unless (lexical-var-p *ifx-env* sym)
-               [ifx-ops sym])))
+                   (push (list oper.lispsym x y) nodestack))))))
       (while-true-match-case exp
         ((@[[chain get-uop .?funp] @op] (@arg . @args) . @rest)
          (set exp ^((,op (,arg ,*args)) ,*rest)))
@@ -275,17 +277,14 @@
 (eval-only
   (defmacro funp (env sym)
     ^(unless (or (consp ,sym) (lexical-var-p ,env ,sym))
-       (or (fboundp ,sym) (lexical-fun-p ,env ,sym))))
-
-  (defmacro varp (env sym)
-    ^(unless (consp ,sym)
-       (or (boundp ,sym) (lexical-var-p ,env ,sym)))))
+       (or (fboundp ,sym) (lexical-fun-p ,env ,sym)))))
 
 (defun-match detect-infix
   (((@x @y . @rest) @env)
-   (let* ((xu (unless (varp env x) [ifx-uops x]))
-          (yu (unless (varp env y) [ifx-uops y]))
-          (yo [ifx-ops y])
+   (let* ((*ifx-env* env)
+          (xu [get-uop x])
+          (yu [get-uop y])
+          (yo [get-op y])
           (yb (if-match [. @toks] y
                 (or (and (consp toks)
                          (null (cdr toks)))
@@ -297,8 +296,8 @@
        (and xu ya (neq xu.sym xu.lispsym) (null rest))
        (and xu (eq y '**) (eq xu.sym xu.lispsym))
        (if-match (@z . @nil) rest
-         (let* ((zu (unless (varp env z) [ifx-uops z]))
-                (zo (unless (varp env z) [ifx-ops z]))
+         (let* ((zu [get-uop z])
+                (zo [get-op z])
                 (za (and (not zu) (not zo) (not (funp env z)))))
            (or
              (and xu ya (neq xu.sym xu.lispsym) (not za))
