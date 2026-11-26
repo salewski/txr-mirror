@@ -192,6 +192,30 @@ static val strudel_truncate(val stream, val len)
   return funcall2(meth, obj, len);
 }
 
+static val strudel_shutdown(val stream, enum strm_shut how)
+{
+  struct strudel_base *sb = coerce(struct strudel_base *, stream->co.handle);
+  val hw = nil;
+  val obj = sb->obj;
+  val meth = slot(obj, shutdown_s);
+
+  switch (how)
+  {
+  case strm_read:
+    hw = read_k;
+    break;
+  default:
+  case strm_write:
+    hw = write_k;
+    break;
+  case strm_both:
+    hw = both_k;
+    break;
+  }
+
+  return funcall2(meth, obj, hw);
+}
+
 static val strudel_get_prop(val stream, val ind)
 {
   struct strudel_base *sb = coerce(struct strudel_base *, stream->co.handle);
@@ -253,7 +277,8 @@ static struct strm_ops strudel_ops =
                 strudel_unget_char, strudel_unget_byte,
                 strudel_put_buf, strudel_fill_buf,
                 strudel_close, strudel_flush, strudel_seek,
-                strudel_truncate, 0, strudel_get_prop, strudel_set_prop,
+                strudel_truncate, strudel_shutdown, strudel_get_prop,
+                strudel_set_prop,
                 strudel_get_error, strudel_get_error_str,
                 strudel_clear_error, strudel_get_fd);
 

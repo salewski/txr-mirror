@@ -94,7 +94,7 @@ val stdin_s, stdout_s, stddebug_s, stderr_s, stdnull_s;
 
 val put_string_s, put_char_s, put_byte_s, get_line_s, get_char_s;
 val get_byte_s, unget_char_s, unget_byte_s, put_buf_s, fill_buf_s;
-val flush_s, seek_s, truncate_s, get_prop_s, set_prop_s;
+val flush_s, seek_s, truncate_s, shutdown_s, get_prop_s, set_prop_s;
 val get_error_s, get_error_str_s, clear_error_s, get_fd_s, get_string_s;
 
 val print_flo_precision_s, print_flo_digits_s, print_flo_format_s;
@@ -6145,6 +6145,7 @@ void stream_init(void)
   flush_s = intern(lit("flush"), user_package);
   seek_s = intern(lit("seek"), user_package);
   truncate_s = intern(lit("truncate"), user_package);
+  shutdown_s = intern(lit("shutdown"), user_package);
   get_prop_s = intern(lit("get-prop"), user_package);
   set_prop_s = intern(lit("set-prop"), user_package);
   get_error_s = intern(lit("get-error"), user_package);

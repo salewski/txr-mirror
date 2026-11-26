@@ -71564,6 +71564,7 @@ subsets of, or all of, the following methods:
 .codn flush ,
 .codn seek ,
 .codn truncate ,
+.codn shutdown ,
 .codn get-prop ,
 .codn set-prop ,
 .codn get-error ,
@@ -71834,6 +71835,19 @@ method is implemented on a stream interface object.
 It should behave in a manner consistent with the
 description of the
 .code truncate-stream
+stream I/O function.
+
+.coNP Method @ shutdown
+.synb
+.mets << stream .(shutdown << how )
+.syne
+.desc
+The
+.code shutdown
+method is implemented on a stream interface object.
+It should behave in a manner consistent with the
+description of the
+.code shutdown-stream
 stream I/O function.
 
 .coNP Method @ get-prop
