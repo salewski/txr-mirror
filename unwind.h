@@ -51,6 +51,8 @@ struct jmp {
 #if __CYGWIN__
    unsigned long rsi;
    unsigned long rdi;
+   /* xmm6-xmm15 are callee-saved in the Windows x64 ABI */
+   unsigned long xmm[20];
 #endif
 };
 
