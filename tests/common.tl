@@ -47,7 +47,7 @@
       (let ((expr-expn (expand expr env))
             (expval (gensym)))
         ^(let ((,expval ,expected))
-           (ifa (not (equal ,expr-expn ,expval))
+           (ifa (not (equal (use ,expr-expn) ,expval))
              (error "test case ~s failed: produced ~s; expected ~s"
                     ',expr it ,expval)))))))
 
