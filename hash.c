@@ -1172,11 +1172,10 @@ val copy_hash_shallow(val existing)
   h->usecount = 0;
   ex->cow = h->cow = 1;
   h->tblstack = 0;
-  h->table = table;
 
   hash = cobj(coerce(mem_t *, h), hash_cls, &hash_ops);
 
-  gc_hint(table);
+  h->table = table;
 
   return hash;
 }
