@@ -580,7 +580,7 @@ txr-manpage.html: txr.1 genman.txr
 
 txr-manpage.pdf: txr.1 checkman.txr
 	$(TXR) checkman.txr $<
-	tbl $< | pdfroff -ww -man --no-toc - > $@
+	tbl $< | groff -Tpdf -ww -man - > $@
 	[ $$SOURCE_DATE_EPOCH ] && $(TXR) pdf-clobber-stamps.tl || true
 
 #
