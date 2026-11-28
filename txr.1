@@ -64641,8 +64641,7 @@ operator.
 
 The
 .code ret
-macro produces a function which takes any number of arguments,
-and returns the value specified by
+macro produces a function which returns the value specified by
 .metn form .
 
 .meta form
@@ -64651,7 +64650,17 @@ can contain
 meta syntax like
 .code @n
 and
-.codn @rest .
+.codn @rest ,
+which determine the arguments of the resulting function.
+
+Thus the expression
+.code "(ret @2)"
+returns a function similar to
+.codn "(lambda (x y . rest) y)" ,
+and the expression
+.code "(ret 42)"
+returns a function similar to
+.codn "(lambda (. rest) 42)" .
 
 The following equivalence holds:
 
@@ -64659,14 +64668,26 @@ The following equivalence holds:
   (ret x) <--> (op identity* x))
 .brev
 
-Thus the expression
-.code "(ret @2)"
-returns a function similar to
-.codn "(lambda (x y . z) y)" ,
-and the expression
-.code "(ret 42)"
-returns a function similar to
-.codn "(lambda (. rest) 42)" .
+However, a more efficient implementation of
+.code ret
+may be obtained according to this expansion strategy:
+
+.verb
+  (ret x) --> (do progn @rest x)
+.brev
+
+The inclusion of the
+.code @rest
+argument in a non-final position of
+.code progn
+is harmless, and will be optimized away. Its presence is
+necessary in order to suppress the default behavior of
+.code @1
+being added to the
+.code progn
+expression if the argument expression
+.code x
+does not contain any meta-variables.
 
 .coNP Macro @ aret
 .synb
@@ -64697,12 +64718,6 @@ meta syntax like
 and
 .codn @rest .
 
-The following equivalence holds:
-
-.verb
-  (aret x) <--> (ap identity* x))
-.brev
-
 Thus the expression
 .code "(aret @2)"
 returns a function similar to
@@ -64711,6 +64726,25 @@ and the expression
 .code "(aret 42)"
 returns a function similar to
 .codn "(lambda (. rest) 42)" .
+
+The following equivalence holds:
+
+.verb
+  (aret x) <--> (ap identity* x))
+.brev
+
+However, a more efficient implementation of
+.code ret
+may be obtained according to this expansion strategy:
+
+.verb
+  (aret x) --> (ado progn @rest x)
+.brev
+
+The reason for including
+.code @rest
+is explained in the documentation for the related macro
+.codn ret .
 
 .coNP Macro @ tap
 .synb

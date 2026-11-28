@@ -227,10 +227,10 @@
   ^(ipf (do ,*args)))
 
 (defmacro ret (arg)
-  ^(op identity* ,arg))
+  ^(do progn @rest ,arg))
 
 (defmacro aret (arg)
-  ^(ap identity* ,arg))
+  ^(ado progn @rest ,arg))
 
 (defun sys:opip-single-let-p (c)
   (tree-case c
