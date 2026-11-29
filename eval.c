@@ -4501,7 +4501,6 @@ static val me_case(val form, val menv)
     val minkey = if3(empty, zero, car(minmax));
     val maxkey = if3(empty, zero, cdr(minmax));
     val i, range = minus(maxkey, minkey);
-    val swres = gensym(lit("swres-"));
     val uniq = list(quote_s, make_sym(lit("nohit")), nao);
     val uniqf = cons(uniq, nil);
 
@@ -4518,30 +4517,23 @@ static val me_case(val form, val menv)
                                         uniqf));
       }
 
-      return list(let_s, list(list(tformsym, testform, nao),
-                              list(swres, uniq, nao),
-                              nao),
-                  list(and_s,
-                       list(intern(if3(all_keys_integer,
-                                       lit("integerp"), lit("chrp")),
-                                   user_package),
-                            tformsym, nao),
-                       list(intern(lit("<="), user_package),
-                            minkey, tformsym, maxkey, nao),
-                       list(setq_s,
-                            swres,
-                            list(switch_s,
-                                 if3(minkey == 0,
-                                     tformsym,
-                                     list(intern(lit("-"), user_package),
-                                          tformsym, minkey, nao)),
-                                 vec_list(indexed_clauses), nao),
-                            nao), nao),
+      return list(let_s, list(list(tformsym, testform, nao), nao),
                   list(if_s,
-                       list(eq_s, swres, uniq, nao),
-                       cons(progn_s, cdr(hash_fallback_clause)),
-                       swres,
-                       nao), nao);
+                       list(and_s,
+                            list(intern(if3(all_keys_integer,
+                                            lit("integerp"), lit("chrp")),
+                                        user_package),
+                                 tformsym, nao),
+                            list(intern(lit("<="), user_package),
+                                 minkey, tformsym, maxkey, nao), nao),
+                      list(switch_s,
+                           if3(minkey == 0,
+                               tformsym,
+                               list(intern(lit("-"), user_package),
+                                    tformsym, minkey, nao)),
+                           vec_list(indexed_clauses), nao),
+                      cons(progn_s, cdr(hash_fallback_clause)),
+                      nao), nao);
     }
   }
 
