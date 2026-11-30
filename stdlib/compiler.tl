@@ -1613,8 +1613,9 @@
                     (lambda me.(comp-inline-lambda oreg env opcode
                                                    (car args) (cdr args) form))
                     (t :)))
-                 (t me.(comp-call oreg env
-                                  (if (eq sym 'usr:apply) 'apply sym) args))))))))))
+                 (t (let ((*tail-pos* tpos))
+                       me.(comp-call oreg env
+                                     (if (eq sym 'usr:apply) 'apply sym) args)))))))))))
 
 (defmeth compiler comp-call (me oreg env opcode args)
   (tree-bind (fform . fargs) args
