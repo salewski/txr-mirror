@@ -87,6 +87,7 @@ struct vm {
   unsigned ip;
   vm_word_t *code;
   int notail;
+  int noopt;
   struct vm_env *dspl;
 };
 
@@ -345,6 +346,7 @@ static void vm_reset(struct vm *vm, struct vm_desc *vd,
   vm->code = vd->code;
   vm->dspl = dspl;
   vm->notail = 0;
+  vm->noopt = 0;
 }
 
 #define vm_insn_opcode(insn) convert(vm_op_t, ((insn) >> 26))
@@ -475,6 +477,9 @@ NOINLINE static void vm_call(struct vm *vm, vm_word_t insn)
   val fun = vm_getz(vm->dspl, funidx);
   val result;
 
+  if (vm->noopt)
+    goto noopt;
+
   switch (nargs) {
   case 0:
     result = funcall(fun);
@@ -513,22 +518,28 @@ NOINLINE static void vm_call(struct vm *vm, vm_word_t insn)
       result = funcall4(fun, z(arg1), z(arg2), z(arg3), z(arg4));
     }
     break;
+  noopt:
+    vm->noopt = 0;
+    /* fallthrough */
   default:
     {
       args_decl (args, max(nargs, ARGS_MIN));
-      args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
-      nargs--;
-
-      while (nargs >= 2) {
-        nargs -= 2;
-        argw = vm->code[vm->ip++];
-        args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
-        args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
-      }
 
       if (nargs) {
-        argw = vm->code[vm->ip++];
-        args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
+        args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
+        nargs--;
+
+        while (nargs >= 2) {
+          nargs -= 2;
+          argw = vm->code[vm->ip++];
+          args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
+          args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
+        }
+
+        if (nargs) {
+          argw = vm->code[vm->ip++];
+          args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
+        }
       }
 
       result = generic_funcall(fun, args);
@@ -608,6 +619,9 @@ NOINLINE static void vm_gcall(struct vm *vm, vm_word_t insn)
                           lookup_global_fun, lit("function")));
   val result;
 
+  if (vm->noopt)
+    goto noopt;
+
   switch (nargs) {
   case 0:
     result = funcall(fun);
@@ -646,22 +660,28 @@ NOINLINE static void vm_gcall(struct vm *vm, vm_word_t insn)
       result = funcall4(fun, z(arg1), z(arg2), z(arg3), z(arg4));
     }
     break;
+  noopt:
+    vm->noopt = 0;
+    /* fallthrough */
   default:
     {
       args_decl (args, max(nargs, ARGS_MIN));
-      args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
-      nargs--;
-
-      while (nargs >= 2) {
-        nargs -= 2;
-        argw = vm->code[vm->ip++];
-        args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
-        args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
-      }
 
       if (nargs) {
-        argw = vm->code[vm->ip++];
-        args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
+        args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
+        nargs--;
+
+        while (nargs >= 2) {
+          nargs -= 2;
+          argw = vm->code[vm->ip++];
+          args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
+          args_add(args, vm_getz(vm->dspl, vm_arg_operand_hi(argw)));
+        }
+
+        if (nargs) {
+          argw = vm->code[vm->ip++];
+          args_add(args, vm_getz(vm->dspl, vm_arg_operand_lo(argw)));
+        }
       }
 
       result = generic_funcall(fun, args);
@@ -1133,9 +1153,10 @@ NOINLINE static val vm_execute(struct vm *vm)
       vm_gettab(vm, insn, lookup_global_fun, lit("function"));
       break;
     case TAIL:
-      if (vm->notail)
-        break;
-      return nao;
+      if (!vm->notail)
+        return nao;
+      vm->noopt = 1;
+      break;
     default:
       uw_throwf(error_s, lit("invalid opcode ~s"), num_fast(opcode), nao);
     }
