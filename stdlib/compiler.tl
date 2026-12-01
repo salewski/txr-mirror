@@ -1947,16 +1947,20 @@
   (build
     (while-true-match-case insns
        (@(or @(with ((tjmp @top) . @orest) jins ^((jmp ,top)))
-             @(with ((tail) @nil . @orest) jins [insns 0..2]))
+             @(with ((tail) (@nil @rreg . @nil) . @orest) jins [insns 0..2]))
         (let ((bal 0)
               (rest orest))
           (while-true-match-case rest
             (((jend . @nil) . @nil)
-             (pend jins)
-             (add (car rest))
-             (set insns orest)
-             (return))
-            (((@(or frame dframe block handle catch) . @nil) . @nil)
+             (cond
+               ((zerop bal)
+                (pend jins)
+                (if rreg
+                  (add ^(jend ,rreg)))
+                (set insns orest)
+                (return))
+               (t (dec bal) (pop rest))))
+            (((@(or frame dframe block handle catch close) . @nil) . @nil)
              (inc bal)
              (pop rest))
             (((uwprot . @nil) . @nil)
@@ -1974,13 +1978,13 @@
              (add ^(jmp ,bskip))
              (pop insns)
              (return))
-            (((@(or frame dframe block handle catch) . @nil) . @nil)
+            (((@(or frame dframe block handle catch close) . @nil) . @nil)
              (inc bal)
              (pop rest))
             (((uwprot . @nil) . @nil)
              (inc bal 2)
              (pop rest))
-            (((@(or end xend) . @nil) . @nil)
+            (((@(or end xend jend) . @nil) . @nil)
              (cond
                ((zerop bal) (add (pop rest)))
                (t (dec bal) (pop rest))))
