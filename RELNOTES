@@ -1,3 +1,76 @@
+                                    TXR 304
+                                   2026-12-01
+
+
+  Features
+
+  - Pattern Matching:
+    - New greedy syntax for variable matches @*var, resembling
+      what's in the Pattern Language.
+      - Allows consecutive unbound variables, with backreferencing.
+
+  - Infix:
+    - Implemented new requirements for handling lexical shadowing
+      of operators.
+      - Lexical binding suppresses operator/function.
+      - E.g. if a variable width is bound, then width + width is
+        valid syntax, rather than a syntax error involving the
+        unary "width <arg>" operator.
+
+  - PRNG:
+    - Random state objects now support equal equality, rather than eq.
+
+  - Streams:
+    - sock-shutdown function doesn't flush stream unless
+      shutdown direction includes write.
+    - delegate streams (make-struct-delegate-stream):
+      - missing shutdown operation implemented.
+    - "how" argument now optional in shutdown-stream, defaulting
+      to :write.
+
+  - Hash tables:
+    - New copy-hash-shallow function:
+      - shallow hash copy shares entry cells with parent, using
+        copy-on-write discipline.
+      - can be more efficient than copy-hash.
+
+  - op:
+    - better expansion for ret/aret.
+
+  - case:
+    - better expansion when numeric switch is generated.
+
+  - disassemble:
+    - shows additional information: number of registers and levels.
+
+  Bugs
+
+  - Compiler/VM:
+    - Number of bugs addressed preventing tail calls in some situations.
+    - Bug affecting block return optimization as well as TCO
+      - occurs when compiled closures are present in instruction
+        sequence downstream of the block return or tail call.
+
+  - Tests:
+    - Fixed expansion issue in test suite caused by use of ifa macro.
+      - Some forms under test (fut?) were treated as syntactic places
+        and replaced by other forms.
+
+  - disassemble:
+    - *stdout* wrongly used for some output when alternative stream given.
+
+  - Cygwin:
+    - In TXR's context handling mechanism that is the basis for non-local
+      control transfers, we save certain XMM registers now on x86-64.
+
+
+  - Doc:
+    - "qref" stands for "qualified reference" not "quoted reference".
+    - build: switched away from deprecated pdfroff to groff -Tpdf.
+      - PDF file is over 10% smaller and over 78% faster to generate.
+
+
+
                                     TXR 303
                                    2026-11-20
 
